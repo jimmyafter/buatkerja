@@ -13,6 +13,7 @@ export const AREAS: Record<AreaKey, { title: string; subtitle: string; items: Na
       { href: "/portal/bookings", label: "Bookings", icon: "calendar", description: "Scheduled visits" },
       { href: "/portal/invoices", label: "Invoices", icon: "receipt", description: "Invoices and payments" },
       { href: "/portal/properties", label: "Properties", icon: "map", description: "Your saved addresses" },
+      { href: "/portal/account", label: "Account", icon: "users", description: "Your account details" },
       { href: "/portal/support", label: "Support", icon: "phone", description: "Contact the company" },
     ],
   },

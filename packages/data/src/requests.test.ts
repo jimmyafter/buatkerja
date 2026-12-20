@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { serviceRequestDraftSchema } from "@buatkerja/validation";
-import { checkAttachment, reviewActionsFor } from "./requests";
+import { canCancel, checkAttachment, reviewActionsFor } from "./requests";
 import { createFakeRequestsRepository } from "./testing";
 
 const draft = serviceRequestDraftSchema.parse({
@@ -47,5 +47,14 @@ describe("request flow (fake repository)", () => {
     const saved = await repo.saveDraft({ ...draft, description: "short" });
     if (!saved.ok) throw new Error("save failed");
     expect((await repo.submit(saved.data.id)).ok).toBe(false);
+  });
+});
+
+describe("canCancel", () => {
+  it("matches the database rule", () => {
+    expect(canCancel("quoted")).toBe(true);
+    expect(canCancel("approved")).toBe(true);
+    expect(canCancel("booked")).toBe(false);
+    expect(canCancel("completed")).toBe(false);
   });
 });

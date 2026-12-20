@@ -75,3 +75,8 @@ export const NOT_CONFIGURED = {
   ok: false as const,
   error: { kind: "unknown" as const, message: "The service is still being set up, so this is not available yet." },
 };
+
+/** Mirrors cancel_service_request: later statuses must go through the booking or the company. */
+export function canCancel(status: RequestStatus): boolean {
+  return ["draft", "submitted", "under_review", "info_requested", "quoted", "approved"].includes(status);
+}

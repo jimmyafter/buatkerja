@@ -17,3 +17,17 @@ const unconnected: RequestsRepository = {
 export function getRequestsRepository(): RequestsRepository {
   return unconnected;
 }
+
+import { type AccountRepository } from "@buatkerja/data";
+
+const unconnectedAccount: AccountRepository = {
+  getMyAccount: async () => NOT_CONFIGURED,
+  createAccount: async () => NOT_CONFIGURED,
+  listProperties: async () => NOT_CONFIGURED,
+  saveProperty: async () => NOT_CONFIGURED,
+  archiveProperty: async () => NOT_CONFIGURED,
+};
+
+export function getAccountRepository(): AccountRepository {
+  return unconnectedAccount;
+}
