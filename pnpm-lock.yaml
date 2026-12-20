@@ -103,7 +103,14 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  packages/data: {}
+  packages/data:
+    dependencies:
+      '@buatkerja/db-types':
+        specifier: workspace:*
+        version: link:../db-types
+      '@buatkerja/validation':
+        specifier: workspace:*
+        version: link:../validation
 
   packages/db-types: {}
 

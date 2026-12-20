@@ -1,0 +1,40 @@
+import type { RequestDetail } from "@buatkerja/data";
+import { Card } from "@/components/ui/card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { PageHeader } from "@/components/shell/app-shell";
+import { REQUEST_STATUS } from "@/lib/request-status";
+
+export function RequestDetailView({ r, showCustomer }: { r: RequestDetail; showCustomer?: boolean }) {
+  const dl: [string, string | null][] = [
+    ["Service", r.categoryName],
+    ["Property", `${r.propertyLabel} · ${r.address}`],
+    ["Urgency", r.urgency === "urgent" ? "Urgent" : "Normal"],
+    ["Preferred dates", r.preferredFrom ? `${r.preferredFrom}${r.preferredTo ? ` to ${r.preferredTo}` : ""}` : null],
+    ["Contact", [r.contactName, r.contactPhone].filter(Boolean).join(" · ") || null],
+    ...(showCustomer ? ([["Customer", r.customerName]] as [string, string][]) : []),
+  ];
+  return (
+    <>
+      <PageHeader title={r.title} subtitle={r.requestNo} />
+      <div className="mb-4"><StatusBadge tone={REQUEST_STATUS[r.status].tone}>{REQUEST_STATUS[r.status].label}</StatusBadge></div>
+      <Card>
+        <p className="whitespace-pre-wrap">{r.description || "No description."}</p>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          {dl.filter(([, v]) => v).map(([k, v]) => (
+            <div key={k}><dt className="text-sm text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>
+          ))}
+        </dl>
+      </Card>
+      <Card className="mt-4">
+        <h2 className="font-semibold">Photos and files</h2>
+        {r.attachments.length ? <ul className="mt-2 list-disc pl-5">{r.attachments.map((a) => <li key={a.id}>{a.fileName}</li>)}</ul> : <p className="mt-1 text-muted-foreground">None attached.</p>}
+      </Card>
+      <Card className="mt-4">
+        <h2 className="font-semibold">Timeline</h2>
+        {r.timeline.length ? (
+          <ol className="mt-2 space-y-2">{r.timeline.map((t, i) => <li key={i}><span className="text-sm text-muted-foreground">{t.at}{t.byCompany ? " · Company" : ""}</span><br />{t.text}</li>)}</ol>
+        ) : <p className="mt-1 text-muted-foreground">No updates yet.</p>}
+      </Card>
+    </>
+  );
+}
