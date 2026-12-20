@@ -70,7 +70,7 @@ Spec roles: **super admin, operations admin, finance admin, supervisor** (web); 
  apps/mobile  (Expo, Expo Router, TS)  ── customers + employees + outsourced workers (role-based UI)
  apps/admin   (Next.js, Tailwind, shadcn) ── super / ops / finance admin + supervisor
  packages/db-types   generated Supabase types       packages/validation  zod schemas (shared)
- packages/tokens     brand tokens: teal #0E6F66, cream #F1EBE1, charcoal/white  (Tailwind + RN theme)
+ packages/tokens     brand tokens (see section 11)  (Tailwind + RN theme)
  supabase/           migrations, tests, Edge Functions
 ```
 - **Backend unchanged in kind**: Postgres is the authority (RLS, triggers, RPCs). Both clients use `supabase-js` with the user's JWT.
@@ -149,7 +149,7 @@ Both a web product and a native app will exist. The web product is built first a
  packages/db-types     generated Supabase types
  packages/validation   zod schemas (shared by web and app)
  packages/data         typed query + RPC wrappers (no UI, no framework imports)
- packages/tokens       brand tokens: teal #0E6F66, cream #F1EBE1, charcoal / white
+ packages/tokens       brand tokens (section 11): yellow #FFD301, ink #111111, white
  supabase/             migrations, tests, Edge Functions
 ```
 Rules that keep the later app cheap: business rules live only in the database and its functions; `packages/data` and `packages/validation` import nothing from Next.js or the DOM; no feature is allowed to exist only in a web route handler.
@@ -189,3 +189,30 @@ You use a separate account for this project, so **nothing is created or connecte
 3. Whether to keep one project for everything, or a separate dev project and production project (recommended).
 4. Who holds the keys: you add the project URL and keys to the environment yourself; the service-role key is never put in the repo or the browser.
 Until then, development and the database tests continue to run against the local scratch Postgres (`supabase/tests/run.sh`).
+
+## 11. Brand palette (decided 21 Dec 2026)
+The teal `#0E6F66` and cream `#F1EBE1` from the master spec are **dropped**. The brand is a bold yellow with black, sampled from the reference design the owner chose.
+
+| Token | Value | Use |
+|---|---|---|
+| `brand.yellow` | `#FFD301` | Hero and top bars, highlights, selected states, badges, large numerals |
+| `brand.ink` | `#111111` | All body text on light backgrounds, primary buttons (white text), text on yellow |
+| `surface.base` | `#FFFFFF` | Page and card background |
+| `surface.muted` | `#F6F5F1` | Panels, table stripes |
+| `text.muted` | `#5B5750` | Secondary text |
+| `border` | `#E5E3DC` | Dividers, inputs |
+| `highlight.tint` | `#FFF4B8` | Selected row / soft emphasis |
+| `status.success` | `#15803D` | Done, paid, verified |
+| `status.danger` | `#B91C1C` | Errors, overdue, rejected |
+| `status.warning` | `#92400E` on `#FEF3C7` | Needs attention (never plain yellow) |
+| `status.info` | `#1D4ED8` | Informational |
+
+Contrast (WCAG): ink on yellow 13.1, ink on white 18.9, muted on white 7.2, success 5.0, danger 6.5, info 6.7, warning 6.4. All pass the 4.5 minimum.
+
+Rules
+1. **Never white text on yellow, and never yellow as text or thin icons on white** (contrast 1.4). Use ink.
+2. Primary button: ink background, white text (secondary: white with ink outline). Yellow buttons only with ink text.
+3. Yellow is a surface and accent colour, not a text colour. Long forms, tables and the admin dashboard stay mostly white; yellow marks the header, selection and highlights so it stays easy on the eyes.
+4. Status is never colour alone: every badge carries an icon and a label, so warnings are not confused with the brand yellow.
+5. Light theme only for the first release; dark mode later if needed.
+6. Colours live only in `packages/tokens` (CSS variables for Tailwind and shadcn/ui, a matching theme object for the Expo app later); no hard-coded hex values in components.
