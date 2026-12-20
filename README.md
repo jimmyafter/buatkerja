@@ -1,6 +1,6 @@
 # buatkerja.my
 
-Company-operated home-services platform (not a marketplace): a native Expo app for customers and workers, and a Next.js admin dashboard, on Supabase (Postgres, Auth, Storage, Edge Functions).
+Company-operated home-services platform (not a marketplace): one Next.js web product first (customer portal, admin dashboard, worker area as an installable PWA), then a native Expo app reusing the same backend and shared packages. Backend: Supabase (Postgres, Auth, Storage, Edge Functions).
 
 ## Design package (review first)
 0. [Spec review, decisions and phase plan](docs/00-spec-review-and-delta.md)

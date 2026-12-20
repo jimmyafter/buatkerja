@@ -44,7 +44,7 @@ Ops admins can record a customer's approval/rejection of a quotation version or 
 Limits: 10 MB, MIME allow-lists (JPEG/PNG/WebP/PDF).
 
 ## Session and hardening checklist
-- Admin (Next.js): `@supabase/ssr` cookie sessions, middleware refresh, layouts call `getUser()`. Mobile: session in `expo-secure-store`.
+- Web (Next.js): `@supabase/ssr` cookie sessions, middleware refresh, layouts call `getUser()`. Native app (later): session in `expo-secure-store`.
 - MFA (TOTP) required for super/ops/finance admins and supervisors; step-up before voiding invoices/payments (later).
 - Rate-limit auth endpoints; generic error messages on login; password policy ≥ 10 chars + leaked-password check.
 - Service-role key only in Edge Functions and Next.js server code (`server-only`) — never in the mobile app or `NEXT_PUBLIC_*`.

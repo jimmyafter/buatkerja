@@ -1,4 +1,8 @@
-> **Superseded.** The master specification replaced the PWA plan with a native Expo app (customers + workers) and an admin-only Next.js dashboard. The current navigation, folder layout and phases are in [`00-spec-review-and-delta.md`](00-spec-review-and-delta.md) sections 5-7. The conventions below (guards in layout + RLS as the real boundary, server-side mutations through RPCs, zod validation, one status-badge map) still apply to both apps.
+> **Current for the web phases (1-8), with the updates below.** After the master specification this layout was briefly set aside for a native-first plan; the plan is now **web first** (`00-spec-review-and-delta.md` section 10), so `/portal`, `/admin` and `/work` below are the real structure of `apps/web`. Updates since this draft:
+> - Admin roles are `super_admin`, `ops_admin`, `finance_admin`; admin screens and menu items are shown by capability (see `03-auth-roles.md`). Supervisors use **`/admin/my-jobs`** (verification queue, evidence, quality score) instead of `/work/verify`.
+> - New screens for the spec modules: admin `inspections`, `availability` (time off, who is free), `checklist-templates`, `job-costs`, `reports` (finance and ops), `settings` (support contacts, super admin only), `users` (roles, invites, super admin only); worker `jobs/[id]` gains checklist, **On my way / Arrived**, materials; customer pages gain feedback after a verified job and a notifications inbox.
+> - The Expo app (phase 9) follows the same screen flow; its navigation is in section 6 of the spec review.
+> - Server Actions must call RPC functions for every status change; web-only logic is not allowed (it would have to be rebuilt in the app).
 
 # 5. Route and component structure
 

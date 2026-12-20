@@ -1,13 +1,12 @@
 # 1. System architecture
 
 ## Shape
-Two clients, one Supabase project: a native **Expo / React Native** app (customers, employees, outsourced workers; role decides the interface) and a **Next.js** admin dashboard (super / operations / finance admin, supervisors).
-No separate API server: the **database is the authority** (constraints, triggers, RLS, RPC functions); both clients are thin and typed.
-*(Updated for the master spec: the earlier PWA plan and the `/portal`, `/work` web areas are dropped. See `00-spec-review-and-delta.md`.)*
+One Supabase project, one database authority, two front ends built in this order: **(1) a Next.js web product** (customer portal, admin dashboard, worker area as an installable PWA), then **(2) a native Expo app** (customers and workers) that reuses the same backend and shared packages.
+No separate API server: the **database is the authority** (constraints, triggers, RLS, RPC functions); every client is thin and typed. *(Plan update 21 Dec 2026: see `00-spec-review-and-delta.md` section 10.)*
 
 ```
- Browser / installed PWA
-  Expo app (iOS/Android): customer · employee · outsourced worker      Next.js admin: super/ops/finance admin · supervisor
+ apps/web (Next.js, installable PWA):  /portal customers · /admin super/ops/finance admin + supervisor · /work employees + outsourced workers
+ apps/mobile (Expo, built later):      customers + workers, same Supabase backend, shared packages
                          │  @supabase/ssr  (cookie session, user JWT)
                          ▼
    Supabase ── Auth (email+password / magic link, MFA for staff)
@@ -69,7 +68,7 @@ change_order: draft → sent → approved | rejected | withdrawn
 - Server Actions call RPCs and map Postgres errors (`42501`, `P0002`, `raise exception` text) to friendly messages.
 - Service-role client exists in one file (`lib/supabase/admin.ts`, `server-only`), used by the staff-provisioning action and the quote-expiry cron.
 
-## Mobile app (replaces the PWA plan)
+## Native app (phase 9, after the web product)
 Expo Router, session in `expo-secure-store`, deep links for email confirmation/reset. Worker flows have an offline queue (SQLite) for progress notes, checklist ticks and photos, with on-device compression and retry. Push via `expo-notifications`: the database writes `notifications` rows, and the `notify-push` Edge Function (service role) sends them. EAS Build produces the store binaries.
 
 ## Non-functional
@@ -78,11 +77,14 @@ Expo Router, session in `expo-secure-store`, deep links for email confirmation/r
 - Operations: migrations in `supabase/migrations`, DB tests in `supabase/tests` (rebuild + ~90 assertions), CI runs them on every PR.
 - Performance: policies use `(select fn())` initPlan pattern; indexes on all FK/RLS columns.
 
-## Build order (after your review)
-1. Auth, profiles, role routing, customer onboarding (account + property)  ← first
-2. Customer service request workflow (create draft, photos, submit, list, timeline, cancel)
-3. Admin: request inbox + review → quotation builder/versions → customer approval UI
-4. Booking, workforce (workers/partners), assignment
-5. Worker mobile app (jobs, progress, photos offline queue, change-order flag) + supervisor verification
-6. Change orders, invoicing, payments, receipts/PDFs
-7. Audit viewer, reports, notifications, hardening
+## Build order
+Current, web first (full detail in `00-spec-review-and-delta.md` section 10):
+1. Scaffold: monorepo, `apps/web`, shared packages (`db-types`, `validation`, `data`, `tokens`), CI
+2. Supabase project setup (**ask the owner first**; separate account), auth, onboarding, role routing
+3. Customer service requests + admin inbox
+4. Quotations, versions, customer approval
+5. Bookings, workforce, availability, assignment, inspections
+6. Worker area (`/work`) + supervisor verification
+7. Change orders, invoices, payments, job costs, reports
+8. Notifications, feedback, hardening, deployment
+9. Expo app (customer first, then worker)

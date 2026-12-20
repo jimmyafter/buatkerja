@@ -1,11 +1,13 @@
 # Master specification review: what is kept, what changes, what is missing
 
+> **Plan update, 21 Dec 2026:** the build order is now **web first, native app second**. Sections 5 and 7 below describe the original native-first order; section 10 is the current plan. The database work (sections 3, 4, 9) is unchanged.
+
 Reviewed: *buatkerja.my — Master Software Development Specification* (supersedes the earlier "responsive PWA" brief).
 Status of the repo at review time: design package + 13 Supabase migrations + DB test suite (all passing). No app code yet.
 
 ## 1. Summary
 - The **backend design holds up**: the workflow, RLS model, quotation versioning, evidence trail, billing integrity and audit log already match section 7 of the spec. Roughly 80% of the migrations are reusable as-is.
-- **Three structural changes**: (1) customer and worker UIs become a **native Expo app**, not PWA routes; Next.js becomes **admin-only**. (2) The single `admin` role splits into **super / operations / finance admin**, with supervisors working on the web. (3) Eight modules in the spec have **no database support yet** (below).
+- **Three structural changes**: (1) the spec asks for a **native Expo app** for customers and workers *(update 21 Dec: built after the web product, see section 10)*. (2) The single `admin` role splits into **super / operations / finance admin**, with supervisors working on the web. (3) Eight modules in the spec have **no database support yet** (below).
 - **One gap in my earlier work**: financial *line items* (`quotation_items`, `change_order_items`, `invoice_items`) are not audit-logged. Spec rule "all financial changes must be auditable" requires it. Quick fix, listed in 3.
 
 ## 2. Requirement-by-requirement status (spec section 7)
@@ -63,7 +65,7 @@ Spec roles: **super admin, operations admin, finance admin, supervisor** (web); 
 - Segregation of duties kept: only the named supervisor verifies; nobody can approve a quotation except the customer, or ops recording an offline approval with evidence.
 - Postgres cannot drop enum values, and nothing is deployed yet, so I propose **amending the original migrations in place** (clean history for first deploy) instead of stacking "fix" migrations. Git history keeps the earlier version.
 
-## 5. Architecture changes
+## 5. Architecture changes (original native-first view; the web-first layout in section 10 supersedes the app/folder structure, the backend notes still hold)
 ```
  apps/mobile  (Expo, Expo Router, TS)  ── customers + employees + outsourced workers (role-based UI)
  apps/admin   (Next.js, Tailwind, shadcn) ── super / ops / finance admin + supervisor
@@ -77,7 +79,7 @@ Spec roles: **super admin, operations admin, finance admin, supervisor** (web); 
 - The earlier PWA plan (`/portal`, `/work` Next.js routes, service worker) is **dropped**; `docs/05-routes-components.md` is superseded by section 6 below.
 
 ## 6. Navigation
-### Mobile (Expo Router)
+### Mobile (Expo Router) — used in phase 9; the web `/portal` and `/work` areas follow the same screen flow
 ```
 app/
   (auth)/        welcome  login  register  verify-email  forgot-password
@@ -100,7 +102,7 @@ app/
 `Dashboard` · `Requests` (inbox, inspections) · `Quotations` (builder, versions) · `Bookings` (calendar) · `Jobs` (progress, additional-work approvals, quality checks) · `Workforce` (workers, availability, partners) · `Customers` (accounts, properties) · `Finance` (invoices, payments, job costs, reports) · `Catalogue` · `Administration` (users & roles, audit log).
 Supervisor view: **My jobs** (verification queue, evidence review, quality notes) only.
 
-## 7. Implementation phases and dependencies
+## 7. Implementation phases and dependencies (original order; superseded by section 10)
 | Phase | Deliverable | Depends on |
 |---|---|---|
 | 0 | Confirm decisions (section 8); amend migrations for roles + new tables + audit coverage; extend DB tests | – |
@@ -131,3 +133,59 @@ Per-feature gate (spec section 9): explain changes → implement → typecheck �
 - Amended: job statuses `en_route`, `arrived`; assignment override; booking reschedule conflict check; checklist copy on booking; required-checklist gate before submission; verification quality score; audit now also covers quotation, change-order and invoice lines, attachments and every new table.
 - Tests: `supabase/tests/01` (workflow + RLS) and `02` (spec modules) both pass via `supabase/tests/run.sh`.
 - Open items for later phases: Edge Functions (`notify-push`, `expire-quotations`, `invite-staff`) are specified but not written; support phone/WhatsApp/email/hours in `app_settings` are empty placeholders that a super admin must fill in before launch.
+
+## 10. Current plan: web first, then the Expo app (agreed 21 Dec 2026)
+
+### Principle
+Both a web product and a native app will exist. The web product is built first and must be complete enough to run the whole business. The app is built afterwards and reuses everything except the screens.
+
+### Architecture
+```
+ apps/web      Next.js (App Router, Tailwind, shadcn/ui)  ── three areas in one site
+                 /portal  customers (mobile-first)
+                 /admin   super / ops / finance admin + supervisor view
+                 /work    employees + outsourced workers (installable PWA, offline queue)
+ apps/mobile   Expo app (later)  ── customers + workers, reuses the shared packages
+ packages/db-types     generated Supabase types
+ packages/validation   zod schemas (shared by web and app)
+ packages/data         typed query + RPC wrappers (no UI, no framework imports)
+ packages/tokens       brand tokens: teal #0E6F66, cream #F1EBE1, charcoal / white
+ supabase/             migrations, tests, Edge Functions
+```
+Rules that keep the later app cheap: business rules live only in the database and its functions; `packages/data` and `packages/validation` import nothing from Next.js or the DOM; no feature is allowed to exist only in a web route handler.
+
+### Where supervisors work
+The spec puts supervisors on the web dashboard, so verification lives in `/admin` under **My jobs** (verification queue, evidence review, quality score), not in `/work`. Workers (employees and outsourced) use `/work` with identical screens.
+
+### Web limits to design around (why the app still matters)
+| Area | Web / PWA | Native app |
+|---|---|---|
+| Photo upload on a bad connection | in-page offline queue, works while the page is open | reliable background upload |
+| Push notifications | iPhone only after the site is installed to the Home Screen; Android fine | native push on both |
+| Camera, location at arrival | works with permission prompts | works, better control |
+| App Store / Play Store presence | none | yes |
+Until the app exists, the worker area compensates with e-mail/in-app notifications and a clear "install to Home Screen" prompt.
+
+### Phases (web first)
+| # | Deliverable | Depends on |
+|---|---|---|
+| 0 | Design package, migrations, tests (**done**) | – |
+| 1 | Scaffold: monorepo, `apps/web`, shared packages, tokens, CI (typecheck, lint, unit tests, database tests) | 0 |
+| 1b | **Supabase project setup** (see note below), env config, generated types, apply migrations | 1 |
+| 2 | Auth + onboarding: register, login, reset, role routing, customer account + property, admin MFA | 1b |
+| 3 | `/portal` service request flow (draft, photos, submit, list, timeline, cancel) + `/admin` request inbox and review | 2 |
+| 4 | Quotation builder and versions (admin), review / approve / decline (customer), offline-approval recording | 3 |
+| 5 | Bookings and calendar, workforce, partners, availability, assignment with override, inspections | 4 |
+| 6 | `/work` worker area (jobs, checklist, travel and arrival, progress, camera, materials, extra-work flag, offline queue) + supervisor verification and quality score | 5 |
+| 7 | Change orders end to end, invoices, payments, job costs, reports, PDFs | 6 |
+| 8 | Notifications (in-app, e-mail, Edge Function for push-ready outbox), feedback, service history, support page, hardening, deployment | 7 |
+| 9 | Expo app: customer flows first, then worker flows, native push and background upload, EAS store builds | 8 |
+Per-feature gate: explain changes, implement, typecheck, lint, tests, verify permissions, report files changed and open issues.
+
+### Supabase setup: needs your input first
+You use a separate account for this project, so **nothing is created or connected until you say so**. Before step 1b I will ask you:
+1. Which Supabase account and organisation to use, and whether you will create the project yourself or want me to guide you through it.
+2. Region (closest to Malaysia is Singapore) and project name.
+3. Whether to keep one project for everything, or a separate dev project and production project (recommended).
+4. Who holds the keys: you add the project URL and keys to the environment yourself; the service-role key is never put in the repo or the browser.
+Until then, development and the database tests continue to run against the local scratch Postgres (`supabase/tests/run.sh`).
