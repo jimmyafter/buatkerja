@@ -74,6 +74,9 @@ importers:
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
     devDependencies:
       '@next/eslint-plugin-next':
         specifier: ^16.5.3

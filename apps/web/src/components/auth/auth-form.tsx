@@ -1,0 +1,97 @@
+"use client";
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import type { ZodType, ZodTypeDef } from "zod";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/input";
+import { getAuthClient, type AuthResult } from "@/lib/auth/auth-client";
+import { parseForm, type FieldErrors } from "@/lib/auth/form-state";
+import { forgotSchema, loginSchema, registerSchema } from "@buatkerja/validation";
+
+type Mode = "login" | "register" | "forgot";
+type FieldDef = { name: string; label: string; type: string; autoComplete: string; hint?: string };
+
+const config: Record<Mode, { fields: FieldDef[]; submit: string; schema: ZodType<unknown, ZodTypeDef, unknown>; success?: string }> = {
+  login: {
+    submit: "Sign in",
+    schema: loginSchema,
+    fields: [
+      { name: "email", label: "Email", type: "email", autoComplete: "email" },
+      { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
+    ],
+  },
+  register: {
+    submit: "Create account",
+    schema: registerSchema,
+    fields: [
+      { name: "full_name", label: "Full name", type: "text", autoComplete: "name" },
+      { name: "email", label: "Email", type: "email", autoComplete: "email" },
+      { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 10 characters." },
+    ],
+  },
+  forgot: {
+    submit: "Send reset link",
+    schema: forgotSchema,
+    success: "If that email has an account, a reset link is on its way.",
+    fields: [{ name: "email", label: "Email", type: "email", autoComplete: "email" }],
+  },
+};
+
+export function AuthForm({ mode }: { mode: Mode }) {
+  const cfg = config[mode];
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [notice, setNotice] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const values = Object.fromEntries(cfg.fields.map((f) => [f.name, String(form.get(f.name) ?? "")]));
+    const parsed = parseForm(cfg.schema, values);
+    if (!parsed.ok) {
+      setErrors(parsed.errors);
+      setNotice(null);
+      return;
+    }
+    setErrors({});
+    setBusy(true);
+    const client = getAuthClient();
+    const data = parsed.data as never;
+    const res: AuthResult =
+      mode === "login" ? await client.signIn(data) : mode === "register" ? await client.signUp(data) : await client.requestPasswordReset(data);
+    setBusy(false);
+    setNotice(res.ok ? { tone: "ok", text: cfg.success ?? "Done." } : { tone: "error", text: res.message });
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      {cfg.fields.map((f) => (
+        <Field key={f.name} id={f.name} label={f.label} error={errors[f.name]} {...(f.hint ? { hint: f.hint } : {})}>
+          <Input
+            id={f.name}
+            name={f.name}
+            type={f.type}
+            autoComplete={f.autoComplete}
+            aria-invalid={errors[f.name] ? true : undefined}
+            aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}
+          />
+        </Field>
+      ))}
+      {notice ? (
+        <p role={notice.tone === "error" ? "alert" : "status"} className={notice.tone === "error" ? "rounded-md bg-secondary p-3 text-sm font-medium text-destructive" : "rounded-md bg-secondary p-3 text-sm font-medium text-success"}>
+          {notice.text}
+        </p>
+      ) : null}
+      <Button type="submit" variant="accent" className="w-full" disabled={busy}>{busy ? "Please wait…" : cfg.submit}</Button>
+      <p className="text-center text-sm text-muted-foreground">
+        {mode === "login" ? (
+          <>
+            <Link className="font-semibold underline" href="/forgot-password">Forgot password?</Link> · <Link className="font-semibold underline" href="/register">Create an account</Link>
+          </>
+        ) : (
+          <>Already have an account? <Link className="font-semibold underline" href="/login">Sign in</Link></>
+        )}
+      </p>
+    </form>
+  );
+}

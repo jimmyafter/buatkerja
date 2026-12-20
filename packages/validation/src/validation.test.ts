@@ -48,3 +48,11 @@ describe("service request", () => {
     expect(cancelReasonSchema.safeParse({ reason: "Fixed it myself" }).success).toBe(true);
   });
 });
+
+import { forgotSchema } from "./index";
+describe("forgotSchema", () => {
+  it("normalises email and rejects junk", () => {
+    expect(forgotSchema.parse({ email: " A@B.com " }).email).toBe("a@b.com");
+    expect(forgotSchema.safeParse({ email: "x" }).success).toBe(false);
+  });
+});
