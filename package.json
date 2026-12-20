@@ -1,0 +1,29 @@
+{
+  "name": "buatkerja",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "build": "pnpm --filter @buatkerja/web build",
+    "check:enums": "node scripts/check-enums.mjs",
+    "check": "pnpm check:enums && pnpm typecheck && pnpm lint && pnpm test",
+    "dev": "pnpm --filter @buatkerja/web dev",
+    "db:test": "supabase/tests/run.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

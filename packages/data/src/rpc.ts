@@ -1,0 +1,39 @@
+import { mapDbError, type AppError, type DbErrorLike } from "./errors";
+
+/** The slice of a Supabase client we need; keeps this package free of framework imports. */
+export interface RpcClient {
+  rpc(name: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: DbErrorLike | null }>;
+}
+
+export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
+
+/** Workflow functions used by the customer request flow (more are added per phase). */
+export interface RpcSignatures {
+  create_customer_account: {
+    args: {
+      p_account_type: "individual" | "business";
+      p_display_name: string;
+      p_company_name?: string | null;
+      p_ssm?: string | null;
+      p_billing_email?: string | null;
+      p_billing_address?: string | null;
+    };
+    returns: string;
+  };
+  submit_service_request: { args: { p_request_id: string; p_note?: string | null }; returns: null };
+  cancel_service_request: { args: { p_request_id: string; p_reason: string }; returns: null };
+  respond_to_quotation: {
+    args: { p_version_id: string; p_decision: "approve" | "reject"; p_note?: string | null };
+    returns: null;
+  };
+}
+
+export async function callRpc<N extends keyof RpcSignatures>(
+  client: RpcClient,
+  name: N,
+  args: RpcSignatures[N]["args"],
+): Promise<Result<RpcSignatures[N]["returns"]>> {
+  const { data, error } = await client.rpc(name, args as Record<string, unknown>);
+  if (error) return { ok: false, error: mapDbError(error) };
+  return { ok: true, data: data as RpcSignatures[N]["returns"] };
+}

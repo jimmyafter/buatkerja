@@ -1,0 +1,93 @@
+/**
+ * Shared input validation (web now, Expo app later). These mirror the CHECK constraints in
+ * supabase/migrations; the database stays authoritative, this gives users early, friendly errors.
+ * No framework or DOM imports allowed here.
+ */
+import { z } from "zod";
+
+export const MY_STATES = [
+  "johor", "kedah", "kelantan", "melaka", "negeri_sembilan", "pahang", "perak", "perlis",
+  "pulau_pinang", "sabah", "sarawak", "selangor", "terengganu", "kuala_lumpur", "labuan", "putrajaya",
+] as const;
+export const PROPERTY_TYPES = ["landed_house", "condominium", "commercial", "industrial", "other"] as const;
+
+const phone = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9 -]{8,16}$/, "Enter a valid phone number, e.g. 012-345 6789");
+const optionalText = (max: number) =>
+  z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  password: z.string().min(1, "Enter your password"),
+});
+
+export const registerSchema = z.object({
+  full_name: z.string().trim().min(2, "Enter your full name").max(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  password: z.string().min(10, "Use at least 10 characters").max(72, "Use at most 72 characters"),
+});
+
+export const customerAccountSchema = z
+  .object({
+    account_type: z.enum(["individual", "business"]),
+    display_name: z.string().trim().min(2, "Enter a name").max(120),
+    company_name: optionalText(160),
+    ssm_registration_no: optionalText(30),
+    billing_email: z.string().trim().toLowerCase().email().optional().or(z.literal("").transform(() => undefined)),
+    billing_address: optionalText(300),
+  })
+  .superRefine((v, ctx) => {
+    if (v.account_type === "business" && !v.company_name) {
+      ctx.addIssue({ code: "custom", path: ["company_name"], message: "Enter the company name" });
+    }
+  });
+
+export const propertySchema = z.object({
+  label: z.string().trim().min(1, "Give this property a name, e.g. Home").max(80),
+  property_type: z.enum(PROPERTY_TYPES),
+  address_line1: z.string().trim().min(3, "Enter the street address").max(200),
+  address_line2: optionalText(200),
+  city: z.string().trim().min(2, "Enter the city").max(100),
+  state: z.enum(MY_STATES),
+  postcode: z.string().trim().regex(/^[0-9]{5}$/, "Postcode must be 5 digits"),
+  access_notes: optionalText(500),
+});
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date");
+
+/** A draft may be saved half-finished; the title is the minimum. */
+export const serviceRequestDraftSchema = z
+  .object({
+    category_id: z.string().uuid("Choose a service"),
+    property_id: z.string().uuid("Choose a property"),
+    title: z.string().trim().min(3, "Give a short title (at least 3 characters)").max(120),
+    description: z.string().trim().max(4000).default(""),
+    urgency: z.enum(["normal", "urgent"]).default("normal"),
+    preferred_from: isoDate.optional(),
+    preferred_to: isoDate.optional(),
+    contact_name: optionalText(120),
+    contact_phone: phone.optional().or(z.literal("").transform(() => undefined)),
+  })
+  .superRefine((v, ctx) => {
+    if (v.preferred_from && v.preferred_to && v.preferred_to < v.preferred_from) {
+      ctx.addIssue({ code: "custom", path: ["preferred_to"], message: "End date must not be before the start date" });
+    }
+  });
+
+/** Submitting needs a real description (the database also enforces >= 10 characters). */
+export const serviceRequestSubmitSchema = serviceRequestDraftSchema.refine(
+  (v) => v.description.length >= 10,
+  { path: ["description"], message: "Describe the problem (at least 10 characters)" },
+);
+
+export const cancelReasonSchema = z.object({
+  reason: z.string().trim().min(3, "Tell us why (at least 3 characters)").max(500),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type CustomerAccountInput = z.infer<typeof customerAccountSchema>;
+export type PropertyInput = z.infer<typeof propertySchema>;
+export type ServiceRequestDraftInput = z.infer<typeof serviceRequestDraftSchema>;
