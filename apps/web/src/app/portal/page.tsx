@@ -1,23 +1,68 @@
 import Link from "next/link";
+import { formatMyDateTime, formatRM } from "@buatkerja/data";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, StatCard } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/app-shell";
+import { RequestList } from "@/components/requests/request-list";
+import { summarisePortal } from "@/lib/portal-summary";
+import { getJobsRepository, getQuotationsRepository, getRequestsRepository } from "@/lib/repositories";
 import { cn } from "@/lib/utils";
 
-export default function PortalHome() {
+export const dynamic = "force-dynamic";
+
+export default async function PortalHome() {
+  const [requests, quotes, bookings] = await Promise.all([
+    getRequestsRepository().listMyRequests(),
+    getQuotationsRepository().listMine(),
+    getJobsRepository().listMyBookings(),
+  ]);
+  const connected = requests.ok && quotes.ok && bookings.ok;
+  const s = connected ? summarisePortal(requests.data, quotes.data, bookings.data) : null;
+  const dash = "—";
+  const hint = (text: string) => (connected ? text : "Shown once connected");
+  const firstQuote = s?.quotationsToReview[0];
+
   return (
     <>
-      <PageHeader title="Welcome back" subtitle="Track your repair requests, quotations and bookings." />
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <PageHeader title="Welcome back" subtitle="Track your repairs, quotations and visits in one place." />
+        <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>New request</Link>
+      </div>
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-3">
-        <StatCard tone="yellow" label="Open requests" value="—" hint="Shown once connected" />
-        <StatCard tone="tint" label="Quotations to review" value="—" hint="Shown once connected" />
-        <StatCard label="Upcoming visits" value="—" hint="Shown once connected" />
+        <StatCard tone="yellow" label="Quotations waiting for you" value={s ? String(s.quotationsToReview.length) : dash} hint={hint("Review and approve to book a visit")} />
+        <StatCard tone="tint" label="Next visit" value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : "None yet") : dash} hint={hint(s?.nextBooking?.title ?? "Booked after you approve a quotation")} />
+        <StatCard label="Open requests" value={s ? String(s.openRequests) : dash} hint={hint("Requests we are still working on")} />
       </section>
-      <Card className="mt-6 flex flex-col items-start gap-3">
-        <h2 className="text-lg font-semibold">Need something fixed?</h2>
-        <p className="text-muted-foreground">Describe the problem and add photos. We review it, send a quotation, then schedule a visit. Inspections are free.</p>
-        <Link href="/portal/requests" className={cn(buttonVariants({ variant: "default" }))}>Go to requests</Link>
-      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <section aria-labelledby="mine">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="mine" className="text-lg font-semibold">My requests</h2>
+            <Link href="/portal/requests" className="text-sm font-semibold underline">View all</Link>
+          </div>
+          {requests.ok ? <RequestList rows={requests.data.slice(0, 4)} hrefBase="/portal/requests" /> : (
+            <Card><p className="text-muted-foreground">Your requests will appear here. Start with “New request”: describe the problem, add photos, and we will send a quotation.</p></Card>
+          )}
+        </section>
+        <section aria-labelledby="soon" className="space-y-3">
+          <h2 id="soon" className="text-lg font-semibold">Coming up</h2>
+          {firstQuote ? (
+            <Card className="border-transparent bg-highlight">
+              <p className="font-bold">Quotation {firstQuote.quoteNo} is ready</p>
+              <p className="mt-1 text-sm">{formatRM(firstQuote.total)}, valid until {firstQuote.validUntil}.</p>
+              <Link href={`/portal/quotations/${firstQuote.quotationId}`} className={cn(buttonVariants({ variant: "default" }), "mt-3 rounded-full")}>Review and approve</Link>
+            </Card>
+          ) : null}
+          {s?.nextBooking ? (
+            <Card>
+              <p className="text-sm text-muted-foreground">{formatMyDateTime(s.nextBooking.start)}</p>
+              <p className="font-semibold">{s.nextBooking.title}</p>
+              <Link href="/portal/bookings" className="mt-2 inline-block text-sm font-semibold underline">See booking</Link>
+            </Card>
+          ) : null}
+          {!firstQuote && !s?.nextBooking ? <Card><p className="text-muted-foreground">Nothing scheduled. Quotations to approve and booked visits show up here.</p></Card> : null}
+        </section>
+      </div>
     </>
   );
 }

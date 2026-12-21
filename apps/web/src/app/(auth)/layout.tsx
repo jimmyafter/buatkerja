@@ -11,9 +11,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <p className="text-sm">Malaysia</p>
       </aside>
-      <main className="flex items-center justify-center p-6">
-        <div className="w-full max-w-md">{children}</div>
-      </main>
+      <div className="flex flex-col lg:contents">
+        <header className="bg-accent px-7 pb-8 pt-12 text-accent-foreground lg:hidden">
+          <Link href="/" className="flex size-12 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground">B</Link>
+          <p className="mt-5 text-3xl font-bold leading-tight">Home repairs, sorted.</p>
+          <p className="mt-2 text-base">Request, approve and track work on your home or business.</p>
+        </header>
+        <main className="-mt-4 flex flex-1 items-start justify-center rounded-t-3xl bg-background p-6 lg:mt-0 lg:items-center lg:rounded-none">
+          <div className="w-full max-w-md">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

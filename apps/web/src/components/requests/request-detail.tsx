@@ -32,7 +32,12 @@ export function RequestDetailView({ r, showCustomer }: { r: RequestDetail; showC
       <Card className="mt-4">
         <h2 className="font-semibold">Timeline</h2>
         {r.timeline.length ? (
-          <ol className="mt-2 space-y-2">{r.timeline.map((t, i) => <li key={i}><span className="text-sm text-muted-foreground">{t.at}{t.byCompany ? " · Company" : ""}</span><br />{t.text}</li>)}</ol>
+          <ol className="mt-3 space-y-4">{r.timeline.map((t, i) => (
+            <li key={i} className="flex gap-3">
+              <span aria-hidden className={`mt-1.5 size-3.5 shrink-0 rounded-full border-2 border-primary ${i === 0 ? "bg-accent" : "bg-primary"}`} />
+              <span><span className="block text-sm text-muted-foreground">{t.at}{t.byCompany ? " · Company" : ""}</span>{t.text}</span>
+            </li>
+          ))}</ol>
         ) : <p className="mt-1 text-muted-foreground">No updates yet.</p>}
       </Card>
     </>

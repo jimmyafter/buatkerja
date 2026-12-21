@@ -23,7 +23,7 @@ export function SideNav({ items, roots }: { items: NavItem[]; roots: string[] })
             key={it.href}
             href={it.href}
             aria-current={active ? "page" : undefined}
-            className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 text-base font-medium", active ? "bg-accent text-accent-foreground" : "hover:bg-secondary")}
+            className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 text-base font-medium", active ? "border-l-4 border-primary bg-highlight font-semibold" : "border-l-4 border-transparent hover:bg-secondary")}
           >
             <Icon className="size-5" aria-hidden />
             {it.label}
