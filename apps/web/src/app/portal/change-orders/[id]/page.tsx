@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { ChangeOrderRespondPanel } from "@/components/changeorders/co-respond-panel";
 import { ChangeOrderView } from "@/components/changeorders/co-view";
 import { Unavailable } from "@/components/requests/request-list";
-import { getChangeOrdersRepository } from "@/lib/repositories";
+import { getChangeOrdersRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

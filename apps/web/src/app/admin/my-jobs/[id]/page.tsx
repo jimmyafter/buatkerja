@@ -3,7 +3,7 @@ import { JobDetailView } from "@/components/jobs/job-detail";
 import { VerifyPanel } from "@/components/jobs/verify-panel";
 import { Unavailable } from "@/components/requests/request-list";
 import { EvidenceView } from "@/components/jobs/evidence-view";
-import { getFieldRepository, getJobsRepository } from "@/lib/repositories";
+import { getFieldRepository, getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

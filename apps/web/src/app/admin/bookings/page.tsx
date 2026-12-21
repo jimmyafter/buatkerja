@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { BookingList } from "@/components/jobs/lists";
 import { Card } from "@/components/ui/card";
 import { Unavailable } from "@/components/requests/request-list";
-import { getJobsRepository } from "@/lib/repositories";
+import { getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

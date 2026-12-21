@@ -5,7 +5,7 @@ import { Card, StatCard } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/app-shell";
 import { RequestList } from "@/components/requests/request-list";
 import { summarisePortal } from "@/lib/portal-summary";
-import { getBillingRepository, getJobsRepository, getQuotationsRepository, getRequestsRepository } from "@/lib/repositories";
+import { getBillingRepository, getJobsRepository, getQuotationsRepository, getRequestsRepository } from "@/lib/repositories-server";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";

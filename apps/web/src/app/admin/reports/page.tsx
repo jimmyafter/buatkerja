@@ -2,7 +2,7 @@ import { isReportPeriod, type ReportPeriod } from "@buatkerja/data";
 import { PageHeader } from "@/components/shell/app-shell";
 import { PeriodTabs, ReportView } from "@/components/reports/report-view";
 import { Unavailable } from "@/components/requests/request-list";
-import { getReportsRepository } from "@/lib/repositories";
+import { getReportsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

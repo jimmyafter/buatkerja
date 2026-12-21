@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requestStatusValues, type RequestStatus } from "@buatkerja/db-types";
 import { PageHeader } from "@/components/shell/app-shell";
 import { RequestList, Unavailable } from "@/components/requests/request-list";
-import { getRequestsRepository } from "@/lib/repositories";
+import { getRequestsRepository } from "@/lib/repositories-server";
 import { REQUEST_STATUS } from "@/lib/request-status";
 import { cn } from "@/lib/utils";
 

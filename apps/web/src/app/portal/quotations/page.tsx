@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { QuotationList } from "@/components/quotations/quotation-list";
 import { Unavailable } from "@/components/requests/request-list";
-import { getQuotationsRepository } from "@/lib/repositories";
+import { getQuotationsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

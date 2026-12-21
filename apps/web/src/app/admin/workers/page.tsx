@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Unavailable } from "@/components/requests/request-list";
 import { APPROVAL_TONE } from "@/lib/approval-status";
-import { getWorkforceRepository, todayMY } from "@/lib/repositories";
+import { getWorkforceRepository, todayMY } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

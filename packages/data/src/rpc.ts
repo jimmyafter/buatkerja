@@ -22,6 +22,10 @@ export interface RpcSignatures {
   };
   submit_service_request: { args: { p_request_id: string; p_note?: string | null }; returns: null };
   cancel_service_request: { args: { p_request_id: string; p_reason: string }; returns: null };
+  review_service_request: {
+    args: { p_request_id: string; p_action: "start_review" | "request_info" | "reject"; p_note?: string | null };
+    returns: null;
+  };
   respond_to_quotation: {
     args: { p_version_id: string; p_decision: "approve" | "reject"; p_note?: string | null };
     returns: null;

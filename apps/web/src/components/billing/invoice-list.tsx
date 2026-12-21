@@ -3,7 +3,7 @@ import { formatRM, isOverdue, outstanding, type InvoiceSummary } from "@buatkerj
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { INVOICE_STATUS } from "@/lib/invoice-status";
-import { todayMY } from "@/lib/repositories";
+import { todayMY } from "@/lib/repositories-server";
 
 export function InvoiceList({ rows, href, showCustomer }: { rows: InvoiceSummary[]; href: (i: InvoiceSummary) => string; showCustomer?: boolean }) {
   if (rows.length === 0) return <Card><p className="font-semibold">No invoices here.</p></Card>;

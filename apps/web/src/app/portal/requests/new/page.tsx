@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { Unavailable } from "@/components/requests/request-list";
 import { NewRequestForm } from "@/components/requests/new-request-form";
-import { getRequestsRepository } from "@/lib/repositories";
+import { getRequestsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

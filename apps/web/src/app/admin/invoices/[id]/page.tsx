@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { FinancePanel } from "@/components/billing/finance-panel";
 import { InvoiceView } from "@/components/billing/invoice-view";
 import { Unavailable } from "@/components/requests/request-list";
-import { getBillingRepository } from "@/lib/repositories";
+import { getBillingRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

@@ -1,5 +1,5 @@
 import { isReportPeriod, reportToCsv } from "@buatkerja/data";
-import { getReportsRepository } from "@/lib/repositories";
+import { getReportsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { JobList } from "@/components/jobs/lists";
 import { Unavailable } from "@/components/requests/request-list";
-import { getJobsRepository } from "@/lib/repositories";
+import { getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

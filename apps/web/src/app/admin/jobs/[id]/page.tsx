@@ -5,7 +5,7 @@ import { Unavailable } from "@/components/requests/request-list";
 import { EvidenceView } from "@/components/jobs/evidence-view";
 import { canRaiseChangeOrder } from "@buatkerja/data";
 import { JobExtraWork } from "@/components/changeorders/job-extra-work";
-import { getChangeOrdersRepository, getFieldRepository, getJobsRepository } from "@/lib/repositories";
+import { getChangeOrdersRepository, getFieldRepository, getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

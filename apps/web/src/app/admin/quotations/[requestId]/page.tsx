@@ -4,7 +4,7 @@ import { QuotationBuilder } from "@/components/quotations/builder";
 import { StaffPanel } from "@/components/quotations/staff-panel";
 import { VersionView } from "@/components/quotations/version-view";
 import { Unavailable } from "@/components/requests/request-list";
-import { getQuotationsRepository } from "@/lib/repositories";
+import { getQuotationsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

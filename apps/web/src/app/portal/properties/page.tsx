@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { Card } from "@/components/ui/card";
 import { Unavailable } from "@/components/requests/request-list";
 import { ArchiveButton, PropertyForm } from "@/components/account/account-forms";
-import { getAccountRepository } from "@/lib/repositories";
+import { getAccountRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

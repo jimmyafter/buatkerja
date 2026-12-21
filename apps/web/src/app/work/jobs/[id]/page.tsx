@@ -6,7 +6,7 @@ import { FieldPanels } from "@/components/jobs/field-panels";
 import { JobDetailView } from "@/components/jobs/job-detail";
 import { WorkerActions } from "@/components/jobs/worker-actions";
 import { Unavailable } from "@/components/requests/request-list";
-import { getFieldRepository, getJobsRepository } from "@/lib/repositories";
+import { getFieldRepository, getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

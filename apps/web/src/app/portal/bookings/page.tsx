@@ -4,7 +4,7 @@ import { BookingList } from "@/components/jobs/lists";
 import { Unavailable } from "@/components/requests/request-list";
 import { Card } from "@/components/ui/card";
 import { summarisePortal } from "@/lib/portal-summary";
-import { getJobsRepository } from "@/lib/repositories";
+import { getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

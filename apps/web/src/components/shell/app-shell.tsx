@@ -35,9 +35,6 @@ export async function AppShell({ area, children }: { area: AreaKey; children: Re
             </span>
             <SignOutButton />
           </div>
-          <div role="status" className="bg-highlight px-5 py-2 text-sm font-medium">
-            Not connected to the database yet. Nothing on this screen is real data.
-          </div>
           <main className="flex-1 p-5 lg:px-10 lg:py-8">{children}</main>
         </div>
       </div>

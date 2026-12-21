@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { ChangeOrderList } from "@/components/changeorders/co-list";
 import { Unavailable } from "@/components/requests/request-list";
-import { getChangeOrdersRepository } from "@/lib/repositories";
+import { getChangeOrdersRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { RespondPanel } from "@/components/quotations/respond-panel";
 import { VersionView } from "@/components/quotations/version-view";
 import { Unavailable } from "@/components/requests/request-list";
-import { getQuotationsRepository, todayMY } from "@/lib/repositories";
+import { getQuotationsRepository, todayMY } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

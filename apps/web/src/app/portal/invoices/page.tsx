@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { InvoiceList } from "@/components/billing/invoice-list";
 import { Unavailable } from "@/components/requests/request-list";
-import { getBillingRepository } from "@/lib/repositories";
+import { getBillingRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

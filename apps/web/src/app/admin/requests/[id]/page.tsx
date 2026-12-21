@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { RequestDetailView } from "@/components/requests/request-detail";
 import { ReviewPanel } from "@/components/requests/review-panel";
 import { Unavailable } from "@/components/requests/request-list";
-import { getRequestsRepository } from "@/lib/repositories";
+import { getRequestsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 

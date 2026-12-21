@@ -2,7 +2,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/shell/app-shell";
 import { RequestList, Unavailable } from "@/components/requests/request-list";
-import { getRequestsRepository } from "@/lib/repositories";
+import { getRequestsRepository } from "@/lib/repositories-server";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
