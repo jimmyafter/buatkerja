@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 import type { RequestStatus } from "@buatkerja/db-types";
 import { reviewActionsFor, type ReviewAction } from "@buatkerja/data";
@@ -16,7 +17,8 @@ export function ReviewPanel({ id, status }: { id: string; status: RequestStatus 
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const actions = reviewActionsFor(status);
-  if (actions.length === 0) return null;
+  const quotable = status === "under_review" || status === "quoted";
+  if (actions.length === 0 && !quotable) return null;
 
   async function run(a: ReviewAction) {
     if (NEEDS_NOTE[a] && note.trim().length < 3) { setMsg("Write a note for the customer first (at least 3 characters)."); return; }
@@ -35,6 +37,7 @@ export function ReviewPanel({ id, status }: { id: string; status: RequestStatus 
       <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} className="w-full rounded-md border-2 border-input bg-background p-3 text-base" />
       {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}
       <div className="flex flex-wrap gap-3">
+        {quotable ? <Link href={`/admin/quotations/${id}`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-semibold text-accent-foreground">Open quotation</Link> : null}
         {actions.map((a) => (
           <Button key={a} variant={a === "reject" ? "destructive" : a === "start_review" ? "accent" : "outline"} disabled={busy} onClick={() => void run(a)}>{LABEL[a]}</Button>
         ))}

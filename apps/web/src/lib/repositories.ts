@@ -31,3 +31,27 @@ const unconnectedAccount: AccountRepository = {
 export function getAccountRepository(): AccountRepository {
   return unconnectedAccount;
 }
+
+import { type QuotationsRepository } from "@buatkerja/data";
+
+const unconnectedQuotations: QuotationsRepository = {
+  listAll: async () => NOT_CONFIGURED,
+  getForRequest: async () => NOT_CONFIGURED,
+  startDraft: async () => NOT_CONFIGURED,
+  saveDraft: async () => NOT_CONFIGURED,
+  send: async () => NOT_CONFIGURED,
+  withdraw: async () => NOT_CONFIGURED,
+  recordResponse: async () => NOT_CONFIGURED,
+  listMine: async () => NOT_CONFIGURED,
+  getMine: async () => NOT_CONFIGURED,
+  respond: async () => NOT_CONFIGURED,
+};
+
+export function getQuotationsRepository(): QuotationsRepository {
+  return unconnectedQuotations;
+}
+
+/** Today's date in Malaysia (YYYY-MM-DD), used to decide whether an offer has expired. */
+export function todayMY(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
+}

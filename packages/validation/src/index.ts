@@ -90,6 +90,28 @@ export const cancelReasonSchema = z.object({
   reason: z.string().trim().min(3, "Tell us why (at least 3 characters)").max(500),
 });
 
+export const quotationItemSchema = z.object({
+  description: z.string().trim().min(1, "Describe this line").max(300),
+  unit: z.string().trim().min(1, "Add a unit, e.g. unit or hour").max(20).default("unit"),
+  quantity: z.number({ message: "Enter a quantity" }).positive("Quantity must be more than 0").max(99999999),
+  unit_price: z.number({ message: "Enter a price" }).min(-99999999).max(99999999),
+  tax_rate: z.number({ message: "Enter a tax rate" }).min(0, "Tax is 0 to 100%").max(100, "Tax is 0 to 100%").default(0),
+});
+
+export const quotationDraftSchema = z.object({
+  valid_until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid-until date"),
+  scope_summary: z.string().trim().min(10, "Summarise the work (at least 10 characters)").max(2000),
+  terms: z.string().trim().max(4000).default(""),
+  items: z.array(quotationItemSchema).min(1, "Add at least one line").max(60),
+});
+
+export const quotationResponseSchema = z.object({
+  decision: z.enum(["approve", "reject"]),
+  note: z.string().trim().max(500).optional(),
+});
+
+export type QuotationItemInput = z.infer<typeof quotationItemSchema>;
+export type QuotationDraftInput = z.infer<typeof quotationDraftSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CustomerAccountInput = z.infer<typeof customerAccountSchema>;
