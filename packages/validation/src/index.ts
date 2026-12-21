@@ -144,6 +144,21 @@ export const materialSchema = z.object({
 
 export type ProgressUpdateInput = z.infer<typeof progressUpdateSchema>;
 export type MaterialInput = z.infer<typeof materialSchema>;
+export const PAYMENT_METHODS = ["bank_transfer", "duitnow_qr", "fpx", "card", "cash", "cheque"] as const;
+
+export const paymentSchema = z.object({
+  amount: z.number({ message: "Enter the amount received" }).positive("The amount must be more than 0").max(99999999),
+  method: z.enum(PAYMENT_METHODS, { message: "Choose how it was paid" }),
+  reference: optionalText(120),
+  paid_on: isoDate,
+  notes: optionalText(500),
+});
+
+export const reasonSchema = z.object({
+  reason: z.string().trim().min(3, "Give a reason (at least 3 characters)").max(500),
+});
+
+export type PaymentInput = z.infer<typeof paymentSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CustomerAccountInput = z.infer<typeof customerAccountSchema>;

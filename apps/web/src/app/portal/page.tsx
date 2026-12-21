@@ -1,25 +1,27 @@
 import Link from "next/link";
-import { formatMyDateTime, formatRM } from "@buatkerja/data";
+import { formatMyDateTime, formatRM, outstanding } from "@buatkerja/data";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, StatCard } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/app-shell";
 import { RequestList } from "@/components/requests/request-list";
 import { summarisePortal } from "@/lib/portal-summary";
-import { getJobsRepository, getQuotationsRepository, getRequestsRepository } from "@/lib/repositories";
+import { getBillingRepository, getJobsRepository, getQuotationsRepository, getRequestsRepository } from "@/lib/repositories";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function PortalHome() {
-  const [requests, quotes, bookings] = await Promise.all([
+  const [requests, quotes, bookings, invoices] = await Promise.all([
     getRequestsRepository().listMyRequests(),
     getQuotationsRepository().listMine(),
     getJobsRepository().listMyBookings(),
+    getBillingRepository().listMyInvoices(),
   ]);
   const connected = requests.ok && quotes.ok && bookings.ok;
   const s = connected ? summarisePortal(requests.data, quotes.data, bookings.data) : null;
   const dash = "—";
   const hint = (text: string) => (connected ? text : "Shown once connected");
+  const unpaid = invoices.ok ? invoices.data.filter((i) => i.status === "issued" || i.status === "partially_paid").reduce((a, i) => a + outstanding(i), 0) : null;
   const firstQuote = s?.quotationsToReview[0];
 
   return (
@@ -28,9 +30,10 @@ export default async function PortalHome() {
         <PageHeader title="Welcome back" subtitle="Track your repairs, quotations and visits in one place." />
         <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>New request</Link>
       </div>
-      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-3">
+      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard tone="yellow" label="Quotations waiting for you" value={s ? String(s.quotationsToReview.length) : dash} hint={hint("Review and approve to book a visit")} />
         <StatCard tone="tint" label="Next visit" value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : "None yet") : dash} hint={hint(s?.nextBooking?.title ?? "Booked after you approve a quotation")} />
+        <StatCard label="Unpaid invoices" value={unpaid === null ? dash : formatRM(Math.round(unpaid * 100) / 100)} hint={unpaid === null ? "Shown once connected" : "Amount still to pay"} />
         <StatCard label="Open requests" value={s ? String(s.openRequests) : dash} hint={hint("Requests we are still working on")} />
       </section>
 
