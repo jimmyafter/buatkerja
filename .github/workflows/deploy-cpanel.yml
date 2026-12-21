@@ -1,5 +1,7 @@
 name: Deploy to cPanel (FTP)
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: deploy-cpanel, cancel-in-progress: false }
