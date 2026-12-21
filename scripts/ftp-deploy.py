@@ -161,6 +161,12 @@ def main() -> None:
                     dest = stage / rel
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(bundle / rel, dest)  # fresh mtime, so mirror always sends it
+                # lftp's mirror skips a file whose size matches and whose remote timestamp looks newer (server
+                # clock/timezone differences). Same-size rebuilt files (e.g. prerendered pages that only change a
+                # CSS hash) would then silently stay old. Remove the old copies first so every changed file is sent.
+                replaced = [p for p in changed if p in old]
+                if replaced:
+                    lftp("\n".join(f'rm -f "{p}"' for p in replaced))
                 lftp(f"mirror -R --parallel=10 {stage}/ ./")
             if removed:
                 lftp("\n".join(f'rm -f "{p}"' for p in removed))
