@@ -18,7 +18,8 @@ export function ReviewPanel({ id, status }: { id: string; status: RequestStatus 
   const [busy, setBusy] = useState(false);
   const actions = reviewActionsFor(status);
   const quotable = status === "under_review" || status === "quoted";
-  if (actions.length === 0 && !quotable) return null;
+  const bookable = status === "approved";
+  if (actions.length === 0 && !quotable && !bookable) return null;
 
   async function run(a: ReviewAction) {
     if (NEEDS_NOTE[a] && note.trim().length < 3) { setMsg("Write a note for the customer first (at least 3 characters)."); return; }
@@ -38,6 +39,7 @@ export function ReviewPanel({ id, status }: { id: string; status: RequestStatus 
       {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}
       <div className="flex flex-wrap gap-3">
         {quotable ? <Link href={`/admin/quotations/${id}`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-semibold text-accent-foreground">Open quotation</Link> : null}
+        {bookable ? <Link href={`/admin/bookings/new/${id}`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-semibold text-accent-foreground">Schedule booking</Link> : null}
         {actions.map((a) => (
           <Button key={a} variant={a === "reject" ? "destructive" : a === "start_review" ? "accent" : "outline"} disabled={busy} onClick={() => void run(a)}>{LABEL[a]}</Button>
         ))}

@@ -55,3 +55,31 @@ export function getQuotationsRepository(): QuotationsRepository {
 export function todayMY(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
 }
+
+import { type JobsRepository } from "@buatkerja/data";
+
+const unconnectedJobs: JobsRepository = {
+  listReadyToBook: async () => NOT_CONFIGURED,
+  listSupervisors: async () => NOT_CONFIGURED,
+  listAssignableWorkers: async () => NOT_CONFIGURED,
+  confirmBooking: async () => NOT_CONFIGURED,
+  cancelBooking: async () => NOT_CONFIGURED,
+  listBookings: async () => NOT_CONFIGURED,
+  getBooking: async () => NOT_CONFIGURED,
+  listJobs: async () => NOT_CONFIGURED,
+  getJob: async () => NOT_CONFIGURED,
+  assignWorker: async () => NOT_CONFIGURED,
+  releaseWorker: async () => NOT_CONFIGURED,
+  listMyBookings: async () => NOT_CONFIGURED,
+  listMyWork: async () => NOT_CONFIGURED,
+  getMyWork: async () => NOT_CONFIGURED,
+  setTravel: async () => NOT_CONFIGURED,
+  startJob: async () => NOT_CONFIGURED,
+  listSupervised: async () => NOT_CONFIGURED,
+  getSupervised: async () => NOT_CONFIGURED,
+  verify: async () => NOT_CONFIGURED,
+};
+
+export function getJobsRepository(): JobsRepository {
+  return unconnectedJobs;
+}

@@ -112,6 +112,25 @@ export const quotationResponseSchema = z.object({
 
 export type QuotationItemInput = z.infer<typeof quotationItemSchema>;
 export type QuotationDraftInput = z.infer<typeof quotationDraftSchema>;
+const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Choose a date and time");
+
+export const bookingSchema = z
+  .object({
+    start: localDateTime,
+    end: localDateTime,
+    supervisor_id: z.string().uuid("Choose a supervisor"),
+    scope_of_work: z.string().trim().max(4000).optional().transform((v) => (v ? v : undefined)),
+  })
+  .refine((v) => v.end > v.start, { path: ["end"], message: "The end must be after the start" });
+
+export const assignmentSchema = z.object({
+  worker_id: z.string().uuid("Choose a worker"),
+  role: z.enum(["lead", "crew"]).default("crew"),
+  override_reason: z.string().trim().max(300).optional().transform((v) => (v ? v : undefined)),
+});
+
+export type BookingInput = z.infer<typeof bookingSchema>;
+export type AssignmentInput = z.infer<typeof assignmentSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CustomerAccountInput = z.infer<typeof customerAccountSchema>;

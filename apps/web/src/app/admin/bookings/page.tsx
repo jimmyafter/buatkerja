@@ -1,5 +1,38 @@
-import { ComingSoon } from "@/components/shell/coming-soon";
+import Link from "next/link";
+import { PageHeader } from "@/components/shell/app-shell";
+import { BookingList } from "@/components/jobs/lists";
+import { Card } from "@/components/ui/card";
+import { Unavailable } from "@/components/requests/request-list";
+import { getJobsRepository } from "@/lib/repositories";
 
-export default function Page() {
-  return <ComingSoon area="admin" href="/admin/bookings" />;
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const repo = getJobsRepository();
+  const [ready, bookings] = await Promise.all([repo.listReadyToBook(), repo.listBookings()]);
+  if (!ready.ok) return (<><PageHeader title="Bookings" /><Unavailable message={ready.error.message} /></>);
+  return (
+    <>
+      <PageHeader title="Bookings" subtitle="Schedule approved work and assign workers." />
+      <h2 className="mb-2 font-semibold">Ready to book</h2>
+      {ready.data.length === 0 ? <Card><p className="font-semibold">No approved requests waiting.</p></Card> : (
+        <ul className="space-y-3">
+          {ready.data.map((r) => (
+            <li key={r.requestId}>
+              <Link href={`/admin/bookings/new/${r.requestId}`} className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary">
+                <span className="min-w-0">
+                  <span className="block text-sm text-muted-foreground">{r.requestNo} · {r.customerName}</span>
+                  <span className="block truncate text-base font-semibold">{r.title}</span>
+                  <span className="block text-sm text-muted-foreground">{r.propertyLabel} · {r.address}</span>
+                </span>
+                <span className="font-semibold">Schedule</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h2 className="mb-2 mt-6 font-semibold">Booked</h2>
+      {bookings.ok ? <BookingList rows={bookings.data} href={(b) => `/admin/bookings/${b.id}`} showCustomer /> : <Unavailable message={bookings.error.message} />}
+    </>
+  );
 }

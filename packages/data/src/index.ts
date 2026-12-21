@@ -3,3 +3,4 @@ export * from "./rpc";
 export * from "./requests";
 export * from "./account";
 export * from "./quotations";
+export * from "./jobs";
