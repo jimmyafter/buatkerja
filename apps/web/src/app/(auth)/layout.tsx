@@ -13,7 +13,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
       <div className="flex flex-col lg:contents">
         <header className="bg-accent px-7 pb-8 pt-12 text-accent-foreground lg:hidden">
-          <Link href="/" className="flex size-12 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground">B</Link>
+          <Link href="/" aria-label="BuatKerja home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.svg" alt="" className="size-12" />
+          </Link>
           <p className="mt-5 text-3xl font-bold leading-tight">Home repairs, sorted.</p>
           <p className="mt-2 text-base">Request, approve and track work on your home or business.</p>
         </header>
