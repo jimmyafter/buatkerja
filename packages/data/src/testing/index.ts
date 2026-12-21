@@ -6,3 +6,4 @@ export * from "./in-memory-field";
 export * from "./in-memory-billing";
 export * from "./in-memory-workforce";
 export * from "./in-memory-changeorders";
+export * from "./in-memory-reports";

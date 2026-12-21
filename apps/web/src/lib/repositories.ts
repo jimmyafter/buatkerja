@@ -151,3 +151,10 @@ const unconnectedChangeOrders: ChangeOrdersRepository = {
 export function getChangeOrdersRepository(): ChangeOrdersRepository {
   return unconnectedChangeOrders;
 }
+
+import { type ReportsRepository } from "@buatkerja/data";
+
+const unconnectedReports: ReportsRepository = { get: async () => NOT_CONFIGURED };
+export function getReportsRepository(): ReportsRepository {
+  return unconnectedReports;
+}
