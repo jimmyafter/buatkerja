@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { AREAS, type AreaKey } from "@/lib/nav";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { BottomNav, SideNav } from "./nav-links";
+import { SignOutButton } from "./user-strip";
 
 /** Layout shared by /portal, /admin and /work: sidebar on desktop, bottom bar on mobile. */
-export function AppShell({ area, children }: { area: AreaKey; children: React.ReactNode }) {
+export async function AppShell({ area, children }: { area: AreaKey; children: React.ReactNode }) {
   const cfg = AREAS[area];
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.auth.getUser();
+  const { data: profile } = data.user
+    ? await supabase.from("profiles").select("full_name, email").eq("id", data.user.id).maybeSingle()
+    : { data: null };
   const roots = [`/${area}`];
   return (
     <div className="min-h-dvh bg-background">
@@ -22,6 +29,12 @@ export function AppShell({ area, children }: { area: AreaKey; children: React.Re
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
+          <div className="flex items-center justify-between gap-3 border-b px-5 py-2 text-sm">
+            <span className="min-w-0 truncate text-muted-foreground">
+              Signed in as <span className="font-semibold text-foreground">{profile?.full_name || profile?.email || data.user?.email}</span>
+            </span>
+            <SignOutButton />
+          </div>
           <div role="status" className="bg-highlight px-5 py-2 text-sm font-medium">
             Not connected to the database yet. Nothing on this screen is real data.
           </div>

@@ -1,7 +1,7 @@
 import { Wrench, ShieldCheck, ClipboardCheck } from "lucide-react";
 
 /**
- * Scaffold home page. It only states what exists; sign-in and request links are added
+ * Home page. Sign-in and account links lead to the real sign-in; request links are added
  * with the authentication step (plan phase 2), so nothing here points at a missing page.
  */
 export default function HomePage() {
@@ -17,9 +17,14 @@ export default function HomePage() {
             One company manages your request, quotation, booking, work and invoice, from first
             message to final payment.
           </p>
-          <p className="mt-2 inline-flex w-fit items-center rounded-md bg-brand-ink px-3 py-2 text-sm font-semibold text-primary-foreground">
-            Platform under construction
-          </p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <a href="/login" className="inline-flex items-center rounded-md bg-brand-ink px-4 py-2.5 text-sm font-semibold text-primary-foreground">
+              Sign in
+            </a>
+            <a href="/register" className="inline-flex items-center rounded-md border-2 border-brand-ink px-4 py-2.5 text-sm font-semibold">
+              Create an account
+            </a>
+          </div>
         </div>
       </section>
 

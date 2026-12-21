@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { getAuthClient, type AuthResult } from "@/lib/auth/auth-client";
 import { parseForm, type FieldErrors } from "@/lib/auth/form-state";
+import { safeNext } from "@/lib/auth/routing";
 import { forgotSchema, loginSchema, registerSchema } from "@buatkerja/validation";
 
 type Mode = "login" | "register" | "forgot";
@@ -59,8 +60,17 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const data = parsed.data as never;
     const res: AuthResult =
       mode === "login" ? await client.signIn(data) : mode === "register" ? await client.signUp(data) : await client.requestPasswordReset(data);
+    if (res.ok && mode === "login") {
+      // The proxy sends signed-in people from /login to the right area for their role.
+      window.location.assign(safeNext(new URLSearchParams(window.location.search).get("next")) ?? "/login");
+      return;
+    }
+    if (res.ok && mode === "register" && !res.message) {
+      window.location.assign("/login");
+      return;
+    }
     setBusy(false);
-    setNotice(res.ok ? { tone: "ok", text: cfg.success ?? "Done." } : { tone: "error", text: res.message });
+    setNotice(res.ok ? { tone: "ok", text: res.message ?? cfg.success ?? "Done." } : { tone: "error", text: res.message });
   }
 
   return (
