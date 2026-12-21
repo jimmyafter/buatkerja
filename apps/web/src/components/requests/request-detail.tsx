@@ -1,3 +1,4 @@
+import { formatDateTimeMY } from "@/lib/utils";
 import type { RequestDetail } from "@buatkerja/data";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -27,7 +28,7 @@ export function RequestDetailView({ r, showCustomer }: { r: RequestDetail; showC
       </Card>
       <Card className="mt-4">
         <h2 className="font-semibold">Photos and files</h2>
-        {r.attachments.length ? <ul className="mt-2 list-disc pl-5">{r.attachments.map((a) => <li key={a.id}>{a.fileName}</li>)}</ul> : <p className="mt-1 text-muted-foreground">None attached.</p>}
+        {r.attachments.length ? <ul className="mt-2 list-disc pl-5">{r.attachments.map((a) => <li key={a.id}>{a.url ? <a className="font-medium underline" href={a.url} target="_blank" rel="noreferrer">{a.fileName}</a> : a.fileName}</li>)}</ul> : <p className="mt-1 text-muted-foreground">None attached.</p>}
       </Card>
       <Card className="mt-4">
         <h2 className="font-semibold">Timeline</h2>
@@ -35,7 +36,7 @@ export function RequestDetailView({ r, showCustomer }: { r: RequestDetail; showC
           <ol className="mt-3 space-y-4">{r.timeline.map((t, i) => (
             <li key={i} className="flex gap-3">
               <span aria-hidden className={`mt-1.5 size-3.5 shrink-0 rounded-full border-2 border-primary ${i === 0 ? "bg-accent" : "bg-primary"}`} />
-              <span><span className="block text-sm text-muted-foreground">{t.at}{t.byCompany ? " · Company" : ""}</span>{t.text}</span>
+              <span><span className="block text-sm text-muted-foreground">{formatDateTimeMY(t.at)}{t.byCompany ? " · Company" : ""}</span>{t.text}</span>
             </li>
           ))}</ol>
         ) : <p className="mt-1 text-muted-foreground">No updates yet.</p>}

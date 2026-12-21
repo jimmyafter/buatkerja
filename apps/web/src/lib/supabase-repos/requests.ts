@@ -56,7 +56,7 @@ interface DetailRow extends SummaryRow {
     state: string;
     postcode: string;
   } | null;
-  attachments: { id: string; file_name: string }[];
+  attachments: { id: string; file_name: string; storage_path: string }[];
   events: {
     created_at: string;
     event_type: "status_change" | "note";
@@ -70,7 +70,7 @@ const DETAIL_COLUMNS =
   "id, request_no, title, status, urgency, submitted_at, created_at, description, preferred_from, preferred_to, contact_name, contact_phone, submitted_by, " +
   "category:service_categories(name), account:customer_accounts(display_name), " +
   "property:properties(label, address_line1, address_line2, city, state, postcode), " +
-  "attachments:service_request_attachments(id, file_name), " +
+  "attachments:service_request_attachments(id, file_name, storage_path), " +
   "events:service_request_events(created_at, event_type, to_status, note, actor_id)";
 
 function safeFileName(name: string): string {
@@ -100,13 +100,11 @@ export function createRequestsRepository(
         .order("created_at");
       if (error) return fail(error);
       return ok(
-        (data as unknown as PropertyRow[])
-          .map(toMyProperty)
-          .map((p) => ({
-            id: p.id,
-            label: p.label,
-            address: formatAddress(p),
-          })),
+        (data as unknown as PropertyRow[]).map(toMyProperty).map((p) => ({
+          id: p.id,
+          label: p.label,
+          address: formatAddress(p),
+        })),
       );
     },
 
@@ -224,6 +222,18 @@ export function createRequestsRepository(
       if (!data) return fail({ code: "P0002" });
       const r = data as unknown as DetailRow;
       const p = r.property;
+      const urls = new Map<string, string>();
+      if (r.attachments.length) {
+        const signed = await db.storage
+          .from("request-attachments")
+          .createSignedUrls(
+            r.attachments.map((a) => a.storage_path),
+            3600,
+          );
+        for (const item of signed.data ?? []) {
+          if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
+        }
+      }
       const detail: RequestDetail = {
         ...toSummary(r),
         description: r.description,
@@ -240,10 +250,10 @@ export function createRequestsRepository(
               postcode: p.postcode,
             })
           : "",
-        attachments: r.attachments.map((a) => ({
-          id: a.id,
-          fileName: a.file_name,
-        })),
+        attachments: r.attachments.map((a) => {
+          const url = urls.get(a.storage_path);
+          return { id: a.id, fileName: a.file_name, ...(url ? { url } : {}) };
+        }),
         timeline: [...r.events]
           .sort((a, b) => a.created_at.localeCompare(b.created_at))
           .map((e) => ({
