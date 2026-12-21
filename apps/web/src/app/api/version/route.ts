@@ -7,7 +7,10 @@ export const dynamic = "force-dynamic";
 
 function buildId(): string {
   try {
-    return readFileSync(join(process.cwd(), "apps/web/.next/BUILD_ID"), "utf8").trim();
+    return readFileSync(
+      join(process.cwd(), "apps/web/.next/BUILD_ID"),
+      "utf8",
+    ).trim();
   } catch {
     try {
       return readFileSync(join(process.cwd(), ".next/BUILD_ID"), "utf8").trim();
@@ -22,7 +25,9 @@ export function GET() {
     {
       buildOnDisk: buildId(),
       processUptimeSeconds: Math.round(process.uptime()),
-      processStartedAt: new Date(Date.now() - process.uptime() * 1000).toISOString(),
+      processStartedAt: new Date(
+        Date.now() - process.uptime() * 1000,
+      ).toISOString(),
       now: new Date().toISOString(),
     },
     { headers: { "cache-control": "no-store" } },
