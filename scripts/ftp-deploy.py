@@ -185,6 +185,15 @@ def main() -> None:
         lftp("mkdir -p tmp", check=False)  # fails harmlessly if it already exists
         lftp(f"put {restart_local} -o {RESTART}")
 
+    if os.environ.get("DEPLOY_DEBUG", "1") != "0":
+        # Diagnostics: what is actually on the server for the pages and stylesheets (no secrets printed).
+        res = lftp(
+            "cls -l --time-style=full-iso apps/web/.next/server/app/login.html apps/web/.next/server/app/index.html "
+            "apps/web/.next/server/app/register.html apps/web/.next/static/chunks/*.css tmp/restart.txt "
+            ".deploy-manifest.json apps/web/server.js\npwd",
+            check=False,
+        )
+        print("Remote state:\n" + res.stdout + res.stderr)
     site = os.environ.get("SITE_URL")
     if site:
         smoke_test(site)
