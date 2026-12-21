@@ -7,9 +7,9 @@ export function AppShell({ area, children }: { area: AreaKey; children: React.Re
   const cfg = AREAS[area];
   const roots = [`/${area}`];
   return (
-    <div className="min-h-dvh bg-secondary lg:p-4">
-      <div className="mx-auto flex min-h-dvh max-w-7xl overflow-hidden bg-background lg:min-h-[calc(100dvh-2rem)] lg:rounded-3xl lg:border">
-        <aside className="hidden w-64 shrink-0 flex-col gap-6 border-r p-5 lg:flex">
+    <div className="min-h-dvh bg-background">
+      <div className="flex min-h-dvh w-full">
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-background p-5 lg:flex">
           <Link href="/" className="flex items-center gap-2 text-xl font-bold">
             <span aria-hidden className="flex size-9 items-center justify-center rounded-xl bg-accent text-base font-bold text-accent-foreground">B</span>
             BuatKerja
@@ -24,7 +24,7 @@ export function AppShell({ area, children }: { area: AreaKey; children: React.Re
           <div role="status" className="bg-highlight px-5 py-2 text-sm font-medium">
             Not connected to the database yet. Nothing on this screen is real data.
           </div>
-          <main className="flex-1 p-5 lg:p-8">{children}</main>
+          <main className="flex-1 p-5 lg:px-10 lg:py-8">{children}</main>
         </div>
       </div>
       <BottomNav items={cfg.items} roots={roots} />
