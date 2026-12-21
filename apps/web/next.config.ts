@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 const securityHeaders = [
@@ -9,6 +10,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Self-contained server bundle for Node hosting (cPanel). The monorepo root lets the tracer find workspace packages.
+  output: "standalone",
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   poweredByHeader: false,
   // Shared workspace packages are consumed as TypeScript source.
   transpilePackages: ["@buatkerja/tokens", "@buatkerja/validation", "@buatkerja/data", "@buatkerja/db-types"],
