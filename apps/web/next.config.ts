@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   poweredByHeader: false,
+  // Read prerendered pages from disk on every request instead of holding them in memory, so a deploy that replaces
+  // files is never masked by a long-lived server process serving the previous build.
+  cacheMaxMemorySize: 0,
   // Shared workspace packages are consumed as TypeScript source.
   transpilePackages: ["@buatkerja/tokens", "@buatkerja/validation", "@buatkerja/data", "@buatkerja/db-types"],
   async headers() {
