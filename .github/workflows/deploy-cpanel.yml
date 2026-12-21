@@ -35,4 +35,4 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get install -y lftp >/dev/null
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "ftp://$FTP_HOST" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; set net:max-retries 3; mirror -R --delete --parallel=10. Just remove --ignore-time --exclude-glob tmp/restart.txt deploy-bundle/ ./; put -O tmp deploy-bundle/tmp/restart.txt; bye"
+                    lftp -u "$FTP_USER","$FTP_PASSWORD" "ftp://$FTP_HOST" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; set net:max-retries 3; mirror -R --delete --parallel=10 --exclude-glob tmp/restart.txt deploy-bundle/ ./; put -O tmp deploy-bundle/tmp/restart.txt; bye"
