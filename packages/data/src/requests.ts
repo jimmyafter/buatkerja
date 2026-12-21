@@ -25,7 +25,7 @@ export interface RequestDetail extends RequestSummary {
   contactName: string | null;
   contactPhone: string | null;
   address: string;
-  attachments: { id: string; fileName: string; /** Short-lived link to open the file, when available. */ url?: string }[];
+  attachments: { id: string; fileName: string; mimeType?: string; /** Short-lived link to open the file, when available. */ url?: string }[];
   timeline: { at: string; text: string; byCompany: boolean }[];
 }
 

@@ -28,7 +28,23 @@ export function RequestDetailView({ r, showCustomer }: { r: RequestDetail; showC
       </Card>
       <Card className="mt-4">
         <h2 className="font-semibold">Photos and files</h2>
-        {r.attachments.length ? <ul className="mt-2 list-disc pl-5">{r.attachments.map((a) => <li key={a.id}>{a.url ? <a className="font-medium underline" href={a.url} target="_blank" rel="noreferrer">{a.fileName}</a> : a.fileName}</li>)}</ul> : <p className="mt-1 text-muted-foreground">None attached.</p>}
+        {r.attachments.length ? (
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {r.attachments.map((a) => (
+              <li key={a.id} className="overflow-hidden rounded-xl border bg-muted">
+                <a href={a.url} target="_blank" rel="noreferrer" className="block">
+                  {a.url && a.mimeType?.startsWith("image/") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={a.url} alt={a.fileName} className="aspect-square w-full object-cover" />
+                  ) : (
+                    <span className="flex aspect-square items-center justify-center text-sm font-semibold">PDF</span>
+                  )}
+                  <span className="block truncate px-2 py-1.5 text-xs font-medium">{a.fileName}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-1 text-muted-foreground">None attached.</p>}
       </Card>
       <Card className="mt-4">
         <h2 className="font-semibold">Timeline</h2>

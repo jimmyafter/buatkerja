@@ -56,7 +56,12 @@ interface DetailRow extends SummaryRow {
     state: string;
     postcode: string;
   } | null;
-  attachments: { id: string; file_name: string; storage_path: string }[];
+  attachments: {
+    id: string;
+    file_name: string;
+    storage_path: string;
+    mime_type: string;
+  }[];
   events: {
     created_at: string;
     event_type: "status_change" | "note";
@@ -70,7 +75,7 @@ const DETAIL_COLUMNS =
   "id, request_no, title, status, urgency, submitted_at, created_at, description, preferred_from, preferred_to, contact_name, contact_phone, submitted_by, " +
   "category:service_categories(name), account:customer_accounts(display_name), " +
   "property:properties(label, address_line1, address_line2, city, state, postcode), " +
-  "attachments:service_request_attachments(id, file_name, storage_path), " +
+  "attachments:service_request_attachments(id, file_name, storage_path, mime_type), " +
   "events:service_request_events(created_at, event_type, to_status, note, actor_id)";
 
 function safeFileName(name: string): string {
@@ -252,7 +257,12 @@ export function createRequestsRepository(
           : "",
         attachments: r.attachments.map((a) => {
           const url = urls.get(a.storage_path);
-          return { id: a.id, fileName: a.file_name, ...(url ? { url } : {}) };
+          return {
+            id: a.id,
+            fileName: a.file_name,
+            mimeType: a.mime_type,
+            ...(url ? { url } : {}),
+          };
         }),
         timeline: [...r.events]
           .sort((a, b) => a.created_at.localeCompare(b.created_at))
