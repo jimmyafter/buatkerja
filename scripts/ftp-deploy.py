@@ -32,6 +32,7 @@ from pathlib import Path
 
 MANIFEST = ".deploy-manifest.json"
 RESTART = "tmp/restart.txt"
+FORCE_RESEND = "2"
 
 
 def sha256(path: Path) -> str:
@@ -49,6 +50,10 @@ def build_manifest(bundle: Path) -> dict[str, str]:
             rel = p.relative_to(bundle).as_posix()
             if rel != RESTART:
                 out[rel] = sha256(p)
+                # Bump FORCE_RESEND to re-send the server-side build output (everything under .next except static
+                # assets) once, e.g. after a deploy that left same-size files stale. Static files are content-hashed.
+                if FORCE_RESEND and rel.startswith("apps/web/.next/") and "/.next/static/" not in rel:
+                    out[rel] = out[rel] + ":" + FORCE_RESEND
     return out
 
 
