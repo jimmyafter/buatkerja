@@ -12,7 +12,7 @@ export function AppShell({ area, children }: { area: AreaKey; children: React.Re
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-background p-5 lg:flex">
           <Link href="/" className="flex items-center gap-2 text-xl font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark.svg" alt="" className="size-9" />
+            <img src="/logo-mark.svg" alt="" className="h-9 w-auto" />
             BuatKerja
           </Link>
           <SideNav items={cfg.items} roots={roots} />
