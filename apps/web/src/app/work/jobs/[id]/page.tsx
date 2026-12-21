@@ -1,5 +1,6 @@
-import { canRecordEvidence } from "@buatkerja/data";
+import { canFlagExtraWork, canRecordEvidence } from "@buatkerja/data";
 import { PageHeader } from "@/components/shell/app-shell";
+import { FlagExtraWorkForm } from "@/components/changeorders/flag-form";
 import { EvidenceView } from "@/components/jobs/evidence-view";
 import { FieldPanels } from "@/components/jobs/field-panels";
 import { JobDetailView } from "@/components/jobs/job-detail";
@@ -20,6 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <JobDetailView j={res.data} />
       <WorkerActions jobId={res.data.id} status={res.data.status} />
       {open && evidence.ok ? <FieldPanels jobId={res.data.id} evidence={evidence.data} /> : null}
+      {canFlagExtraWork(res.data.status) ? <FlagExtraWorkForm jobId={res.data.id} /> : null}
       {!open && evidence.ok ? <EvidenceView e={evidence.data} /> : null}
     </>
   );

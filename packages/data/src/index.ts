@@ -6,3 +6,5 @@ export * from "./quotations";
 export * from "./jobs";
 export * from "./field";
 export * from "./billing";
+export * from "./workforce";
+export * from "./changeorders";

@@ -159,6 +159,29 @@ export const reasonSchema = z.object({
 });
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
+export const TIME_OFF_KINDS = ["leave", "unavailable", "training"] as const;
+
+export const timeOffSchema = z
+  .object({
+    kind: z.enum(TIME_OFF_KINDS, { message: "Choose a type" }),
+    starts_at: localDateTime,
+    ends_at: localDateTime,
+    reason: optionalText(300),
+  })
+  .refine((v) => v.ends_at > v.starts_at, { path: ["ends_at"], message: "The end must be after the start" });
+
+export const changeOrderDraftSchema = z.object({
+  title: z.string().trim().min(3, "Give the extra work a short title (at least 3 characters)").max(120),
+  description: z.string().trim().max(2000).default(""),
+  items: z.array(quotationItemSchema).min(1, "Add at least one priced line").max(60),
+});
+
+export const flagExtraWorkSchema = z.object({
+  description: z.string().trim().min(5, "Describe the extra work found (at least 5 characters)").max(1000),
+});
+
+export type TimeOffInput = z.infer<typeof timeOffSchema>;
+export type ChangeOrderDraftInput = z.infer<typeof changeOrderDraftSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CustomerAccountInput = z.infer<typeof customerAccountSchema>;
