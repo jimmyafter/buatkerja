@@ -131,6 +131,19 @@ export const assignmentSchema = z.object({
 
 export type BookingInput = z.infer<typeof bookingSchema>;
 export type AssignmentInput = z.infer<typeof assignmentSchema>;
+export const progressUpdateSchema = z.object({
+  note: z.string().trim().min(1, "Write a short update").max(1000),
+  progress_pct: z.number().int("Use a whole number").min(0, "0 to 100").max(100, "0 to 100").optional(),
+});
+
+export const materialSchema = z.object({
+  description: z.string().trim().min(1, "Say what was used").max(200),
+  quantity: z.number({ message: "Enter a quantity" }).positive("Quantity must be more than 0").max(99999999),
+  unit: z.string().trim().min(1, "Add a unit, e.g. pc or m").max(20).default("pc"),
+});
+
+export type ProgressUpdateInput = z.infer<typeof progressUpdateSchema>;
+export type MaterialInput = z.infer<typeof materialSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CustomerAccountInput = z.infer<typeof customerAccountSchema>;

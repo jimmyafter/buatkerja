@@ -83,3 +83,18 @@ const unconnectedJobs: JobsRepository = {
 export function getJobsRepository(): JobsRepository {
   return unconnectedJobs;
 }
+
+import { type FieldRepository } from "@buatkerja/data";
+
+const unconnectedField: FieldRepository = {
+  getEvidence: async () => NOT_CONFIGURED,
+  addProgress: async () => NOT_CONFIGURED,
+  uploadPhoto: async () => NOT_CONFIGURED,
+  setChecklistItem: async () => NOT_CONFIGURED,
+  addMaterial: async () => NOT_CONFIGURED,
+  submitForVerification: async () => NOT_CONFIGURED,
+};
+
+export function getFieldRepository(): FieldRepository {
+  return unconnectedField;
+}

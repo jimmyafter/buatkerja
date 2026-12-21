@@ -30,7 +30,6 @@ export function WorkerActions({ jobId, status }: { jobId: string; status: JobSta
       <div className="flex flex-wrap gap-3">
         {actions.map((a) => <Button key={a} variant={a === "start" ? "accent" : "outline"} disabled={busy} onClick={() => void run(a)}>{LABEL[a]}</Button>)}
       </div>
-      <p className="text-sm text-muted-foreground">Photos and the finish step come in the next update.</p>
     </Card>
   );
 }
