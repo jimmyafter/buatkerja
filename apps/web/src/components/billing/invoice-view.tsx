@@ -10,7 +10,7 @@ export function InvoiceView({ inv, payBy }: { inv: InvoiceDetail; payBy?: boolea
   const open = inv.status === "issued" || inv.status === "partially_paid";
   return (
     <>
-      <PageHeader title={inv.title} subtitle={`${inv.invoiceNo ?? "Draft invoice"} · ${inv.jobNo}`} />
+      <PageHeader title={inv.title} subtitle={`${inv.kind === "deposit" ? "Deposit invoice · " : ""}${inv.invoiceNo ?? "Draft invoice"} · ${inv.jobNo}`} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
         {inv.issueDate ? <span className="text-sm text-muted-foreground">Issued {inv.issueDate}{inv.dueDate ? ` · due ${inv.dueDate}` : ""}</span> : null}

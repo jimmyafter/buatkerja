@@ -38,6 +38,8 @@ export function createFakeQuotationsRepository(
     validUntil: today,
     scopeSummary: "",
     terms: "",
+    depositType: "none",
+    depositValue: 0,
     items: [],
     subtotal: 0,
     taxAmount: 0,

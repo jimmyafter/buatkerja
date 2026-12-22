@@ -27,6 +27,8 @@ interface VersionRow {
   valid_until: string | null;
   scope_summary: string;
   terms: string;
+  deposit_type: "none" | "percent" | "fixed";
+  deposit_value: number | string;
   subtotal: number;
   tax_amount: number;
   total: number;
@@ -51,7 +53,7 @@ interface QuotationRow {
 
 const ITEM_COLUMNS =
   "position, description, unit, quantity, unit_price, tax_rate, line_total, tax_amount";
-const VERSION_COLUMNS = `id, version_no, status, valid_until, scope_summary, terms, subtotal, tax_amount, total, sent_at, responded_at, response_note, response_channel, items:quotation_items(${ITEM_COLUMNS})`;
+const VERSION_COLUMNS = `id, version_no, status, valid_until, scope_summary, terms, deposit_type, deposit_value, subtotal, tax_amount, total, sent_at, responded_at, response_note, response_channel, items:quotation_items(${ITEM_COLUMNS})`;
 const DETAIL_SELECT = `id, quote_no, request_id, versions:quotation_versions(${VERSION_COLUMNS})`;
 const LIST_SELECT = `${DETAIL_SELECT}, request:service_requests(request_no, title, account:customer_accounts(display_name))`;
 
@@ -75,6 +77,8 @@ function toVersion(v: VersionRow): QuotationVersion {
     validUntil: v.valid_until ?? "",
     scopeSummary: v.scope_summary,
     terms: v.terms,
+    depositType: v.deposit_type,
+    depositValue: Number(v.deposit_value),
     items: [...v.items].sort((a, b) => a.position - b.position).map(toItem),
     subtotal: Number(v.subtotal),
     taxAmount: Number(v.tax_amount),
@@ -178,7 +182,9 @@ export function createQuotationsRepository(
         p_version_id: versionId,
         p_valid_until: input.valid_until,
         p_scope: input.scope_summary,
-        p_terms: input.terms,
+        p_terms: input.terms ?? "",
+        p_deposit_type: input.deposit_type ?? "none",
+        p_deposit_value: input.deposit_value ?? 0,
         p_items: input.items.map((i) => ({
           description: i.description,
           unit: i.unit,

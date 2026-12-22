@@ -30,6 +30,7 @@ export interface PaymentRecord {
 export interface InvoiceSummary {
   id: string;
   invoiceNo: string | null;
+  kind: "final" | "deposit";
   jobNo: string;
   requestNo: string;
   title: string;

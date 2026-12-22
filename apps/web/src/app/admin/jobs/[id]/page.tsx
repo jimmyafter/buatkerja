@@ -3,6 +3,7 @@ import { AssignPanel } from "@/components/jobs/assign-panel";
 import { JobDetailView } from "@/components/jobs/job-detail";
 import { Unavailable } from "@/components/requests/request-list";
 import { EvidenceView } from "@/components/jobs/evidence-view";
+import { DepositBanner } from "@/components/jobs/deposit-banner";
 import { canRaiseChangeOrder } from "@buatkerja/data";
 import { JobExtraWork } from "@/components/changeorders/job-extra-work";
 import { getChangeOrdersRepository, getFieldRepository, getJobsRepository } from "@/lib/repositories-server";
@@ -17,6 +18,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!job.ok) return (<><PageHeader title="Job" /><Unavailable message={job.error.message} /></>);
   return (
     <>
+      {job.data.deposit ? <DepositBanner deposit={job.data.deposit} /> : null}
       <JobDetailView j={job.data} showTeam />
       {evidence.ok ? <EvidenceView e={evidence.data} /> : null}
       <JobExtraWork jobId={job.data.id} flags={flags.ok ? flags.data : []} orders={orders.ok ? orders.data : []} canRaise={canRaiseChangeOrder(job.data.status)} />

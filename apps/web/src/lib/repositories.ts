@@ -6,6 +6,7 @@ import {
 
 import {
   createAccountRepository,
+  createBillingRepository,
   createFieldRepository,
   createJobsRepository,
   createQuotationsRepository,
@@ -52,21 +53,8 @@ export function getFieldRepository(): FieldRepository {
 
 import { type BillingRepository } from "@buatkerja/data";
 
-const unconnectedBilling: BillingRepository = {
-  listReadyToInvoice: async () => NOT_CONFIGURED,
-  createDraft: async () => NOT_CONFIGURED,
-  listInvoices: async () => NOT_CONFIGURED,
-  getInvoice: async () => NOT_CONFIGURED,
-  issue: async () => NOT_CONFIGURED,
-  voidInvoice: async () => NOT_CONFIGURED,
-  recordPayment: async () => NOT_CONFIGURED,
-  voidPayment: async () => NOT_CONFIGURED,
-  listMyInvoices: async () => NOT_CONFIGURED,
-  getMyInvoice: async () => NOT_CONFIGURED,
-};
-
 export function getBillingRepository(): BillingRepository {
-  return unconnectedBilling;
+  return createBillingRepository(createBrowserSupabase);
 }
 
 import {

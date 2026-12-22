@@ -123,7 +123,7 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
     if (!data) return fail<JobDetail>({ code: "P0002" });
     const r = data as unknown as JobRow;
 
-    const [assign, checklist, progress, verifs] = await Promise.all([
+    const [assign, checklist, progress, verifs, dep] = await Promise.all([
       db
         .from("job_assignments")
         .select(
@@ -144,6 +144,13 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
         .from("job_verifications")
         .select("verified_at, result, notes")
         .eq("job_id", id),
+      db
+        .from("invoices")
+        .select("id, invoice_no, total, amount_paid, status")
+        .eq("job_id", id)
+        .eq("kind", "deposit")
+        .neq("status", "void")
+        .maybeSingle(),
     ]);
 
     const events: { at: string; text: string }[] = [];
@@ -177,7 +184,21 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
     }
     events.sort((a, b) => a.at.localeCompare(b.at));
 
+    const depRow = dep.data as {
+      id: string;
+      invoice_no: string | null;
+      total: number | string;
+      amount_paid: number | string;
+    } | null;
     const detail: JobDetail = {
+      deposit: depRow
+        ? {
+            invoiceId: depRow.id,
+            invoiceNo: depRow.invoice_no ?? "",
+            amount: Number(depRow.total),
+            paid: Number(depRow.amount_paid),
+          }
+        : null,
       ...toJob(r),
       bookingId: r.booking_id,
       scopeOfWork: r.scope_of_work,

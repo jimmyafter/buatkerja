@@ -1,0 +1,262 @@
+import {
+  callRpc,
+  type BillingRepository,
+  type InvoiceDetail,
+  type InvoiceLine,
+  type InvoiceSummary,
+  type PaymentRecord,
+  type ReadyToInvoice,
+} from "@buatkerja/data";
+import type {
+  InvoiceItemSource,
+  InvoiceStatus,
+  PaymentMethod,
+} from "@buatkerja/db-types";
+import { fail, ok, type GetClient } from "./shared";
+
+type Req = {
+  request_no: string;
+  title: string;
+  account: { display_name: string } | null;
+} | null;
+
+type InvoiceRow = {
+  id: string;
+  invoice_no: string | null;
+  kind: "final" | "deposit";
+  status: InvoiceStatus;
+  issue_date: string | null;
+  due_date: string | null;
+  subtotal: number | string;
+  tax_amount: number | string;
+  total: number | string;
+  amount_paid: number | string;
+  void_reason: string | null;
+  job: { job_no: string } | null;
+  request: Req;
+};
+
+const SUMMARY_SELECT =
+  "id, invoice_no, kind, status, issue_date, due_date, subtotal, tax_amount, total, amount_paid, void_reason, job:jobs(job_no), request:service_requests(request_no, title, account:customer_accounts(display_name))";
+
+function toSummary(r: InvoiceRow): InvoiceSummary {
+  return {
+    id: r.id,
+    invoiceNo: r.invoice_no,
+    kind: r.kind,
+    jobNo: r.job?.job_no ?? "",
+    requestNo: r.request?.request_no ?? "",
+    title: r.request?.title ?? "",
+    customerName: r.request?.account?.display_name ?? "",
+    status: r.status,
+    issueDate: r.issue_date,
+    dueDate: r.due_date,
+    total: Number(r.total),
+    amountPaid: Number(r.amount_paid),
+  };
+}
+
+export function createBillingRepository(
+  getClient: GetClient,
+): BillingRepository {
+  async function list(filter?: { status?: InvoiceStatus }) {
+    const db = await getClient();
+    let q = db.from("invoices").select(SUMMARY_SELECT);
+    if (filter?.status) q = q.eq("status", filter.status);
+    const { data, error } = await q.order("created_at", { ascending: false });
+    return error
+      ? fail<InvoiceSummary[]>(error)
+      : ok((data as unknown as InvoiceRow[]).map(toSummary));
+  }
+
+  async function detail(id: string) {
+    const db = await getClient();
+    const [inv, items, pays] = await Promise.all([
+      db.from("invoices").select(SUMMARY_SELECT).eq("id", id).maybeSingle(),
+      db
+        .from("invoice_items")
+        .select(
+          "position, description, unit, quantity, unit_price, tax_rate, line_total, tax_amount, source_type",
+        )
+        .eq("invoice_id", id)
+        .order("position"),
+      db
+        .from("payments")
+        .select(
+          "id, amount, method, reference, paid_at, notes, voided_at, void_reason",
+        )
+        .eq("invoice_id", id)
+        .order("paid_at"),
+    ]);
+    if (inv.error) return fail<InvoiceDetail>(inv.error);
+    if (!inv.data) return fail<InvoiceDetail>({ code: "P0002" });
+    const err = items.error ?? pays.error;
+    if (err) return fail<InvoiceDetail>(err);
+    const r = inv.data as unknown as InvoiceRow;
+    const d: InvoiceDetail = {
+      ...toSummary(r),
+      subtotal: Number(r.subtotal),
+      taxAmount: Number(r.tax_amount),
+      voidReason: r.void_reason,
+      items: (
+        items.data as unknown as {
+          position: number;
+          description: string;
+          unit: string;
+          quantity: number | string;
+          unit_price: number | string;
+          tax_rate: number | string;
+          line_total: number | string;
+          tax_amount: number | string;
+          source_type: InvoiceItemSource;
+        }[]
+      ).map(
+        (i): InvoiceLine => ({
+          position: i.position,
+          description: i.description,
+          unit: i.unit,
+          quantity: Number(i.quantity),
+          unitPrice: Number(i.unit_price),
+          taxRate: Number(i.tax_rate),
+          lineTotal: Number(i.line_total),
+          taxAmount: Number(i.tax_amount),
+          source: i.source_type,
+        }),
+      ),
+      payments: (
+        pays.data as unknown as {
+          id: string;
+          amount: number | string;
+          method: PaymentMethod;
+          reference: string | null;
+          paid_at: string;
+          notes: string | null;
+          voided_at: string | null;
+          void_reason: string | null;
+        }[]
+      ).map(
+        (p): PaymentRecord => ({
+          id: p.id,
+          amount: Number(p.amount),
+          method: p.method,
+          reference: p.reference,
+          paidAt: p.paid_at,
+          notes: p.notes,
+          voidedAt: p.voided_at,
+          voidReason: p.void_reason,
+        }),
+      ),
+    };
+    return ok(d);
+  }
+
+  return {
+    async listReadyToInvoice() {
+      const db = await getClient();
+      const [jobs, live, sent, open] = await Promise.all([
+        db
+          .from("jobs")
+          .select(
+            "id, job_no, request:service_requests(title, account:customer_accounts(display_name))",
+          )
+          .eq("status", "verified")
+          .order("verified_at"),
+        db.from("invoices").select("job_id").eq("kind", "final").neq("status", "void"),
+        db.from("change_orders").select("job_id").eq("status", "sent"),
+        db.from("change_order_requests").select("job_id").eq("status", "open"),
+      ]);
+      const err = jobs.error ?? live.error ?? sent.error ?? open.error;
+      if (err) return fail<ReadyToInvoice[]>(err);
+      const has = (rows: unknown) =>
+        new Set((rows as { job_id: string }[]).map((r) => r.job_id));
+      const invoiced = has(live.data);
+      const waiting = has(sent.data);
+      const untriaged = has(open.data);
+      return ok(
+        (
+          jobs.data as unknown as {
+            id: string;
+            job_no: string;
+            request: {
+              title: string;
+              account: { display_name: string } | null;
+            } | null;
+          }[]
+        )
+          .filter((j) => !invoiced.has(j.id))
+          .map(
+            (j): ReadyToInvoice => ({
+              jobId: j.id,
+              jobNo: j.job_no,
+              title: j.request?.title ?? "",
+              customerName: j.request?.account?.display_name ?? "",
+              blocker: waiting.has(j.id)
+                ? "Extra work is waiting for the customer's decision."
+                : untriaged.has(j.id)
+                  ? "Extra work flagged by the worker has not been handled yet."
+                  : null,
+            }),
+          ),
+      );
+    },
+
+    async createDraft(jobId) {
+      const res = await callRpc(await getClient(), "create_invoice_draft", {
+        p_job_id: jobId,
+      });
+      return res.ok ? ok({ invoiceId: res.data }) : res;
+    },
+
+    listInvoices: list,
+    getInvoice: detail,
+
+    async issue(id, dueDate) {
+      const res = await callRpc(await getClient(), "issue_invoice", {
+        p_invoice_id: id,
+        p_due_date: dueDate ?? null,
+      });
+      return res.ok ? ok({ invoiceNo: res.data }) : res;
+    },
+
+    async voidInvoice(id, reason) {
+      return callRpc(await getClient(), "void_invoice", {
+        p_invoice_id: id,
+        p_reason: reason,
+      });
+    },
+
+    async recordPayment(invoiceId, input) {
+      const db = await getClient();
+      const { data: u } = await db.auth.getUser();
+      if (!u.user) return fail({ code: "42501" });
+      const { data: inv, error: e1 } = await db
+        .from("invoices")
+        .select("account_id")
+        .eq("id", invoiceId)
+        .single();
+      if (e1) return fail(e1);
+      const { error } = await db.from("payments").insert({
+        invoice_id: invoiceId,
+        account_id: (inv as { account_id: string }).account_id,
+        amount: input.amount,
+        method: input.method,
+        reference: input.reference ?? null,
+        notes: input.notes ?? null,
+        // The form asks for a date; record it as midday Malaysia time.
+        paid_at: `${input.paid_on}T12:00:00+08:00`,
+        recorded_by: u.user.id,
+      });
+      return error ? fail(error) : ok(null);
+    },
+
+    async voidPayment(paymentId, reason) {
+      return callRpc(await getClient(), "void_payment", {
+        p_payment_id: paymentId,
+        p_reason: reason,
+      });
+    },
+
+    listMyInvoices: () => list(),
+    getMyInvoice: detail,
+  };
+}

@@ -58,6 +58,8 @@ export interface RpcSignatures {
       p_scope: string;
       p_terms: string;
       p_items: unknown[];
+      p_deposit_type?: string;
+      p_deposit_value?: number;
     };
     returns: null;
   };
@@ -100,6 +102,19 @@ export interface RpcSignatures {
   };
   submit_job_for_verification: {
     args: { p_job_id: string; p_summary?: string | null };
+    returns: null;
+  };
+  create_invoice_draft: { args: { p_job_id: string }; returns: string };
+  issue_invoice: {
+    args: { p_invoice_id: string; p_due_date?: string | null };
+    returns: string;
+  };
+  void_invoice: {
+    args: { p_invoice_id: string; p_reason: string };
+    returns: null;
+  };
+  void_payment: {
+    args: { p_payment_id: string; p_reason: string };
     returns: null;
   };
   start_job: { args: { p_job_id: string }; returns: null };

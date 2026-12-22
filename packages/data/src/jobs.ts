@@ -63,6 +63,8 @@ export interface JobDetail extends JobSummary {
   assignments: Assignment[];
   checklist: { id: string; label: string; required: boolean; done: boolean }[];
   timeline: { at: string; text: string }[];
+  /** Deposit invoice for this job, when the quotation asked for one. Only office staff and the customer can see it. */
+  deposit?: { invoiceId: string; invoiceNo: string; amount: number; paid: number } | null;
 }
 
 /**

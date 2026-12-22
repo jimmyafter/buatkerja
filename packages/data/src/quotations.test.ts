@@ -140,3 +140,14 @@ describe("quotation flow (fake repository)", () => {
     ).toBe(true);
   });
 });
+
+import { depositAmount } from "./quotations";
+describe("depositAmount", () => {
+  it("takes a percentage or a fixed amount, never more than the total", () => {
+    expect(depositAmount(208.23, "percent", 30)).toBe(62.47);
+    expect(depositAmount(2000, "percent", 30)).toBe(600);
+    expect(depositAmount(2000, "fixed", 500)).toBe(500);
+    expect(depositAmount(300, "fixed", 500)).toBe(300);
+    expect(depositAmount(2000, "none", 30)).toBe(0);
+  });
+});

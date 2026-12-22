@@ -16,7 +16,7 @@ export function InvoiceList({ rows, href, showCustomer }: { rows: InvoiceSummary
           <li key={i.id}>
             <Link href={href(i)} className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary">
               <span className="min-w-0">
-                <span className="block text-sm text-muted-foreground">{i.invoiceNo ?? "Draft"} · {i.jobNo} · {i.requestNo}</span>
+                <span className="block text-sm text-muted-foreground">{i.kind === "deposit" ? "Deposit · " : ""}{i.invoiceNo ?? "Draft"} · {i.jobNo} · {i.requestNo}</span>
                 <span className="block truncate text-base font-semibold">{i.title}</span>
                 <span className="block text-sm text-muted-foreground">
                   {showCustomer ? `${i.customerName} · ` : ""}{formatRM(i.total)}

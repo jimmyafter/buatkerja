@@ -3,3 +3,4 @@ export { createRequestsRepository } from "./requests";
 export { createQuotationsRepository } from "./quotations";
 export { createJobsRepository } from "./jobs";
 export { createFieldRepository } from "./field";
+export { createBillingRepository } from "./billing";

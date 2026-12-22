@@ -22,6 +22,8 @@ export interface QuotationVersion {
   validUntil: string;
   scopeSummary: string;
   terms: string;
+  depositType: "none" | "percent" | "fixed";
+  depositValue: number;
   items: QuotationItem[];
   subtotal: number;
   taxAmount: number;
@@ -150,4 +152,16 @@ export function canRespond(
   today: string,
 ): boolean {
   return v.status === "sent" && v.validUntil >= today;
+}
+
+/** Deposit asked on a quotation: a percentage of the total or a fixed amount, never more than the total. Mirrors deposit_amount(). */
+export function depositAmount(
+  total: number,
+  type: "none" | "percent" | "fixed",
+  value: number,
+): number {
+  const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  if (type === "percent") return round2((total * value) / 100);
+  if (type === "fixed") return Math.min(round2(value), total);
+  return 0;
 }
