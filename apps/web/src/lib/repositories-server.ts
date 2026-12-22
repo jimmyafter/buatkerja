@@ -3,6 +3,7 @@ import {
   createAccountRepository,
   createBillingRepository,
   createWorkforceRepository,
+  createReportsRepository,
   createChangeOrdersRepository,
   createFieldRepository,
   createJobsRepository,
@@ -47,4 +48,8 @@ export function getWorkforceRepository() {
 
 export function getChangeOrdersRepository() {
   return createChangeOrdersRepository(createServerSupabase);
+}
+
+export function getReportsRepository() {
+  return createReportsRepository(createServerSupabase);
 }

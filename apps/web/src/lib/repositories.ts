@@ -1,5 +1,4 @@
 import {
-  NOT_CONFIGURED,
   type AccountRepository,
   type RequestsRepository,
 } from "@buatkerja/data";
@@ -8,6 +7,7 @@ import {
   createAccountRepository,
   createBillingRepository,
   createWorkforceRepository,
+  createReportsRepository,
   createChangeOrdersRepository,
   createFieldRepository,
   createJobsRepository,
@@ -74,9 +74,6 @@ export function getChangeOrdersRepository(): ChangeOrdersRepository {
 
 import { type ReportsRepository } from "@buatkerja/data";
 
-const unconnectedReports: ReportsRepository = {
-  get: async () => NOT_CONFIGURED,
-};
 export function getReportsRepository(): ReportsRepository {
-  return unconnectedReports;
+  return createReportsRepository(createBrowserSupabase);
 }
