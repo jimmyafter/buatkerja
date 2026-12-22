@@ -1,6 +1,15 @@
-import { NOT_CONFIGURED, type AccountRepository, type RequestsRepository } from "@buatkerja/data";
+import {
+  NOT_CONFIGURED,
+  type AccountRepository,
+  type RequestsRepository,
+} from "@buatkerja/data";
 
-import { createAccountRepository, createQuotationsRepository, createRequestsRepository } from "@/lib/supabase-repos";
+import {
+  createAccountRepository,
+  createJobsRepository,
+  createQuotationsRepository,
+  createRequestsRepository,
+} from "@/lib/supabase-repos";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 /**
@@ -23,35 +32,15 @@ export function getQuotationsRepository(): QuotationsRepository {
 
 /** Today's date in Malaysia (YYYY-MM-DD), used to decide whether an offer has expired. */
 export function todayMY(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kuala_Lumpur",
+  }).format(new Date());
 }
 
 import { type JobsRepository } from "@buatkerja/data";
 
-const unconnectedJobs: JobsRepository = {
-  listReadyToBook: async () => NOT_CONFIGURED,
-  listSupervisors: async () => NOT_CONFIGURED,
-  listAssignableWorkers: async () => NOT_CONFIGURED,
-  confirmBooking: async () => NOT_CONFIGURED,
-  cancelBooking: async () => NOT_CONFIGURED,
-  listBookings: async () => NOT_CONFIGURED,
-  getBooking: async () => NOT_CONFIGURED,
-  listJobs: async () => NOT_CONFIGURED,
-  getJob: async () => NOT_CONFIGURED,
-  assignWorker: async () => NOT_CONFIGURED,
-  releaseWorker: async () => NOT_CONFIGURED,
-  listMyBookings: async () => NOT_CONFIGURED,
-  listMyWork: async () => NOT_CONFIGURED,
-  getMyWork: async () => NOT_CONFIGURED,
-  setTravel: async () => NOT_CONFIGURED,
-  startJob: async () => NOT_CONFIGURED,
-  listSupervised: async () => NOT_CONFIGURED,
-  getSupervised: async () => NOT_CONFIGURED,
-  verify: async () => NOT_CONFIGURED,
-};
-
 export function getJobsRepository(): JobsRepository {
-  return unconnectedJobs;
+  return createJobsRepository(createBrowserSupabase);
 }
 
 import { type FieldRepository } from "@buatkerja/data";
@@ -88,7 +77,10 @@ export function getBillingRepository(): BillingRepository {
   return unconnectedBilling;
 }
 
-import { type ChangeOrdersRepository, type WorkforceRepository } from "@buatkerja/data";
+import {
+  type ChangeOrdersRepository,
+  type WorkforceRepository,
+} from "@buatkerja/data";
 
 const unconnectedWorkforce: WorkforceRepository = {
   listWorkers: async () => NOT_CONFIGURED,
@@ -124,7 +116,9 @@ export function getChangeOrdersRepository(): ChangeOrdersRepository {
 
 import { type ReportsRepository } from "@buatkerja/data";
 
-const unconnectedReports: ReportsRepository = { get: async () => NOT_CONFIGURED };
+const unconnectedReports: ReportsRepository = {
+  get: async () => NOT_CONFIGURED,
+};
 export function getReportsRepository(): ReportsRepository {
   return unconnectedReports;
 }

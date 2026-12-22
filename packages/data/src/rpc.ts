@@ -38,6 +38,20 @@ export interface RpcSignatures {
     args: { p_version_id: string; p_decision: "approve" | "reject"; p_note: string };
     returns: null;
   };
+  confirm_booking: {
+    args: { p_request_id: string; p_start: string; p_end: string; p_supervisor_id: string; p_scope_of_work?: string | null };
+    returns: { booking_id: string; job_id: string };
+  };
+  cancel_booking: { args: { p_booking_id: string; p_reason: string }; returns: null };
+  set_job_travel_status: {
+    args: { p_job_id: string; p_status: "en_route" | "arrived"; p_lat?: number | null; p_lng?: number | null; p_accuracy?: number | null };
+    returns: null;
+  };
+  start_job: { args: { p_job_id: string }; returns: null };
+  verify_job: {
+    args: { p_job_id: string; p_result: "passed" | "failed"; p_notes?: string | null; p_quality_score?: number | null };
+    returns: null;
+  };
   respond_to_quotation: {
     args: { p_version_id: string; p_decision: "approve" | "reject"; p_note?: string | null };
     returns: null;
