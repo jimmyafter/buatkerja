@@ -26,6 +26,18 @@ export interface RpcSignatures {
     args: { p_request_id: string; p_action: "start_review" | "request_info" | "reject"; p_note?: string | null };
     returns: null;
   };
+  create_quotation: { args: { p_request_id: string; p_valid_until?: string | null; p_scope?: string | null }; returns: string };
+  create_quotation_revision: { args: { p_quotation_id: string }; returns: string };
+  save_quotation_draft: {
+    args: { p_version_id: string; p_valid_until: string; p_scope: string; p_terms: string; p_items: unknown[] };
+    returns: null;
+  };
+  send_quotation_version: { args: { p_version_id: string }; returns: null };
+  withdraw_quotation_version: { args: { p_version_id: string; p_reason: string }; returns: null };
+  record_quotation_response: {
+    args: { p_version_id: string; p_decision: "approve" | "reject"; p_note: string };
+    returns: null;
+  };
   respond_to_quotation: {
     args: { p_version_id: string; p_decision: "approve" | "reject"; p_note?: string | null };
     returns: null;

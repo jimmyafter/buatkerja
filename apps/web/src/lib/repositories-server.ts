@@ -1,6 +1,7 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
   createAccountRepository,
+  createQuotationsRepository,
   createRequestsRepository,
 } from "@/lib/supabase-repos";
 
@@ -17,4 +18,8 @@ export function getRequestsRepository() {
 
 export function getAccountRepository() {
   return createAccountRepository(createServerSupabase);
+}
+
+export function getQuotationsRepository() {
+  return createQuotationsRepository(createServerSupabase);
 }

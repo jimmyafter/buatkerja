@@ -1,6 +1,6 @@
 import { NOT_CONFIGURED, type AccountRepository, type RequestsRepository } from "@buatkerja/data";
 
-import { createAccountRepository, createRequestsRepository } from "@/lib/supabase-repos";
+import { createAccountRepository, createQuotationsRepository, createRequestsRepository } from "@/lib/supabase-repos";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 /**
@@ -17,21 +17,8 @@ export function getAccountRepository(): AccountRepository {
 
 import { type QuotationsRepository } from "@buatkerja/data";
 
-const unconnectedQuotations: QuotationsRepository = {
-  listAll: async () => NOT_CONFIGURED,
-  getForRequest: async () => NOT_CONFIGURED,
-  startDraft: async () => NOT_CONFIGURED,
-  saveDraft: async () => NOT_CONFIGURED,
-  send: async () => NOT_CONFIGURED,
-  withdraw: async () => NOT_CONFIGURED,
-  recordResponse: async () => NOT_CONFIGURED,
-  listMine: async () => NOT_CONFIGURED,
-  getMine: async () => NOT_CONFIGURED,
-  respond: async () => NOT_CONFIGURED,
-};
-
 export function getQuotationsRepository(): QuotationsRepository {
-  return unconnectedQuotations;
+  return createQuotationsRepository(createBrowserSupabase);
 }
 
 /** Today's date in Malaysia (YYYY-MM-DD), used to decide whether an offer has expired. */
