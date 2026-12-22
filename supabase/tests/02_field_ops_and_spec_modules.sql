@@ -72,7 +72,7 @@ begin
   insert into worker_time_off (worker_id, kind, starts_at, ends_at, reason) values (w2,'leave', now() + interval '20 hours', now() + interval '3 days','Annual leave');
   perform test.as_user(cu); perform test.fails($q$select * from public.available_workers(now(), now() + interval '1 hour')$q$, 'customer lists workers');
   perform test.as_user(ops);
-  bk := public.confirm_booking(req, now() + interval '1 day', now() + interval '1 day 3 hour', sup);
+  bk := public.confirm_booking(req, now() + interval '1 day', w3, null, null, now() + interval '1 day 3 hour');
   job := (bk->>'job_id')::uuid; bkid := (bk->>'booking_id')::uuid;
   perform test.eq((select count(*) from job_checklist_items where job_id=job), 3::bigint, 'checklist copied onto job');
   perform test.eq((select conflict from public.available_workers(now() + interval '1 day', now() + interval '1 day 3 hour', cat) where worker_id=w2 limit 1), null::text, 'skill filter excludes unskilled worker w2');
@@ -82,8 +82,8 @@ begin
   perform test.fails(format($q$insert into job_assignments (job_id,worker_id,assigned_by,override_reason) values (%L,%L,%L,'x')$q$, job, w2, ops), 'override reason too short');
   insert into job_assignments (job_id,worker_id,assigned_by,override_reason) values (job,w2,ops,'Leave cancelled, confirmed by phone');
   update job_assignments set released_at = now(), release_reason = 'worker unwell' where job_id=job and worker_id=w2;
-  insert into job_assignments (job_id,worker_id,assignment_role,assigned_by) values (job,w1,'lead',ops);
-  insert into job_assignments (job_id,worker_id,assigned_by) values (job,w3,ops);       -- approved outsourced worker, same screens
+  insert into job_assignments (job_id,worker_id,assignment_role,assigned_by) values (job,w1,'crew',ops);
+  -- w3 (approved outsourced worker) was assigned as lead by the booking itself
   perform test.as_user(u1); perform test.eq(test.count($q$select 1 from notifications where type='job_assigned'$q$), 1::bigint, 'worker notified of assignment');
   perform test.as_user(u3); perform test.eq(test.count('select 1 from jobs'), 1::bigint, 'outsourced worker sees assigned job');
   perform test.as_user(ops);

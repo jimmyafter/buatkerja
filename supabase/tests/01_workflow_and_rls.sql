@@ -122,9 +122,9 @@ begin
 
   -- ---------- booking & assignment ----------
   perform test.as_user(adm);
-  perform test.fails(format($q$select public.confirm_booking(%L, now() - interval '1 day', now(), %L)$q$, req, sup), 'booking in the past');
-  perform test.fails(format($q$select public.confirm_booking(%L, now() + interval '1 day', now() + interval '2 day', %L)$q$, req, u1), 'non-supervisor as supervisor');
-  bk := public.confirm_booking(req, now() + interval '1 day', now() + interval '1 day 4 hour', sup);
+  perform test.fails(format($q$select public.confirm_booking(%L, now() - interval '1 day', %L)$q$, req, w1), 'booking in the past');
+  perform test.fails(format($q$select public.confirm_booking(%L, now() + interval '1 day', null)$q$, req), 'booking without a worker');
+  bk := public.confirm_booking(req, now() + interval '1 day', w1, null, null, now() + interval '1 day 4 hour');
   job := (bk ->> 'job_id')::uuid;
   perform test.eq((select status::text from service_requests where id=req), 'booked', 'request booked');
   perform test.fails(format($q$insert into job_assignments (job_id,worker_id,assigned_by) values (%L,%L,%L)$q$, job, w3, adm), 'outsourced worker with unapproved partner');
@@ -134,7 +134,7 @@ begin
   update workers set approval_status='pending' where id=w2;
   perform test.fails(format($q$insert into job_assignments (job_id,worker_id,assigned_by) values (%L,%L,%L)$q$, job, w2, adm), 'unapproved worker');
   update workers set approval_status='approved' where id=w2;
-  insert into job_assignments (job_id, worker_id, assignment_role, assigned_by) values (job, w1, 'lead', adm);
+  perform test.eq((select count(*) from job_assignments where job_id=job and worker_id=w1 and assignment_role='lead'), 1::bigint, 'booking assigned the chosen worker as lead');
   perform test.fails(format($q$insert into job_assignments (job_id,worker_id,assignment_role,assigned_by) values (%L,%L,'lead',%L)$q$, job, w2, adm), 'two leads');
 
   -- visibility by role
@@ -144,7 +144,7 @@ begin
   perform test.eq(test.count('select 1 from invoices'), 0::bigint, 'worker sees no invoices');
   perform test.as_user(u2); perform test.eq(test.count('select 1 from jobs'), 0::bigint, 'unassigned worker sees no job');
   perform test.fails(format($q$select public.start_job(%L)$q$, job), 'unassigned worker starts job');
-  perform test.as_user(sup); perform test.eq(test.count('select 1 from jobs'), 1::bigint, 'supervisor sees own job');
+  perform test.as_user(sup); perform test.eq(test.count('select 1 from jobs'), 0::bigint, 'supervisor does not see an unclaimed job before it is submitted');
   perform test.eq(test.count('select 1 from service_requests'), 0::bigint, 'supervisor sees no requests');
   perform test.as_user(cA); perform test.eq(test.count('select 1 from jobs'), 1::bigint, 'customer sees own job');
   perform test.eq(test.count('select 1 from job_assignments'), 0::bigint, 'customer sees no assignments');
