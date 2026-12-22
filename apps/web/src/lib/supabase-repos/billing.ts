@@ -24,6 +24,7 @@ type InvoiceRow = {
   id: string;
   invoice_no: string | null;
   job_id: string;
+  request_id: string;
   kind: "final" | "deposit";
   status: InvoiceStatus;
   issue_date: string | null;
@@ -38,7 +39,7 @@ type InvoiceRow = {
 };
 
 const SUMMARY_SELECT =
-  "id, invoice_no, job_id, kind, status, issue_date, due_date, subtotal, tax_amount, total, amount_paid, void_reason, job:jobs(job_no), request:service_requests(request_no, title, account:customer_accounts(display_name))";
+  "id, invoice_no, job_id, request_id, kind, status, issue_date, due_date, subtotal, tax_amount, total, amount_paid, void_reason, job:jobs(job_no), request:service_requests(request_no, title, account:customer_accounts(display_name))";
 
 function toSummary(r: InvoiceRow): InvoiceSummary {
   return {
@@ -46,6 +47,7 @@ function toSummary(r: InvoiceRow): InvoiceSummary {
     invoiceNo: r.invoice_no,
     kind: r.kind,
     jobNo: r.job?.job_no ?? "",
+    requestId: r.request_id,
     requestNo: r.request?.request_no ?? "",
     title: r.request?.title ?? "",
     customerName: r.request?.account?.display_name ?? "",

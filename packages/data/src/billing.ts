@@ -32,6 +32,7 @@ export interface InvoiceSummary {
   invoiceNo: string | null;
   kind: "final" | "deposit";
   jobNo: string;
+  requestId: string;
   requestNo: string;
   title: string;
   customerName: string;

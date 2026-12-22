@@ -103,6 +103,7 @@ export function createFakeBillingRepository(
         invoiceNo: null,
         jobNo: jobId,
         kind: "final",
+        requestId: "r-1",
         requestNo: "SR-1",
         title: "Fake",
         customerName: "Fake",
