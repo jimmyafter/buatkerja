@@ -10,7 +10,9 @@ export function ComingSoon({ area, href }: { area: AreaKey; href: string }) {
       <PageHeader title={item?.label ?? "Page"} subtitle={item?.description} />
       <Card>
         <p className="font-semibold">This screen is not built yet.</p>
-        <p className="mt-1 text-muted-foreground">It is planned for a later phase. No data is shown here.</p>
+        <p className="mt-1 text-muted-foreground">
+          It is planned for a later phase. No data is shown here.
+        </p>
       </Card>
     </>
   );
