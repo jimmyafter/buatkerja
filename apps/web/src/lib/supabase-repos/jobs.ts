@@ -127,7 +127,7 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
       db
         .from("job_assignments")
         .select(
-          "id, worker_id, assignment_role, override_reason, worker:workers(profile:profiles(full_name))",
+          "id, worker_id, assignment_role, override_reason, worker:workers(profile:profiles!workers_profile_id_fkey(full_name))",
         )
         .eq("job_id", id)
         .is("released_at", null),
@@ -297,7 +297,7 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
       const { data, error } = await db
         .from("workers")
         .select(
-          "id, worker_type, partner:outsource_partners(name), profile:profiles(full_name, email, is_active)",
+          "id, worker_type, partner:outsource_partners(name), profile:profiles!workers_profile_id_fkey(full_name, email, is_active)",
         )
         .eq("approval_status", "approved");
       if (error) return fail(error);
