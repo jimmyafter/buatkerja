@@ -37,9 +37,16 @@ export default async function Page({
           give your answer.
         </p>
       ) : null}
-      {open ? <RespondPanel versionId={open.id} /> : null}
       {versions.map((v) => (
-        <VersionView key={v.id} v={v} />
+        <VersionView
+          key={v.id}
+          v={v}
+          footer={
+            open && v.id === open.id ? (
+              <RespondPanel versionId={v.id} />
+            ) : undefined
+          }
+        />
       ))}
     </>
   );

@@ -3,12 +3,19 @@ import {
   formatRM,
   type QuotationVersion,
 } from "@buatkerja/data";
+import type { ReactNode } from "react";
 import { formatDateTimeMY } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { QUOTE_STATUS } from "@/lib/quote-status";
 
-export function VersionView({ v }: { v: QuotationVersion }) {
+export function VersionView({
+  v,
+  footer,
+}: {
+  v: QuotationVersion;
+  footer?: ReactNode;
+}) {
   const s = QUOTE_STATUS[v.status];
   return (
     <Card className="mt-4">
@@ -92,6 +99,7 @@ export function VersionView({ v }: { v: QuotationVersion }) {
           {v.responseNote}
         </p>
       ) : null}
+      {footer}
     </Card>
   );
 }
