@@ -23,6 +23,7 @@ type Req = {
 type InvoiceRow = {
   id: string;
   invoice_no: string | null;
+  job_id: string;
   kind: "final" | "deposit";
   status: InvoiceStatus;
   issue_date: string | null;
@@ -37,7 +38,7 @@ type InvoiceRow = {
 };
 
 const SUMMARY_SELECT =
-  "id, invoice_no, kind, status, issue_date, due_date, subtotal, tax_amount, total, amount_paid, void_reason, job:jobs(job_no), request:service_requests(request_no, title, account:customer_accounts(display_name))";
+  "id, invoice_no, job_id, kind, status, issue_date, due_date, subtotal, tax_amount, total, amount_paid, void_reason, job:jobs(job_no), request:service_requests(request_no, title, account:customer_accounts(display_name))";
 
 function toSummary(r: InvoiceRow): InvoiceSummary {
   return {
@@ -93,11 +94,26 @@ export function createBillingRepository(
     const err = items.error ?? pays.error;
     if (err) return fail<InvoiceDetail>(err);
     const r = inv.data as unknown as InvoiceRow;
+    let jobTotal: number | null = null;
+    if (r.kind === "deposit") {
+      const { data: j } = await db
+        .from("jobs")
+        .select("booking:bookings(version:quotation_versions(total))")
+        .eq("id", r.job_id)
+        .maybeSingle();
+      const v = (
+        j as unknown as {
+          booking: { version: { total: number | string } | null } | null;
+        } | null
+      )?.booking?.version;
+      jobTotal = v ? Number(v.total) : null;
+    }
     const d: InvoiceDetail = {
       ...toSummary(r),
       subtotal: Number(r.subtotal),
       taxAmount: Number(r.tax_amount),
       voidReason: r.void_reason,
+      jobTotal,
       items: (
         items.data as unknown as {
           position: number;
@@ -161,7 +177,11 @@ export function createBillingRepository(
           )
           .eq("status", "verified")
           .order("verified_at"),
-        db.from("invoices").select("job_id").eq("kind", "final").neq("status", "void"),
+        db
+          .from("invoices")
+          .select("job_id")
+          .eq("kind", "final")
+          .neq("status", "void"),
         db.from("change_orders").select("job_id").eq("status", "sent"),
         db.from("change_order_requests").select("job_id").eq("status", "open"),
       ]);

@@ -47,6 +47,8 @@ export interface InvoiceDetail extends InvoiceSummary {
   items: InvoiceLine[];
   payments: PaymentRecord[];
   voidReason: string | null;
+  /** Full price of the job from the approved quotation (shown on deposit invoices). */
+  jobTotal?: number | null;
 }
 /** A verified job that has no live invoice yet. `blocker` explains why an invoice cannot be drafted right now. */
 export interface ReadyToInvoice {
