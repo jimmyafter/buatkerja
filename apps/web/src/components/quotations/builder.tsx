@@ -145,7 +145,7 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
           onChange={(e) => setScope(e.target.value)}
           rows={3}
           maxLength={2000}
-          className="w-full rounded-md border-2 border-input bg-background p-3 text-base"
+          className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
         />
       </Field>
 
@@ -244,7 +244,7 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
           onChange={(e) => setTerms(e.target.value)}
           rows={3}
           maxLength={4000}
-          className="w-full rounded-md border-2 border-input bg-background p-3 text-base"
+          className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
         />
       </Field>
 
@@ -275,7 +275,7 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
               role="radio"
               aria-checked={depType === k}
               onClick={() => setDepType(k)}
-              className={`min-h-11 rounded-xl px-4 font-semibold ${depType === k ? "bg-foreground text-background" : "border-2 border-input bg-background"}`}
+              className={`min-h-11 rounded-xl px-4 font-semibold ${depType === k ? "bg-foreground text-background" : "border-2 border-input bg-card"}`}
             >
               {label}
             </button>

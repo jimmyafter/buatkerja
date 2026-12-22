@@ -33,7 +33,7 @@ export async function AppShell({
     <BadgesProvider initial={initialBadges}>
       <div className="min-h-dvh bg-background">
         <div className="flex min-h-dvh w-full">
-          <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-background p-5 lg:flex">
+          <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-card p-5 lg:flex">
             <Link
               href="/"
               className="flex items-center gap-2 text-xl font-bold"

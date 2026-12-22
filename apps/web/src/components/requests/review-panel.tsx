@@ -35,7 +35,7 @@ export function ReviewPanel({ id, status }: { id: string; status: RequestStatus 
     <Card className="mt-4 space-y-3">
       <h2 className="font-semibold">Review</h2>
       <label htmlFor="note" className="block text-sm font-semibold">Note to customer (required to ask for info or decline)</label>
-      <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} className="w-full rounded-md border-2 border-input bg-background p-3 text-base" />
+      <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} className="w-full rounded-md border-2 border-input bg-card p-3 text-base" />
       {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}
       <div className="flex flex-wrap gap-3">
         {quotable ? <Link href={`/admin/quotations/${id}`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-semibold text-accent-foreground">Open quotation</Link> : null}

@@ -8,7 +8,7 @@ import { Field, Input } from "@/components/ui/input";
 import { getWorkforceRepository } from "@/lib/repositories";
 
 const KIND_LABEL = { leave: "Leave", unavailable: "Unavailable", training: "Training" } as const;
-const selectCls = "min-h-11 w-full rounded-md border-2 border-input bg-background px-3 text-base";
+const selectCls = "min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base";
 
 export function TimeOffForm({ workerId }: { workerId: string }) {
   const router = useRouter();

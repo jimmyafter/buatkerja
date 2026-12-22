@@ -11,7 +11,7 @@ import { getChangeOrdersRepository } from "@/lib/repositories";
 interface Row { description: string; unit: string; quantity: string; unit_price: string; tax_rate: string }
 const blankRow = (): Row => ({ description: "", unit: "unit", quantity: "1", unit_price: "", tax_rate: "0" });
 const num = (s: string) => (s.trim() === "" ? Number.NaN : Number(s));
-const areaCls = "w-full rounded-md border-2 border-input bg-background p-3 text-base";
+const areaCls = "w-full rounded-md border-2 border-input bg-card p-3 text-base";
 
 export function ChangeOrderBuilder({ co }: { co: ChangeOrderDetail }) {
   const router = useRouter();

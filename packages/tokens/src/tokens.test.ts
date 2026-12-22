@@ -14,13 +14,18 @@ describe("brand tokens", () => {
 
   it.each([
     ["ink on yellow", colors.text.onYellow, colors.brand.yellow],
-    ["ink on white", colors.text.base, colors.surface.base],
+    ["ink on page", colors.text.base, colors.surface.base],
+    ["ink on card", colors.text.base, colors.surface.raised],
     ["white on ink button", colors.text.onInk, colors.brand.ink],
-    ["muted on white", colors.text.muted, colors.surface.base],
+    ["muted on page", colors.text.muted, colors.surface.base],
+    ["muted on card", colors.text.muted, colors.surface.raised],
     ["muted on panel", colors.text.muted, colors.surface.muted],
-    ["success on white", colors.status.success, colors.surface.base],
-    ["danger on white", colors.status.danger, colors.surface.base],
-    ["info on white", colors.status.info, colors.surface.base],
+    ["success on page", colors.status.success, colors.surface.base],
+    ["success on card", colors.status.success, colors.surface.raised],
+    ["danger on page", colors.status.danger, colors.surface.base],
+    ["danger on card", colors.status.danger, colors.surface.raised],
+    ["info on page", colors.status.info, colors.surface.base],
+    ["info on card", colors.status.info, colors.surface.raised],
     ["warning on pale", colors.status.warning.text, colors.status.warning.background],
     ["ink on highlight", colors.text.base, colors.highlight.tint],
   ])("meets WCAG AA text contrast: %s", (_n, fg, bg) => {

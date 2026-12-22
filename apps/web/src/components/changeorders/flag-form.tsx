@@ -27,7 +27,7 @@ export function FlagExtraWorkForm({ jobId }: { jobId: string }) {
       <h2 className="font-semibold">Found extra work?</h2>
       <p className="text-sm text-muted-foreground">Tell the office what else is needed. Do not give the customer a price; the office will send one for approval.</p>
       <label htmlFor="flag" className="block text-sm font-semibold">What is needed</label>
-      <textarea id="flag" value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={1000} className="w-full rounded-md border-2 border-input bg-background p-3 text-base" />
+      <textarea id="flag" value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={1000} className="w-full rounded-md border-2 border-input bg-card p-3 text-base" />
       {msg ? <p role="status" className="font-medium">{msg}</p> : null}
       <Button variant="outline" disabled={busy} onClick={() => void submit()}>Flag extra work</Button>
     </Card>

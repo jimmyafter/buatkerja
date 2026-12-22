@@ -5,12 +5,14 @@
  */
 export const colors = {
   brand: { yellow: "#FFD301", ink: "#111111" },
-  surface: { base: "#FFFFFF", muted: "#F6F5F1" },
-  text: { base: "#111111", muted: "#5B5750", onYellow: "#111111", onInk: "#FFFFFF" },
-  border: "#E5E3DC",
+  /** Soft cool grey page (easier on the eyes than white); cards, forms and the side menu sit slightly lighter. */
+  surface: { base: "#ECEFF2", raised: "#FAFBFC", muted: "#E2E7EC" },
+  text: { base: "#111111", muted: "#4F565E", onYellow: "#111111", onInk: "#FFFFFF" },
+  border: "#D3D9DF",
+  input: "#B4BDC6",
   highlight: { tint: "#FFF4B8" },
   status: {
-    success: "#15803D",
+    success: "#116B33",
     danger: "#B91C1C",
     warning: { text: "#92400E", background: "#FEF3C7" },
     info: "#1D4ED8",
@@ -25,9 +27,9 @@ export const cssVariables: Record<string, string> = {
   "--brand-ink": colors.brand.ink,
   "--background": colors.surface.base,
   "--foreground": colors.text.base,
-  "--card": colors.surface.base,
+  "--card": colors.surface.raised,
   "--card-foreground": colors.text.base,
-  "--popover": colors.surface.base,
+  "--popover": colors.surface.raised,
   "--popover-foreground": colors.text.base,
   "--primary": colors.brand.ink,
   "--primary-foreground": colors.text.onInk,
@@ -45,7 +47,7 @@ export const cssVariables: Record<string, string> = {
   "--warning-background": colors.status.warning.background,
   "--info": colors.status.info,
   "--border": colors.border,
-  "--input": colors.border,
+  "--input": colors.input,
   "--ring": colors.brand.ink,
   "--radius": radius.base,
 };

@@ -51,7 +51,7 @@ export function VerifyPanel({
         onChange={(e) => setNotes(e.target.value)}
         rows={3}
         maxLength={1000}
-        className="w-full rounded-md border-2 border-input bg-background p-3 text-base"
+        className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
       />
       {msg ? (
         <p role="alert" className="font-medium text-destructive">

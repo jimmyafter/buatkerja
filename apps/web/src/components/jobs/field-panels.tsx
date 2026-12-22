@@ -16,9 +16,9 @@ import { FinishCard } from "./finish-card";
 import { JobPhotos } from "./job-photos";
 
 const selectCls =
-  "min-h-11 w-full rounded-md border-2 border-input bg-background px-3 text-base";
+  "min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base";
 const areaCls =
-  "w-full rounded-md border-2 border-input bg-background p-3 text-base";
+  "w-full rounded-md border-2 border-input bg-card p-3 text-base";
 
 function useRun() {
   const router = useRouter();

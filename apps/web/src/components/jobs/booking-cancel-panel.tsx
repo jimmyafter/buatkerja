@@ -56,7 +56,7 @@ export function BookingCancelPanel({
         onChange={(e) => setReason(e.target.value)}
         rows={2}
         maxLength={500}
-        className="w-full rounded-md border-2 border-input bg-background p-3 text-base"
+        className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
       />
       {msg ? (
         <p role="alert" className="font-medium text-destructive">

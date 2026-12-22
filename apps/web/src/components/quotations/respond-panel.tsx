@@ -23,7 +23,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
     <Card className="mt-4 space-y-3">
       <h2 className="font-semibold">Your decision</h2>
       <label htmlFor="rnote" className="block text-sm font-semibold">Comment (optional)</label>
-      <textarea id="rnote" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} className="w-full rounded-md border-2 border-input bg-background p-3 text-base" />
+      <textarea id="rnote" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} className="w-full rounded-md border-2 border-input bg-card p-3 text-base" />
       {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}
       <div className="flex flex-wrap gap-3">
         <Button variant="accent" disabled={busy} onClick={() => void go("approve")}>Approve quotation</Button>

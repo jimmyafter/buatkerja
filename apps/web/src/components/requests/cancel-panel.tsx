@@ -31,7 +31,7 @@ export function CancelPanel({ id, status }: { id: string; status: RequestStatus 
       {open ? (
         <>
           <label htmlFor="cancel-reason" className="block font-semibold">Why are you cancelling?</label>
-          <textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={500} className="w-full rounded-md border-2 border-input bg-background p-3 text-base" />
+          <textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={500} className="w-full rounded-md border-2 border-input bg-card p-3 text-base" />
           {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}
           <div className="flex gap-3">
             <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>Cancel this request</Button>

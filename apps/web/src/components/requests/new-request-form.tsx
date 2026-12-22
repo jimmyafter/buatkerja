@@ -9,7 +9,7 @@ import { getRequestsRepository } from "@/lib/repositories";
 import { saveOrSubmitRequest } from "@/lib/requests/submit-flow";
 import type { FieldErrors } from "@/lib/auth/form-state";
 
-const selectCls = "min-h-11 w-full rounded-md border-2 border-input bg-background px-3 text-base aria-[invalid=true]:border-destructive";
+const selectCls = "min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base aria-[invalid=true]:border-destructive";
 
 export function NewRequestForm({ categories, properties }: { categories: Category[]; properties: PropertyOption[] }) {
   const router = useRouter();
@@ -74,7 +74,7 @@ export function NewRequestForm({ categories, properties }: { categories: Categor
           <Input id="title" name="title" maxLength={120} {...err("title")} />
         </Field>
         <Field id="description" label="Describe the problem" error={errors.description} hint="What is wrong, where, and since when?">
-          <textarea id="description" name="description" rows={5} maxLength={4000} className="w-full rounded-md border-2 border-input bg-background p-3 text-base aria-[invalid=true]:border-destructive" {...err("description")} />
+          <textarea id="description" name="description" rows={5} maxLength={4000} className="w-full rounded-md border-2 border-input bg-card p-3 text-base aria-[invalid=true]:border-destructive" {...err("description")} />
         </Field>
         <Field id="urgency" label="How urgent is it?">
           <select id="urgency" name="urgency" defaultValue="normal" className={selectCls}>

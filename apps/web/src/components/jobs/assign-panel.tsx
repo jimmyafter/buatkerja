@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/input";
 import { getJobsRepository } from "@/lib/repositories";
 
 const selectCls =
-  "min-h-11 w-full rounded-md border-2 border-input bg-background px-3 text-base";
+  "min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base";
 
 export function AssignPanel({
   jobId,
@@ -121,7 +121,7 @@ export function AssignPanel({
             onChange={(e) => setOverride(e.target.value)}
             rows={2}
             maxLength={300}
-            className="w-full rounded-md border-2 border-input bg-background p-3 text-base"
+            className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
           />
         </Field>
       ) : null}
@@ -145,7 +145,7 @@ export function AssignPanel({
             onChange={(e) => setReleaseReason(e.target.value)}
             rows={2}
             maxLength={300}
-            className="w-full rounded-md border-2 border-input bg-background p-3 text-base"
+            className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
           />
           <div className="flex flex-wrap gap-2">
             {assignments.map((a) => (

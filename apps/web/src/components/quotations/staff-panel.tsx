@@ -32,7 +32,7 @@ export function StaffPanel({ requestId, detail }: { requestId: string; detail: Q
         <>
           <p className="text-sm text-muted-foreground">Revise and edit makes a new draft from this version. The customer keeps seeing the current version until you send the new one, which replaces it and tells them.</p>
           <label htmlFor="qnote" className="block text-sm font-semibold">Note (needed to withdraw, or to record a decision the customer gave outside the portal: who, which channel, when)</label>
-          <textarea id="qnote" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} className="w-full rounded-md border-2 border-input bg-background p-3 text-base" />
+          <textarea id="qnote" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} className="w-full rounded-md border-2 border-input bg-card p-3 text-base" />
         </>
       ) : null}
       {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}

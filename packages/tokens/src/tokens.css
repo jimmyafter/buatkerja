@@ -2,29 +2,29 @@
 :root {
   --brand-yellow: #FFD301;
   --brand-ink: #111111;
-  --background: #FFFFFF;
+  --background: #ECEFF2;
   --foreground: #111111;
-  --card: #FFFFFF;
+  --card: #FAFBFC;
   --card-foreground: #111111;
-  --popover: #FFFFFF;
+  --popover: #FAFBFC;
   --popover-foreground: #111111;
   --primary: #111111;
   --primary-foreground: #FFFFFF;
-  --secondary: #F6F5F1;
+  --secondary: #E2E7EC;
   --secondary-foreground: #111111;
-  --muted: #F6F5F1;
-  --muted-foreground: #5B5750;
+  --muted: #E2E7EC;
+  --muted-foreground: #4F565E;
   --accent: #FFD301;
   --accent-foreground: #111111;
   --highlight: #FFF4B8;
   --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
-  --success: #15803D;
+  --success: #116B33;
   --warning: #92400E;
   --warning-background: #FEF3C7;
   --info: #1D4ED8;
-  --border: #E5E3DC;
-  --input: #E5E3DC;
+  --border: #D3D9DF;
+  --input: #B4BDC6;
   --ring: #111111;
   --radius: 0.75rem;
 }

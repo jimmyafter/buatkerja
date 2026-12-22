@@ -8,7 +8,7 @@ import { Field, Input } from "@/components/ui/input";
 import { parseForm, type FieldErrors } from "@/lib/auth/form-state";
 import { getAccountRepository } from "@/lib/repositories";
 
-const selectCls = "min-h-11 w-full rounded-md border-2 border-input bg-background px-3 text-base";
+const selectCls = "min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base";
 const label = (v: string) => v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const val = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 const bad = (errors: FieldErrors, k: string) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `${k}-error` } : {});

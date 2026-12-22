@@ -225,7 +225,7 @@ export function FinishCard({
           onChange={(e) => setSummary(e.target.value)}
           rows={2}
           maxLength={1000}
-          className="mt-1 w-full rounded-md border-2 border-input bg-background p-3 text-base"
+          className="mt-1 w-full rounded-md border-2 border-input bg-card p-3 text-base"
         />
         {msg ? (
           <p role="alert" className="mt-2 font-medium text-destructive">
