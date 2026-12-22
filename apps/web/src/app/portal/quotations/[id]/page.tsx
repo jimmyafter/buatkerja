@@ -31,6 +31,12 @@ export default async function Page({
         requestId={res.data.requestId}
         title="Invoices for this job"
       />
+      {open && open.versionNo > 1 ? (
+        <p className="mt-4 rounded-md bg-highlight p-3 font-semibold">
+          We updated your quotation. Please review the revised version below and
+          give your answer.
+        </p>
+      ) : null}
       {open ? <RespondPanel versionId={open.id} /> : null}
       {versions.map((v) => (
         <VersionView key={v.id} v={v} />

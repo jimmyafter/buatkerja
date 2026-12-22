@@ -135,7 +135,7 @@ export function quotationActionsFor(status: QuoteStatus): QuotationAction[] {
     case "draft":
       return ["edit", "send"];
     case "sent":
-      return ["withdraw", "record_response"];
+      return ["revise", "withdraw", "record_response"];
     case "rejected":
     case "expired":
     case "withdrawn":

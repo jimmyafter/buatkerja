@@ -59,6 +59,7 @@ describe("actions", () => {
   it("offers sensible staff actions", () => {
     expect(quotationActionsFor("draft")).toEqual(["edit", "send"]);
     expect(quotationActionsFor("sent")).toContain("withdraw");
+    expect(quotationActionsFor("sent")).toContain("revise");
     expect(quotationActionsFor("rejected")).toEqual(["revise"]);
     expect(quotationActionsFor("approved")).toEqual([]);
   });

@@ -3,6 +3,7 @@ import {
   formatRM,
   type QuotationVersion,
 } from "@buatkerja/data";
+import { formatDateTimeMY } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { QUOTE_STATUS } from "@/lib/quote-status";
@@ -18,6 +19,11 @@ export function VersionView({ v }: { v: QuotationVersion }) {
       <p className="mt-1 text-sm text-muted-foreground">
         Valid until {v.validUntil}
       </p>
+      {v.versionNo > 1 && v.sentAt ? (
+        <p className="mt-1 inline-block rounded-md bg-highlight px-2 py-1 text-sm font-semibold">
+          Revised quotation, updated on {formatDateTimeMY(v.sentAt)}
+        </p>
+      ) : null}
       {v.scopeSummary ? (
         <p className="mt-3 whitespace-pre-wrap">{v.scopeSummary}</p>
       ) : null}
