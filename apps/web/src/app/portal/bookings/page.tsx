@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { formatMyDateTime } from "@buatkerja/data";
+import { JobInvoices } from "@/components/billing/job-invoices";
 import { BookingList } from "@/components/jobs/lists";
 import { Unavailable } from "@/components/requests/request-list";
 import { Card } from "@/components/ui/card";
@@ -17,11 +18,18 @@ export default async function Page() {
       {res.ok && next ? (
         <Card className="mb-6 border-transparent bg-accent text-accent-foreground">
           <p className="text-sm font-medium">Next visit</p>
-          <p className="mt-1 text-2xl font-bold leading-tight">{formatMyDateTime(next.start)}</p>
+          <p className="mt-1 text-2xl font-bold leading-tight">
+            {formatMyDateTime(next.start)}
+          </p>
           <p className="mt-1">{next.title}</p>
         </Card>
       ) : null}
-      {res.ok ? <BookingList rows={res.data} /> : <Unavailable message={res.error.message} />}
+      <JobInvoices title="Waiting for your payment" />
+      {res.ok ? (
+        <BookingList rows={res.data} />
+      ) : (
+        <Unavailable message={res.error.message} />
+      )}
     </>
   );
 }
