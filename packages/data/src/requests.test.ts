@@ -12,12 +12,24 @@ const draft = serviceRequestDraftSchema.parse({
 
 describe("attachments", () => {
   it("accepts images and pdf under 10 MB", () => {
-    expect(checkAttachment({ name: "a.jpg", type: "image/jpeg", size: 1000 })).toBeNull();
+    expect(
+      checkAttachment({ name: "a.jpg", type: "image/jpeg", size: 1000 }),
+    ).toBeNull();
   });
   it("rejects other types, empty and oversized files", () => {
-    expect(checkAttachment({ name: "a.exe", type: "application/x-msdownload", size: 10 })).toMatch(/JPG/);
-    expect(checkAttachment({ name: "a.png", type: "image/png", size: 0 })).toMatch(/empty/);
-    expect(checkAttachment({ name: "a.png", type: "image/png", size: 10_485_761 })).toMatch(/10 MB/);
+    expect(
+      checkAttachment({
+        name: "a.exe",
+        type: "application/x-msdownload",
+        size: 10,
+      }),
+    ).toMatch(/JPG/);
+    expect(
+      checkAttachment({ name: "a.png", type: "image/png", size: 0 }),
+    ).toMatch(/empty/);
+    expect(
+      checkAttachment({ name: "a.png", type: "image/png", size: 10_485_761 }),
+    ).toMatch(/10 MB/);
   });
 });
 
@@ -34,13 +46,19 @@ describe("request flow (fake repository)", () => {
     const repo = createFakeRequestsRepository();
     const saved = await repo.saveDraft(draft);
     if (!saved.ok) throw new Error("save failed");
-    expect((await repo.listInbox()).ok && (await repo.listInbox())).toMatchObject({ data: [] }); // drafts hidden from inbox
+    expect(
+      (await repo.listInbox()).ok && (await repo.listInbox()),
+    ).toMatchObject({ data: [] }); // drafts hidden from inbox
     expect((await repo.submit(saved.data.id)).ok).toBe(true);
     const inbox = await repo.listInbox();
     expect(inbox.ok && inbox.data).toHaveLength(1);
     expect((await repo.review(saved.data.id, "request_info")).ok).toBe(false); // note required
-    expect((await repo.review(saved.data.id, "request_info", "Which tap?")).ok).toBe(true);
-    expect((await repo.review(saved.data.id, "request_info", "again")).ok).toBe(false); // wrong state
+    expect(
+      (await repo.review(saved.data.id, "request_info", "Which tap?")).ok,
+    ).toBe(true);
+    expect((await repo.review(saved.data.id, "request_info", "again")).ok).toBe(
+      false,
+    ); // wrong state
   });
   it("cannot submit a too-short description", async () => {
     const repo = createFakeRequestsRepository();

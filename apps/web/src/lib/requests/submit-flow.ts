@@ -1,5 +1,12 @@
-import { checkAttachment, ATTACHMENT_MAX_COUNT, type RequestsRepository } from "@buatkerja/data";
-import { serviceRequestDraftSchema, serviceRequestSubmitSchema } from "@buatkerja/validation";
+import {
+  checkAttachment,
+  ATTACHMENT_MAX_COUNT,
+  type RequestsRepository,
+} from "@buatkerja/data";
+import {
+  serviceRequestDraftSchema,
+  serviceRequestSubmitSchema,
+} from "@buatkerja/validation";
 import { parseForm, type FieldErrors } from "@/lib/auth/form-state";
 
 export type FlowFile = { name: string; type: string; size: number; data: Blob };
@@ -18,13 +25,25 @@ export async function saveOrSubmitRequest(
   mode: "draft" | "submit",
   draftId?: string,
 ): Promise<FlowResult> {
-  const cleaned = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""));
-  const parsed = parseForm(mode === "submit" ? serviceRequestSubmitSchema : serviceRequestDraftSchema, cleaned);
+  const cleaned = Object.fromEntries(
+    Object.entries(values).filter(([, v]) => v !== ""),
+  );
+  const parsed = parseForm(
+    mode === "submit" ? serviceRequestSubmitSchema : serviceRequestDraftSchema,
+    cleaned,
+  );
   if (!parsed.ok) return { ok: false, errors: parsed.errors };
 
-  const fileProblems = files.map(checkAttachment).filter((p): p is string => p !== null);
-  if (fileProblems.length) return { ok: false, message: fileProblems[0] ?? "A file is not allowed." };
-  if (files.length > ATTACHMENT_MAX_COUNT) return { ok: false, message: `Attach at most ${ATTACHMENT_MAX_COUNT} files.` };
+  const fileProblems = files
+    .map(checkAttachment)
+    .filter((p): p is string => p !== null);
+  if (fileProblems.length)
+    return { ok: false, message: fileProblems[0] ?? "A file is not allowed." };
+  if (files.length > ATTACHMENT_MAX_COUNT)
+    return {
+      ok: false,
+      message: `Attach at most ${ATTACHMENT_MAX_COUNT} files.`,
+    };
 
   const saved = await repo.saveDraft(parsed.data, draftId);
   if (!saved.ok) return { ok: false, message: saved.error.message };
@@ -34,12 +53,20 @@ export async function saveOrSubmitRequest(
     const up = await repo.uploadAttachment(saved.data.id, f);
     if (!up.ok) uploadWarnings.push(`${f.name}: ${up.error.message}`);
   }
-  if (mode === "draft") return { ok: true, id: saved.data.id, submitted: false, uploadWarnings };
+  if (mode === "draft")
+    return { ok: true, id: saved.data.id, submitted: false, uploadWarnings };
 
   if (uploadWarnings.length) {
-    return { ok: false, message: `Your draft is saved, but a file could not be uploaded (${uploadWarnings[0]}). Fix it and submit again.` };
+    return {
+      ok: false,
+      message: `Your draft is saved, but a file could not be uploaded (${uploadWarnings[0]}). Fix it and submit again.`,
+    };
   }
   const sub = await repo.submit(saved.data.id);
-  if (!sub.ok) return { ok: false, message: `Your draft is saved, but it could not be submitted: ${sub.error.message}` };
+  if (!sub.ok)
+    return {
+      ok: false,
+      message: `Your draft is saved, but it could not be submitted: ${sub.error.message}`,
+    };
   return { ok: true, id: saved.data.id, submitted: true, uploadWarnings };
 }

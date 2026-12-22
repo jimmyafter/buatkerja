@@ -2,22 +2,59 @@ import type { JobStatus } from "@buatkerja/db-types";
 import type { Result } from "./rpc";
 
 export type ReportPeriod = "week" | "month" | "quarter" | "year";
-export const REPORT_PERIODS: ReportPeriod[] = ["week", "month", "quarter", "year"];
-export const REPORT_PERIOD_LABEL: Record<ReportPeriod, string> = { week: "This week", month: "This month", quarter: "Last 3 months", year: "This year" };
+export const REPORT_PERIODS: ReportPeriod[] = [
+  "week",
+  "month",
+  "quarter",
+  "year",
+];
+export const REPORT_PERIOD_LABEL: Record<ReportPeriod, string> = {
+  week: "This week",
+  month: "This month",
+  quarter: "Last 3 months",
+  year: "This year",
+};
 
-export interface WeeklyMoney { label: string; billed: number; collected: number }
-export interface WorkerLoad { name: string; activeJobs: number; hoursThisWeek: number; note: string | null }
+export interface WeeklyMoney {
+  label: string;
+  billed: number;
+  collected: number;
+}
+export interface WorkerLoad {
+  name: string;
+  activeJobs: number;
+  hoursThisWeek: number;
+  note: string | null;
+}
 
 export interface ReportData {
-  period: ReportPeriod; from: string; to: string;
-  billed: number; previousBilled: number; collected: number; outstanding: number;
-  overdueCount: number; openInvoiceCount: number;
-  jobsVerified: number; avgDaysToVerify: number | null;
+  period: ReportPeriod;
+  from: string;
+  to: string;
+  billed: number;
+  previousBilled: number;
+  collected: number;
+  outstanding: number;
+  overdueCount: number;
+  openInvoiceCount: number;
+  jobsVerified: number;
+  avgDaysToVerify: number | null;
   money: WeeklyMoney[];
-  quotations: { received: number; sent: number; approved: number; declined: number; waiting: number };
+  quotations: {
+    received: number;
+    sent: number;
+    approved: number;
+    declined: number;
+    waiting: number;
+  };
   jobsByStatus: Partial<Record<JobStatus, number>>;
   workers: WorkerLoad[];
-  extraWork: { approvedTotal: number; approved: number; waiting: number; declined: number };
+  extraWork: {
+    approvedTotal: number;
+    approved: number;
+    waiting: number;
+    declined: number;
+  };
 }
 
 /**
@@ -29,20 +66,36 @@ export interface ReportsRepository {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const iso = (d: Date) =>
+  `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const parse = (s: string) => new Date(`${s}T00:00:00Z`);
 
 /** Inclusive date range for a period that ends on `today` (a YYYY-MM-DD Malaysia date). */
-export function periodRange(period: ReportPeriod, today: string): { from: string; to: string } {
+export function periodRange(
+  period: ReportPeriod,
+  today: string,
+): { from: string; to: string } {
   const t = parse(today);
   switch (period) {
     case "week": {
-      const monday = new Date(t); monday.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+      const monday = new Date(t);
+      monday.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
       return { from: iso(monday), to: today };
     }
-    case "month": return { from: iso(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1))), to: today };
-    case "quarter": return { from: iso(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 2, 1))), to: today };
-    case "year": return { from: `${t.getUTCFullYear()}-01-01`, to: today };
+    case "month":
+      return {
+        from: iso(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1))),
+        to: today,
+      };
+    case "quarter":
+      return {
+        from: iso(
+          new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 2, 1)),
+        ),
+        to: today,
+      };
+    case "year":
+      return { from: `${t.getUTCFullYear()}-01-01`, to: today };
   }
 }
 
@@ -74,9 +127,14 @@ const csvCell = (v: string | number) => {
 export function reportToCsv(r: ReportData): string {
   const rows: (string | number)[][] = [
     ["Report", `${r.from} to ${r.to}`],
-    ["Billed (RM)", r.billed], ["Collected (RM)", r.collected], ["Still owed (RM)", r.outstanding],
-    ["Overdue invoices", r.overdueCount], ["Jobs verified", r.jobsVerified],
-    ["Quotations sent", r.quotations.sent], ["Quotations approved", r.quotations.approved], ["Quotations declined", r.quotations.declined],
+    ["Billed (RM)", r.billed],
+    ["Collected (RM)", r.collected],
+    ["Still owed (RM)", r.outstanding],
+    ["Overdue invoices", r.overdueCount],
+    ["Jobs verified", r.jobsVerified],
+    ["Quotations sent", r.quotations.sent],
+    ["Quotations approved", r.quotations.approved],
+    ["Quotations declined", r.quotations.declined],
     ["Extra work approved (RM)", r.extraWork.approvedTotal],
     [],
     ["Week", "Billed (RM)", "Collected (RM)"],

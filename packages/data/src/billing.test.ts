@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { invoiceActionsFor, isOverdue, outstanding, paymentProblem, statusAfterPayments } from "./billing";
+import {
+  invoiceActionsFor,
+  isOverdue,
+  outstanding,
+  paymentProblem,
+  statusAfterPayments,
+} from "./billing";
 import { createFakeBillingRepository } from "./testing";
 
-const pay = (amount: number, paid_on = "2026-02-01") => ({ amount, method: "bank_transfer" as const, paid_on });
+const pay = (amount: number, paid_on = "2026-02-01") => ({
+  amount,
+  method: "bank_transfer" as const,
+  paid_on,
+});
 
 describe("rules", () => {
   it("works out balance and paid status", () => {
@@ -19,16 +29,42 @@ describe("rules", () => {
     expect(invoiceActionsFor("void")).toEqual([]);
   });
   it("checks payments against the balance and date", () => {
-    const inv = { status: "partially_paid" as const, total: 100, amountPaid: 70 };
-    expect(paymentProblem({ amount: 30, paid_on: "2026-02-01" }, inv, "2026-02-01")).toBeNull();
-    expect(paymentProblem({ amount: 30.01, paid_on: "2026-02-01" }, inv, "2026-02-01")).toMatch(/balance/);
-    expect(paymentProblem({ amount: 5, paid_on: "2026-02-02" }, inv, "2026-02-01")).toMatch(/future/);
-    expect(paymentProblem({ amount: 5, paid_on: "2026-02-01" }, { ...inv, status: "paid" }, "2026-02-01")).toMatch(/open/);
+    const inv = {
+      status: "partially_paid" as const,
+      total: 100,
+      amountPaid: 70,
+    };
+    expect(
+      paymentProblem({ amount: 30, paid_on: "2026-02-01" }, inv, "2026-02-01"),
+    ).toBeNull();
+    expect(
+      paymentProblem(
+        { amount: 30.01, paid_on: "2026-02-01" },
+        inv,
+        "2026-02-01",
+      ),
+    ).toMatch(/balance/);
+    expect(
+      paymentProblem({ amount: 5, paid_on: "2026-02-02" }, inv, "2026-02-01"),
+    ).toMatch(/future/);
+    expect(
+      paymentProblem(
+        { amount: 5, paid_on: "2026-02-01" },
+        { ...inv, status: "paid" },
+        "2026-02-01",
+      ),
+    ).toMatch(/open/);
   });
   it("flags overdue open invoices only", () => {
-    expect(isOverdue({ status: "issued", dueDate: "2026-01-31" }, "2026-02-01")).toBe(true);
-    expect(isOverdue({ status: "paid", dueDate: "2026-01-31" }, "2026-02-01")).toBe(false);
-    expect(isOverdue({ status: "issued", dueDate: "2026-02-01" }, "2026-02-01")).toBe(false);
+    expect(
+      isOverdue({ status: "issued", dueDate: "2026-01-31" }, "2026-02-01"),
+    ).toBe(true);
+    expect(
+      isOverdue({ status: "paid", dueDate: "2026-01-31" }, "2026-02-01"),
+    ).toBe(false);
+    expect(
+      isOverdue({ status: "issued", dueDate: "2026-02-01" }, "2026-02-01"),
+    ).toBe(false);
   });
 });
 
@@ -38,17 +74,32 @@ describe("billing flow (fake repository)", () => {
     const d = await repo.createDraft("job-1");
     if (!d.ok) throw new Error("draft failed");
     expect((await repo.createDraft("job-1")).ok).toBe(false); // one live invoice per job
-    expect((await repo.recordPayment(d.data.invoiceId, pay(10))).ok).toBe(false); // not issued
+    expect((await repo.recordPayment(d.data.invoiceId, pay(10))).ok).toBe(
+      false,
+    ); // not issued
     const issued = await repo.issue(d.data.invoiceId);
     expect(issued.ok && issued.data.invoiceNo).toMatch(/^INV-/);
-    const inv = (await repo.getInvoice(d.data.invoiceId)) as { ok: true; data: { total: number } };
+    const inv = (await repo.getInvoice(d.data.invoiceId)) as {
+      ok: true;
+      data: { total: number };
+    };
     expect(inv.data.total).toBe(254);
-    expect((await repo.recordPayment(d.data.invoiceId, pay(100))).ok).toBe(true);
-    expect((await repo.getInvoice(d.data.invoiceId)) as never).toMatchObject({ data: { status: "partially_paid", amountPaid: 100 } });
+    expect((await repo.recordPayment(d.data.invoiceId, pay(100))).ok).toBe(
+      true,
+    );
+    expect((await repo.getInvoice(d.data.invoiceId)) as never).toMatchObject({
+      data: { status: "partially_paid", amountPaid: 100 },
+    });
     expect((await repo.voidInvoice(d.data.invoiceId, "oops")).ok).toBe(false); // has payments
-    expect((await repo.recordPayment(d.data.invoiceId, pay(155))).ok).toBe(false); // too much
-    expect((await repo.recordPayment(d.data.invoiceId, pay(154))).ok).toBe(true);
-    expect((await repo.getInvoice(d.data.invoiceId)) as never).toMatchObject({ data: { status: "paid", amountPaid: 254 } });
+    expect((await repo.recordPayment(d.data.invoiceId, pay(155))).ok).toBe(
+      false,
+    ); // too much
+    expect((await repo.recordPayment(d.data.invoiceId, pay(154))).ok).toBe(
+      true,
+    );
+    expect((await repo.getInvoice(d.data.invoiceId)) as never).toMatchObject({
+      data: { status: "paid", amountPaid: 254 },
+    });
   });
   it("voiding a payment reopens the invoice", async () => {
     const repo = createFakeBillingRepository();
@@ -63,17 +114,23 @@ describe("billing flow (fake repository)", () => {
     expect((await repo.voidPayment(payId, "x")).ok).toBe(false); // reason too short
     expect((await repo.voidPayment(payId, "Entered twice")).ok).toBe(true);
     expect((await repo.voidPayment(payId, "Entered twice")).ok).toBe(false); // already voided
-    expect((await repo.getInvoice(d.data.invoiceId)) as never).toMatchObject({ data: { status: "issued", amountPaid: 0 } });
+    expect((await repo.getInvoice(d.data.invoiceId)) as never).toMatchObject({
+      data: { status: "issued", amountPaid: 0 },
+    });
   });
   it("blocked jobs cannot be invoiced and void invoices free the job", async () => {
     const repo = createFakeBillingRepository();
     expect((await repo.createDraft("job-blocked")).ok).toBe(false);
     const ready = await repo.listReadyToInvoice();
-    expect(ready.ok && ready.data.find((r) => r.jobId === "job-blocked")?.blocker).toMatch(/change order/);
+    expect(
+      ready.ok && ready.data.find((r) => r.jobId === "job-blocked")?.blocker,
+    ).toMatch(/change order/);
     const d = await repo.createDraft("job-1");
     if (!d.ok) throw new Error();
     await repo.issue(d.data.invoiceId);
-    expect((await repo.voidInvoice(d.data.invoiceId, "Wrong customer")).ok).toBe(true);
+    expect(
+      (await repo.voidInvoice(d.data.invoiceId, "Wrong customer")).ok,
+    ).toBe(true);
     expect((await repo.createDraft("job-1")).ok).toBe(true);
   });
   it("customers never see drafts", async () => {

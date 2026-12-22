@@ -2,7 +2,10 @@ import type { RequestStatus } from "@buatkerja/db-types";
 import type { Tone } from "@/components/ui/status-badge";
 
 /** Customer-facing wording and tone for each request status. */
-export const REQUEST_STATUS: Record<RequestStatus, { label: string; tone: Tone }> = {
+export const REQUEST_STATUS: Record<
+  RequestStatus,
+  { label: string; tone: Tone }
+> = {
   draft: { label: "Draft", tone: "neutral" },
   submitted: { label: "Submitted", tone: "warning" },
   under_review: { label: "Under review", tone: "warning" },

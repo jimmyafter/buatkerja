@@ -1,9 +1,19 @@
 import type { QuoteStatus } from "@buatkerja/db-types";
-import type { QuotationDraftInput, QuotationItemInput } from "@buatkerja/validation";
+import type {
+  QuotationDraftInput,
+  QuotationItemInput,
+} from "@buatkerja/validation";
 import type { Result } from "./rpc";
 
-export interface QuotationItem extends QuotationItemInput { lineTotal: number; taxAmount: number }
-export interface QuotationTotals { subtotal: number; taxAmount: number; total: number }
+export interface QuotationItem extends QuotationItemInput {
+  lineTotal: number;
+  taxAmount: number;
+}
+export interface QuotationTotals {
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+}
 
 export interface QuotationVersion {
   id: string;
@@ -35,7 +45,12 @@ export interface QuotationSummary {
   validUntil: string;
 }
 
-export interface QuotationDetail { quotationId: string; quoteNo: string; requestId: string; versions: QuotationVersion[] }
+export interface QuotationDetail {
+  quotationId: string;
+  quoteNo: string;
+  requestId: string;
+  versions: QuotationVersion[];
+}
 
 /** Ordering for the back office list: statuses that need staff attention first. */
 export type QuotationListFilter = { status?: QuoteStatus };
@@ -51,14 +66,25 @@ export interface QuotationsRepository {
   getForRequest(requestId: string): Promise<Result<QuotationDetail | null>>;
   /** Creates the quotation (first draft) or, if one exists with no draft, a new revision copied from the last version. */
   startDraft(requestId: string): Promise<Result<{ versionId: string }>>;
-  saveDraft(versionId: string, input: QuotationDraftInput): Promise<Result<null>>;
+  saveDraft(
+    versionId: string,
+    input: QuotationDraftInput,
+  ): Promise<Result<null>>;
   send(versionId: string): Promise<Result<null>>;
   withdraw(versionId: string, reason: string): Promise<Result<null>>;
-  recordResponse(versionId: string, decision: QuotationDecision, note: string): Promise<Result<null>>;
+  recordResponse(
+    versionId: string,
+    decision: QuotationDecision,
+    note: string,
+  ): Promise<Result<null>>;
   // customer
   listMine(): Promise<Result<QuotationSummary[]>>;
   getMine(quotationId: string): Promise<Result<QuotationDetail>>;
-  respond(versionId: string, decision: QuotationDecision, note?: string): Promise<Result<null>>;
+  respond(
+    versionId: string,
+    decision: QuotationDecision,
+    note?: string,
+  ): Promise<Result<null>>;
 }
 
 export type QuotationDecision = "approve" | "reject";
@@ -66,13 +92,17 @@ export type QuotationDecision = "approve" | "reject";
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 /** Mirrors the generated columns on quotation_items: line = round(qty*price,2), tax = round(line*rate/100,2). */
-export function computeItem(i: Pick<QuotationItemInput, "quantity" | "unit_price" | "tax_rate">): { lineTotal: number; taxAmount: number } {
+export function computeItem(
+  i: Pick<QuotationItemInput, "quantity" | "unit_price" | "tax_rate">,
+): { lineTotal: number; taxAmount: number } {
   const lineTotal = round2(i.quantity * i.unit_price);
   return { lineTotal, taxAmount: round2((lineTotal * i.tax_rate) / 100) };
 }
 
 /** A preview for the builder only; the saved totals are computed by the database. */
-export function computeTotals(items: Pick<QuotationItemInput, "quantity" | "unit_price" | "tax_rate">[]): QuotationTotals {
+export function computeTotals(
+  items: Pick<QuotationItemInput, "quantity" | "unit_price" | "tax_rate">[],
+): QuotationTotals {
   let subtotal = 0;
   let tax = 0;
   for (const i of items) {
@@ -90,22 +120,34 @@ export function formatRM(n: number): string {
   return `${sign}RM ${Math.abs(n).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export type QuotationAction = "edit" | "send" | "withdraw" | "record_response" | "revise";
+export type QuotationAction =
+  | "edit"
+  | "send"
+  | "withdraw"
+  | "record_response"
+  | "revise";
 
 /** What staff can do with the newest version (the database still enforces the real rules). */
 export function quotationActionsFor(status: QuoteStatus): QuotationAction[] {
   switch (status) {
-    case "draft": return ["edit", "send"];
-    case "sent": return ["withdraw", "record_response"];
+    case "draft":
+      return ["edit", "send"];
+    case "sent":
+      return ["withdraw", "record_response"];
     case "rejected":
     case "expired":
     case "withdrawn":
-    case "superseded": return ["revise"];
-    default: return []; // approved is final
+    case "superseded":
+      return ["revise"];
+    default:
+      return []; // approved is final
   }
 }
 
 /** The customer may answer only a sent version that has not expired. `today` is YYYY-MM-DD in Malaysia time. */
-export function canRespond(v: Pick<QuotationVersion, "status" | "validUntil">, today: string): boolean {
+export function canRespond(
+  v: Pick<QuotationVersion, "status" | "validUntil">,
+  today: string,
+): boolean {
   return v.status === "sent" && v.validUntil >= today;
 }

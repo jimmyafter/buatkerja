@@ -2,7 +2,10 @@ import { mapDbError, type AppError, type DbErrorLike } from "./errors";
 
 /** The slice of a Supabase client we need; keeps this package free of framework imports. */
 export interface RpcClient {
-  rpc(name: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: DbErrorLike | null }>;
+  rpc(
+    name: string,
+    args?: Record<string, unknown>,
+  ): PromiseLike<{ data: unknown; error: DbErrorLike | null }>;
 }
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
@@ -20,40 +23,101 @@ export interface RpcSignatures {
     };
     returns: string;
   };
-  submit_service_request: { args: { p_request_id: string; p_note?: string | null }; returns: null };
-  cancel_service_request: { args: { p_request_id: string; p_reason: string }; returns: null };
-  review_service_request: {
-    args: { p_request_id: string; p_action: "start_review" | "request_info" | "reject"; p_note?: string | null };
+  submit_service_request: {
+    args: { p_request_id: string; p_note?: string | null };
     returns: null;
   };
-  create_quotation: { args: { p_request_id: string; p_valid_until?: string | null; p_scope?: string | null }; returns: string };
-  create_quotation_revision: { args: { p_quotation_id: string }; returns: string };
+  cancel_service_request: {
+    args: { p_request_id: string; p_reason: string };
+    returns: null;
+  };
+  review_service_request: {
+    args: {
+      p_request_id: string;
+      p_action: "start_review" | "request_info" | "reject";
+      p_note?: string | null;
+    };
+    returns: null;
+  };
+  create_quotation: {
+    args: {
+      p_request_id: string;
+      p_valid_until?: string | null;
+      p_scope?: string | null;
+    };
+    returns: string;
+  };
+  create_quotation_revision: {
+    args: { p_quotation_id: string };
+    returns: string;
+  };
   save_quotation_draft: {
-    args: { p_version_id: string; p_valid_until: string; p_scope: string; p_terms: string; p_items: unknown[] };
+    args: {
+      p_version_id: string;
+      p_valid_until: string;
+      p_scope: string;
+      p_terms: string;
+      p_items: unknown[];
+    };
     returns: null;
   };
   send_quotation_version: { args: { p_version_id: string }; returns: null };
-  withdraw_quotation_version: { args: { p_version_id: string; p_reason: string }; returns: null };
+  withdraw_quotation_version: {
+    args: { p_version_id: string; p_reason: string };
+    returns: null;
+  };
   record_quotation_response: {
-    args: { p_version_id: string; p_decision: "approve" | "reject"; p_note: string };
+    args: {
+      p_version_id: string;
+      p_decision: "approve" | "reject";
+      p_note: string;
+    };
     returns: null;
   };
   confirm_booking: {
-    args: { p_request_id: string; p_start: string; p_end: string; p_supervisor_id: string; p_scope_of_work?: string | null };
+    args: {
+      p_request_id: string;
+      p_start: string;
+      p_end: string;
+      p_supervisor_id: string;
+      p_scope_of_work?: string | null;
+    };
     returns: { booking_id: string; job_id: string };
   };
-  cancel_booking: { args: { p_booking_id: string; p_reason: string }; returns: null };
+  cancel_booking: {
+    args: { p_booking_id: string; p_reason: string };
+    returns: null;
+  };
   set_job_travel_status: {
-    args: { p_job_id: string; p_status: "en_route" | "arrived"; p_lat?: number | null; p_lng?: number | null; p_accuracy?: number | null };
+    args: {
+      p_job_id: string;
+      p_status: "en_route" | "arrived";
+      p_lat?: number | null;
+      p_lng?: number | null;
+      p_accuracy?: number | null;
+    };
+    returns: null;
+  };
+  submit_job_for_verification: {
+    args: { p_job_id: string; p_summary?: string | null };
     returns: null;
   };
   start_job: { args: { p_job_id: string }; returns: null };
   verify_job: {
-    args: { p_job_id: string; p_result: "passed" | "failed"; p_notes?: string | null; p_quality_score?: number | null };
+    args: {
+      p_job_id: string;
+      p_result: "passed" | "failed";
+      p_notes?: string | null;
+      p_quality_score?: number | null;
+    };
     returns: null;
   };
   respond_to_quotation: {
-    args: { p_version_id: string; p_decision: "approve" | "reject"; p_note?: string | null };
+    args: {
+      p_version_id: string;
+      p_decision: "approve" | "reject";
+      p_note?: string | null;
+    };
     returns: null;
   };
 }
@@ -63,7 +127,10 @@ export async function callRpc<N extends keyof RpcSignatures>(
   name: N,
   args: RpcSignatures[N]["args"],
 ): Promise<Result<RpcSignatures[N]["returns"]>> {
-  const { data, error } = await client.rpc(name, args as Record<string, unknown>);
+  const { data, error } = await client.rpc(
+    name,
+    args as Record<string, unknown>,
+  );
   if (error) return { ok: false, error: mapDbError(error) };
   return { ok: true, data: data as RpcSignatures[N]["returns"] };
 }

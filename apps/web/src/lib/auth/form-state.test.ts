@@ -5,7 +5,11 @@ import { unconnectedAuthClient } from "./auth-client";
 
 describe("parseForm", () => {
   it("returns first message per field", () => {
-    const r = parseForm(registerSchema, { full_name: "A", email: "nope", password: "short" });
+    const r = parseForm(registerSchema, {
+      full_name: "A",
+      email: "nope",
+      password: "short",
+    });
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.errors.full_name).toBeDefined();
@@ -21,7 +25,10 @@ describe("parseForm", () => {
 
 describe("unconnectedAuthClient", () => {
   it("never signs anyone in", async () => {
-    const r = await unconnectedAuthClient.signIn({ email: "a@b.com", password: "x" });
+    const r = await unconnectedAuthClient.signIn({
+      email: "a@b.com",
+      password: "x",
+    });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe("not_configured");
   });

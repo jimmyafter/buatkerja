@@ -8,9 +8,17 @@ const values = {
   title: "Leaking sink",
   description: "Water drips under the kitchen sink.",
   urgency: "normal",
-  preferred_from: "", preferred_to: "", contact_name: "", contact_phone: "",
+  preferred_from: "",
+  preferred_to: "",
+  contact_name: "",
+  contact_phone: "",
 };
-const photo = { name: "a.jpg", type: "image/jpeg", size: 1000, data: new Blob(["x"]) };
+const photo = {
+  name: "a.jpg",
+  type: "image/jpeg",
+  size: 1000,
+  data: new Blob(["x"]),
+};
 
 describe("saveOrSubmitRequest", () => {
   it("submits a valid request with a photo", async () => {
@@ -22,25 +30,43 @@ describe("saveOrSubmitRequest", () => {
   });
   it("saves a draft with only a title-level detail", async () => {
     const repo = createFakeRequestsRepository();
-    const r = await saveOrSubmitRequest(repo, { ...values, description: "" }, [], "draft");
+    const r = await saveOrSubmitRequest(
+      repo,
+      { ...values, description: "" },
+      [],
+      "draft",
+    );
     expect(r).toMatchObject({ ok: true, submitted: false });
   });
   it("blocks submit with short description and shows field error", async () => {
     const repo = createFakeRequestsRepository();
-    const r = await saveOrSubmitRequest(repo, { ...values, description: "short" }, [], "submit");
+    const r = await saveOrSubmitRequest(
+      repo,
+      { ...values, description: "short" },
+      [],
+      "submit",
+    );
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors?.description).toMatch(/at least 10/);
     expect(repo.rows.size).toBe(0);
   });
   it("rejects a bad file before saving anything", async () => {
     const repo = createFakeRequestsRepository();
-    const r = await saveOrSubmitRequest(repo, values, [{ ...photo, type: "video/mp4" }], "submit");
+    const r = await saveOrSubmitRequest(
+      repo,
+      values,
+      [{ ...photo, type: "video/mp4" }],
+      "submit",
+    );
     expect(r.ok).toBe(false);
     expect(repo.rows.size).toBe(0);
   });
   it("keeps the draft when submit fails and says so", async () => {
     const repo = createFakeRequestsRepository();
-    repo.submit = async () => ({ ok: false, error: { kind: "rule", message: "no category" } });
+    repo.submit = async () => ({
+      ok: false,
+      error: { kind: "rule", message: "no category" },
+    });
     const r = await saveOrSubmitRequest(repo, values, [], "submit");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.message).toMatch(/draft is saved/);

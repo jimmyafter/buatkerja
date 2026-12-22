@@ -7,12 +7,17 @@ describe("navigation", () => {
   it("every nav link has a page (no dead links)", () => {
     for (const area of Object.values(AREAS)) {
       for (const item of area.items) {
-        expect(existsSync(join(process.cwd(), "src/app", item.href, "page.tsx")), item.href).toBe(true);
+        expect(
+          existsSync(join(process.cwd(), "src/app", item.href, "page.tsx")),
+          item.href,
+        ).toBe(true);
       }
     }
   });
   it("home link is active only on its exact path", () => {
     expect(isActive("/portal/requests", "/portal", ["/portal"])).toBe(false);
-    expect(isActive("/portal/requests/1", "/portal/requests", ["/portal"])).toBe(true);
+    expect(
+      isActive("/portal/requests/1", "/portal/requests", ["/portal"]),
+    ).toBe(true);
   });
 });

@@ -1,7 +1,10 @@
 import type { BookingStatus, JobStatus } from "@buatkerja/db-types";
 import type { Tone } from "@/components/ui/status-badge";
 
-export const BOOKING_STATUS: Record<BookingStatus, { label: string; tone: Tone }> = {
+export const BOOKING_STATUS: Record<
+  BookingStatus,
+  { label: string; tone: Tone }
+> = {
   confirmed: { label: "Confirmed", tone: "success" },
   completed: { label: "Completed", tone: "neutral" },
   cancelled: { label: "Cancelled", tone: "neutral" },
