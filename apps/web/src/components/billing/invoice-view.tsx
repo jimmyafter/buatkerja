@@ -162,6 +162,8 @@ export function InvoiceView({
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="text-muted-foreground">Bank</dt>
             <dd className="font-semibold">CIMB Bank</dd>
+            <dt className="text-muted-foreground">Account name</dt>
+            <dd className="font-semibold">OBTAPAY MALAYSIA INTEGRATED</dd>
             <dt className="text-muted-foreground">Account number</dt>
             <dd className="font-semibold">8605323337</dd>
             <dt className="text-muted-foreground">Reference</dt>
