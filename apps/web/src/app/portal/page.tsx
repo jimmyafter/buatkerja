@@ -23,6 +23,11 @@ export default async function PortalHome() {
   const hint = (text: string) => (connected ? text : "Shown once connected");
   const unpaid = invoices.ok ? invoices.data.filter((i) => i.status === "issued" || i.status === "partially_paid").reduce((a, i) => a + outstanding(i), 0) : null;
   const firstQuote = s?.quotationsToReview[0];
+  const firstUnpaid = invoices.ok
+    ? invoices.data
+        .filter((i) => i.status === "issued" || i.status === "partially_paid")
+        .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""))[0]
+    : undefined;
 
   return (
     <>
@@ -56,6 +61,15 @@ export default async function PortalHome() {
               <Link href={`/portal/quotations/${firstQuote.quotationId}`} className={cn(buttonVariants({ variant: "default" }), "mt-3 rounded-full")}>Review and approve</Link>
             </Card>
           ) : null}
+          {firstUnpaid ? (
+            <Card>
+              <p className="font-semibold">
+                {firstUnpaid.kind === "deposit" ? "Deposit" : "Invoice"} {firstUnpaid.invoiceNo}: {formatRM(outstanding(firstUnpaid))} to pay
+              </p>
+              {firstUnpaid.dueDate ? <p className="mt-1 text-sm text-muted-foreground">Due {firstUnpaid.dueDate}</p> : null}
+              <Link href={`/portal/invoices/${firstUnpaid.id}`} className="mt-2 inline-block text-sm font-semibold underline">See how to pay</Link>
+            </Card>
+          ) : null}
           {s?.nextBooking ? (
             <Card>
               <p className="text-sm text-muted-foreground">{formatMyDateTime(s.nextBooking.start)}</p>
@@ -63,7 +77,7 @@ export default async function PortalHome() {
               <Link href="/portal/bookings" className="mt-2 inline-block text-sm font-semibold underline">See booking</Link>
             </Card>
           ) : null}
-          {!firstQuote && !s?.nextBooking ? <Card><p className="text-muted-foreground">Nothing scheduled. Quotations to approve and booked visits show up here.</p></Card> : null}
+          {!firstQuote && !firstUnpaid && !s?.nextBooking ? <Card><p className="text-muted-foreground">Nothing scheduled. Quotations to approve and booked visits show up here.</p></Card> : null}
         </section>
       </div>
     </>
