@@ -60,6 +60,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           <Button
             variant="outline"
             disabled={busy}
+            className="border-input"
             onClick={() => void go("reject")}
           >
             Yes, decline
@@ -114,7 +115,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           variant="outline"
           disabled={busy}
           onClick={() => setDeclining(true)}
-          className="min-h-14 rounded-xl"
+          className="min-h-14 rounded-xl border-input"
         >
           Decline
         </Button>
