@@ -80,9 +80,10 @@ export interface RpcSignatures {
     args: {
       p_request_id: string;
       p_start: string;
-      p_end: string;
-      p_supervisor_id: string;
+      p_worker_id: string;
       p_scope_of_work?: string | null;
+      p_override_reason?: string | null;
+      p_end?: string | null;
     };
     returns: { booking_id: string; job_id: string };
   };

@@ -10,12 +10,11 @@ import {
 } from "./jobs";
 import { createFakeJobsRepository } from "./testing";
 
-const SUP = "33333333-3333-4333-8333-333333333333";
 const WK = "44444444-4444-4444-8444-444444444444";
 const slot = {
   start: "2026-02-01T09:00",
   end: "2026-02-01T12:00",
-  supervisor_id: SUP,
+  worker_id: WK,
 };
 
 describe("rules", () => {

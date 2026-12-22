@@ -5,13 +5,24 @@ import { getJobsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page({ params }: { params: Promise<{ requestId: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ requestId: string }>;
+}) {
   const { requestId } = await params;
-  const res = await getJobsRepository().listSupervisors();
+  const res = await getJobsRepository().listAssignableWorkers();
   return (
     <>
-      <PageHeader title="Schedule a booking" subtitle="This creates the job that workers will see." />
-      {res.ok ? <BookingForm requestId={requestId} supervisors={res.data} /> : <Unavailable message={res.error.message} />}
+      <PageHeader
+        title="Schedule a booking"
+        subtitle="This creates the job that workers will see."
+      />
+      {res.ok ? (
+        <BookingForm requestId={requestId} workers={res.data} />
+      ) : (
+        <Unavailable message={res.error.message} />
+      )}
     </>
   );
 }

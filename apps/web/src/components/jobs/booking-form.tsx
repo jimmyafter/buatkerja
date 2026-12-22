@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { bookingProblem, type Person } from "@buatkerja/data";
+import { bookingProblem, type WorkerOption } from "@buatkerja/data";
 import { bookingSchema } from "@buatkerja/validation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,13 +13,14 @@ const selectCls =
 
 export function BookingForm({
   requestId,
-  supervisors,
+  workers,
 }: {
   requestId: string;
-  supervisors: Person[];
+  workers: WorkerOption[];
 }) {
   const router = useRouter();
   const [msg, setMsg] = useState<string | null>(null);
+  const [needsOverride, setNeedsOverride] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -27,8 +28,8 @@ export function BookingForm({
     const fd = new FormData(e.currentTarget);
     const parsed = bookingSchema.safeParse({
       start: String(fd.get("start") ?? ""),
-      end: String(fd.get("end") ?? ""),
-      supervisor_id: String(fd.get("supervisor_id") ?? ""),
+      worker_id: String(fd.get("worker_id") ?? ""),
+      override_reason: String(fd.get("override_reason") ?? ""),
       scope_of_work: String(fd.get("scope_of_work") ?? ""),
     });
     if (!parsed.success) {
@@ -47,18 +48,19 @@ export function BookingForm({
     );
     setBusy(false);
     if (!res.ok) {
+      setNeedsOverride(/conflict/i.test(res.error.message));
       setMsg(res.error.message);
       return;
     }
     router.push(`/admin/bookings/${res.data.bookingId}`);
   }
 
-  if (supervisors.length === 0)
+  if (workers.length === 0)
     return (
       <Card>
-        <p className="font-semibold">No active supervisor yet.</p>
+        <p className="font-semibold">No approved worker yet.</p>
         <p className="mt-1 text-muted-foreground">
-          A booking needs a supervisor to check the work. Add one first.
+          A booking needs a worker. Add and approve one under Workers first.
         </p>
       </Card>
     );
@@ -67,33 +69,43 @@ export function BookingForm({
       <Card className="space-y-4">
         <p className="text-sm text-muted-foreground">
           Times are Malaysia time. The scope is copied from the approved
-          quotation (without prices) unless you write your own.
+          quotation (without prices) unless you write your own. A supervisor
+          checks the work when the worker finishes.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="start" label="Starts">
-            <Input id="start" name="start" type="datetime-local" />
-          </Field>
-          <Field id="end" label="Ends">
-            <Input id="end" name="end" type="datetime-local" />
-          </Field>
-        </div>
-        <Field id="supervisor_id" label="Supervisor">
+        <Field id="start" label="Starts">
+          <Input id="start" name="start" type="datetime-local" />
+        </Field>
+        <Field id="worker_id" label="Worker">
           <select
-            id="supervisor_id"
-            name="supervisor_id"
+            id="worker_id"
+            name="worker_id"
             defaultValue=""
             className={selectCls}
           >
             <option value="" disabled>
-              Choose a supervisor
+              Choose a worker
             </option>
-            {supervisors.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
+            {workers.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+                {w.partnerName ? ` (${w.partnerName})` : ""}
               </option>
             ))}
           </select>
         </Field>
+        {needsOverride ? (
+          <Field
+            id="override_reason"
+            label="Book anyway: why is this OK?"
+            hint="This worker already has something at that time. Write the reason to book them anyway."
+          >
+            <Input
+              id="override_reason"
+              name="override_reason"
+              maxLength={500}
+            />
+          </Field>
+        ) : null}
         <Field id="scope_of_work" label="Scope of work (optional)">
           <textarea
             id="scope_of_work"

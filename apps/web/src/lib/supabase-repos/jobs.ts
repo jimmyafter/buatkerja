@@ -104,7 +104,10 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
     if (opts.supervisedBy) {
       const uid = await currentUserId(db);
       if (!uid) return fail<JobSummary[]>({ code: "42501" });
-      q = q.eq("supervisor_id", uid);
+      // my jobs, plus finished jobs nobody has claimed yet
+      q = q.or(
+        `supervisor_id.eq.${uid},and(supervisor_id.is.null,status.eq.pending_verification)`,
+      );
     }
     const { data, error } = await q.order("created_at", { ascending: false });
     return error
@@ -352,9 +355,10 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
       const res = await callRpc(await getClient(), "confirm_booking", {
         p_request_id: requestId,
         p_start: myLocalToIso(input.start),
-        p_end: myLocalToIso(input.end),
-        p_supervisor_id: input.supervisor_id,
+        p_worker_id: input.worker_id,
         p_scope_of_work: input.scope_of_work ?? null,
+        p_override_reason: input.override_reason ?? null,
+        p_end: input.end ? myLocalToIso(input.end) : null,
       });
       return res.ok
         ? ok({ bookingId: res.data.booking_id, jobId: res.data.job_id })

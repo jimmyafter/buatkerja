@@ -40,10 +40,12 @@ export function JobDetailView({
                 .join(" · ") || "None given"}
             </dd>
           </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">Supervisor</dt>
-            <dd className="font-medium">{j.supervisorName}</dd>
-          </div>
+          {j.supervisorName ? (
+            <div>
+              <dt className="text-sm text-muted-foreground">Checked by</dt>
+              <dd className="font-medium">{j.supervisorName}</dd>
+            </div>
+          ) : null}
           {j.siteAccessNotes ? (
             <div className="sm:col-span-2">
               <dt className="text-sm text-muted-foreground">Access notes</dt>

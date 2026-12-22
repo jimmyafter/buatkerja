@@ -64,7 +64,12 @@ export interface JobDetail extends JobSummary {
   checklist: { id: string; label: string; required: boolean; done: boolean }[];
   timeline: { at: string; text: string }[];
   /** Deposit invoice for this job, when the quotation asked for one. Only office staff and the customer can see it. */
-  deposit?: { invoiceId: string; invoiceNo: string; amount: number; paid: number } | null;
+  deposit?: {
+    invoiceId: string;
+    invoiceNo: string;
+    amount: number;
+    paid: number;
+  } | null;
 }
 
 /**
@@ -114,15 +119,17 @@ export function myLocalToIso(local: string): string {
 
 /** Mirrors confirm_booking's "must start in the future" check; `now` is injectable for tests. */
 export function bookingProblem(
-  input: Pick<BookingInput, "start" | "end">,
+  input: Pick<BookingInput, "start"> & { end?: string },
   now: Date = new Date(),
 ): string | null {
   const start = new Date(myLocalToIso(input.start));
-  const end = new Date(myLocalToIso(input.end));
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
-    return "Choose a start and end time.";
+  if (Number.isNaN(start.getTime())) return "Choose a start date and time.";
   if (start <= now) return "The booking must start in the future.";
-  if (end <= start) return "The end must be after the start.";
+  if (input.end) {
+    const end = new Date(myLocalToIso(input.end));
+    if (Number.isNaN(end.getTime()) || end <= start)
+      return "The end must be after the start.";
+  }
   return null;
 }
 

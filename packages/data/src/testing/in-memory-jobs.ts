@@ -86,7 +86,9 @@ export function createFakeJobsRepository(
       const id = `b-${++n}`;
       const jobId = `j-${n}`;
       const start = myLocalToIso(parsed.data.start);
-      const end = myLocalToIso(parsed.data.end);
+      const end = parsed.data.end
+        ? myLocalToIso(parsed.data.end)
+        : new Date(new Date(start).getTime() + 2 * 3600_000).toISOString();
       bookings.set(id, {
         id,
         bookingNo: `BK-${n}`,

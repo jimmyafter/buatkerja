@@ -229,22 +229,24 @@ const localDateTime = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Choose a date and time");
 
-export const bookingSchema = z
-  .object({
-    start: localDateTime,
-    end: localDateTime,
-    supervisor_id: z.string().uuid("Choose a supervisor"),
-    scope_of_work: z
-      .string()
-      .trim()
-      .max(4000)
-      .optional()
-      .transform((v) => (v ? v : undefined)),
-  })
-  .refine((v) => v.end > v.start, {
-    path: ["end"],
-    message: "The end must be after the start",
-  });
+export const bookingSchema = z.object({
+  start: localDateTime,
+  /** Optional. When left out the booking lasts 2 hours. */
+  end: localDateTime.optional(),
+  worker_id: z.string().uuid("Choose a worker"),
+  override_reason: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+  scope_of_work: z
+    .string()
+    .trim()
+    .max(4000)
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+});
 
 export const assignmentSchema = z.object({
   worker_id: z.string().uuid("Choose a worker"),
