@@ -17,7 +17,8 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
   const active = (requestStatusValues as readonly string[]).includes(status ?? "") ? (status as RequestStatus) : undefined;
   const res = await getRequestsRepository().listInbox();
   const found = res.ok ? filterRows(res.data, q) : [];
-  const rows = active ? found.filter((r) => r.status === active) : found;
+  const waiting = status === "waiting";
+  const rows = waiting ? found.filter((r) => r.status === "info_requested" || r.status === "quoted") : active ? found.filter((r) => r.status === active) : found;
   const count = (s?: RequestStatus) => (s ? found.filter((r) => r.status === s).length : found.length);
   // Red = the office has to act. Grey = just a count (we are waiting on the customer, or it is the total).
   const NEEDS_ACTION: RequestStatus[] = ["submitted", "under_review"];
@@ -51,6 +52,9 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
           </Link>
         ))}
       </nav>
+      {waiting ? (
+        <p className="mb-3 text-sm text-muted-foreground">Showing requests waiting on the customer. <Link className="font-semibold underline" href="/admin/requests">Show all</Link></p>
+      ) : null}
       {res.ok ? <RequestList rows={rows} hrefBase="/admin/requests" showCustomer /> : <Unavailable message={res.error.message} />}
     </>
   );

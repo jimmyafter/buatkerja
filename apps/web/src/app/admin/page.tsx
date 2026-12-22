@@ -29,10 +29,10 @@ export default async function AdminHome() {
     <>
       <PageHeader title="Operations" subtitle="Today at a glance." />
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard tone="yellow" label="New requests" value={count(inbox, (r) => r.status === "submitted")} hint={hint(inbox.ok, "Waiting for your review")} />
-        <StatCard tone="tint" label="Awaiting customer reply" value={count(inbox, (r) => r.status === "info_requested" || r.status === "quoted")} hint={hint(inbox.ok, "We asked a question or sent a quotation")} />
-        <StatCard tone="ink" label="Jobs today" value={count(jobs, (j) => j.status !== "cancelled" && myDate(j.start) === today)} hint={hint(jobs.ok, "Scheduled for today")} />
-        <StatCard label="Pending verification" value={count(jobs, (j) => j.status === "pending_verification")} hint={hint(jobs.ok, "Finished jobs to check")} />
+        <StatCard tone="yellow" label="New requests" href="/admin/requests?status=submitted" value={count(inbox, (r) => r.status === "submitted")} hint={hint(inbox.ok, "Waiting for your review")} />
+        <StatCard tone="tint" label="Awaiting customer reply" href="/admin/requests?status=waiting" value={count(inbox, (r) => r.status === "info_requested" || r.status === "quoted")} hint={hint(inbox.ok, "We asked a question or sent a quotation")} />
+        <StatCard tone="ink" label="Jobs today" href="/admin/jobs?filter=today" value={count(jobs, (j) => j.status !== "cancelled" && myDate(j.start) === today)} hint={hint(jobs.ok, "Scheduled for today")} />
+        <StatCard label="Pending verification" href="/admin/jobs?filter=verify" value={count(jobs, (j) => j.status === "pending_verification")} hint={hint(jobs.ok, "Finished jobs to check")} />
       </section>
       <section aria-labelledby="inbox" className="mt-6">
         <div className="mb-3 flex items-center justify-between">
