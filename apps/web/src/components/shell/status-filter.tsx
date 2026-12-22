@@ -16,14 +16,17 @@ export function StatusFilter({
   active,
   q,
   basePath,
+  keep,
 }: {
   chips: FilterChip[];
   active: string;
   q?: string;
   basePath: string;
+  /** Extra query parameters to keep, such as the jobs view. */
+  keep?: Record<string, string>;
 }) {
   const href = (key: string) => {
-    const p = new URLSearchParams();
+    const p = new URLSearchParams(keep);
     if (key !== "all") p.set("filter", key);
     if (q) p.set("q", q);
     const qs = p.toString();

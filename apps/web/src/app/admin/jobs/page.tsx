@@ -3,6 +3,8 @@ import { JobList } from "@/components/jobs/lists";
 import { SearchBox } from "@/components/shell/search-box";
 import { StatusFilter } from "@/components/shell/status-filter";
 import { Unavailable } from "@/components/requests/request-list";
+import { JobCalendar } from "@/components/jobs/job-calendar";
+import { dayLabel, isDateKey, myDateKey } from "@/lib/calendar";
 import { filterRows } from "@/lib/search";
 import { getJobsRepository, todayMY } from "@/lib/repositories-server";
 
@@ -15,9 +17,15 @@ const myDate = (iso: string) =>
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; filter?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    filter?: string;
+    view?: string;
+    date?: string;
+  }>;
 }) {
-  const { q, filter } = await searchParams;
+  const { q, filter, view: v, date } = await searchParams;
+  const view = v === "month" || v === "list" ? v : filter ? "list" : "week";
   const res = await getJobsRepository().listJobs();
   const today = todayMY();
   const found = res.ok ? filterRows(res.data, q) : [];
@@ -26,7 +34,8 @@ export default async function Page({
     today: (j) => j.status !== "cancelled" && myDate(j.start) === today,
     verify: (j) => j.status === "pending_verification",
     rework: (j) => j.status === "rework_required",
-    active: (j) => ["scheduled", "en_route", "arrived", "in_progress"].includes(j.status),
+    active: (j) =>
+      ["scheduled", "en_route", "arrived", "in_progress"].includes(j.status),
     done: (j) => j.status === "verified",
     cancelled: (j) => j.status === "cancelled",
   };
@@ -35,25 +44,88 @@ export default async function Page({
     const g = GROUPS[k];
     return g ? found.filter(g) : found;
   };
+  const selected = isDateKey(date) ? date : today;
+  const dayJobs = found
+    .filter((j) => j.status !== "cancelled" && myDateKey(j.start) === selected)
+    .sort((a, b) => a.start.localeCompare(b.start));
   return (
     <>
       <PageHeader title="Jobs" subtitle="Progress and verification." />
-      <SearchBox q={q} placeholder="Search by number, customer, address, worker..." />
-      <StatusFilter
-        basePath="/admin/jobs"
+      <SearchBox
         q={q}
-        active={active}
-        chips={[
-          { key: "all", label: "All", count: found.length },
-          { key: "today", label: "Today", count: inGroup("today").length },
-          { key: "verify", label: "Pending verification", count: inGroup("verify").length, urgent: true },
-          { key: "rework", label: "Rework", count: inGroup("rework").length, urgent: true },
-          { key: "active", label: "Scheduled or in progress", count: inGroup("active").length },
-          { key: "done", label: "Verified", count: inGroup("done").length },
-          { key: "cancelled", label: "Cancelled", count: inGroup("cancelled").length },
-        ]}
+        keep={{ view: view === "list" ? undefined : view }}
+        placeholder="Search by number, customer, address, worker..."
       />
-      {res.ok ? <JobList rows={inGroup(active)} href={(j) => `/admin/jobs/${j.id}`} /> : <Unavailable message={res.error.message} />}
+      {view !== "list" ? (
+        <>
+          <JobCalendar
+            jobs={found}
+            view={view}
+            selected={selected}
+            today={today}
+            q={q}
+          />
+          <h2 className="mb-3 mt-6 text-lg font-semibold">
+            {dayLabel(selected)} · {dayJobs.length}{" "}
+            {dayJobs.length === 1 ? "job" : "jobs"}
+          </h2>
+          {res.ok ? (
+            dayJobs.length ? (
+              <JobList rows={dayJobs} href={(j) => `/admin/jobs/${j.id}`} />
+            ) : (
+              <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
+                No jobs on this day.
+              </p>
+            )
+          ) : (
+            <Unavailable message={res.error.message} />
+          )}
+        </>
+      ) : (
+        <>
+          <StatusFilter
+            basePath="/admin/jobs"
+            keep={{ view: "list" }}
+            q={q}
+            active={active}
+            chips={[
+              { key: "all", label: "All", count: found.length },
+              { key: "today", label: "Today", count: inGroup("today").length },
+              {
+                key: "verify",
+                label: "Pending verification",
+                count: inGroup("verify").length,
+                urgent: true,
+              },
+              {
+                key: "rework",
+                label: "Rework",
+                count: inGroup("rework").length,
+                urgent: true,
+              },
+              {
+                key: "active",
+                label: "Scheduled or in progress",
+                count: inGroup("active").length,
+              },
+              { key: "done", label: "Verified", count: inGroup("done").length },
+              {
+                key: "cancelled",
+                label: "Cancelled",
+                count: inGroup("cancelled").length,
+              },
+            ]}
+          />
+          {res.ok ? (
+            <JobList
+              rows={inGroup(active)}
+              href={(j) => `/admin/jobs/${j.id}`}
+            />
+          ) : (
+            <Unavailable message={res.error.message} />
+          )}
+        </>
+      )}
     </>
   );
 }
