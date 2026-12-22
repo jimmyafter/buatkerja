@@ -8,6 +8,7 @@ import {
   createAccountRepository,
   createBillingRepository,
   createWorkforceRepository,
+  createChangeOrdersRepository,
   createFieldRepository,
   createJobsRepository,
   createQuotationsRepository,
@@ -67,24 +68,8 @@ export function getWorkforceRepository(): WorkforceRepository {
   return createWorkforceRepository(createBrowserSupabase);
 }
 
-const unconnectedChangeOrders: ChangeOrdersRepository = {
-  flagExtraWork: async () => NOT_CONFIGURED,
-  listFlagged: async () => NOT_CONFIGURED,
-  dismissFlag: async () => NOT_CONFIGURED,
-  create: async () => NOT_CONFIGURED,
-  listForJob: async () => NOT_CONFIGURED,
-  listAll: async () => NOT_CONFIGURED,
-  get: async () => NOT_CONFIGURED,
-  saveDraft: async () => NOT_CONFIGURED,
-  send: async () => NOT_CONFIGURED,
-  withdraw: async () => NOT_CONFIGURED,
-  recordResponse: async () => NOT_CONFIGURED,
-  listMine: async () => NOT_CONFIGURED,
-  getMine: async () => NOT_CONFIGURED,
-  respond: async () => NOT_CONFIGURED,
-};
 export function getChangeOrdersRepository(): ChangeOrdersRepository {
-  return unconnectedChangeOrders;
+  return createChangeOrdersRepository(createBrowserSupabase);
 }
 
 import { type ReportsRepository } from "@buatkerja/data";

@@ -5,3 +5,4 @@ export { createJobsRepository } from "./jobs";
 export { createFieldRepository } from "./field";
 export { createBillingRepository } from "./billing";
 export { createWorkforceRepository } from "./workforce";
+export { createChangeOrdersRepository } from "./changeorders";

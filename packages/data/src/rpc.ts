@@ -64,6 +64,28 @@ export interface RpcSignatures {
     returns: null;
   };
   send_quotation_version: { args: { p_version_id: string }; returns: null };
+  create_change_order: {
+    args: {
+      p_job_id: string;
+      p_title: string;
+      p_description?: string;
+      p_source_request_id?: string | null;
+    };
+    returns: string;
+  };
+  send_change_order: { args: { p_co_id: string }; returns: null };
+  withdraw_change_order: {
+    args: { p_co_id: string; p_reason: string };
+    returns: null;
+  };
+  respond_to_change_order: {
+    args: { p_co_id: string; p_decision: string; p_note?: string | null };
+    returns: null;
+  };
+  record_change_order_response: {
+    args: { p_co_id: string; p_decision: string; p_note: string };
+    returns: null;
+  };
   withdraw_quotation_version: {
     args: { p_version_id: string; p_reason: string };
     returns: null;
