@@ -7,6 +7,7 @@ import {
 import {
   createAccountRepository,
   createBillingRepository,
+  createWorkforceRepository,
   createFieldRepository,
   createJobsRepository,
   createQuotationsRepository,
@@ -62,16 +63,8 @@ import {
   type WorkforceRepository,
 } from "@buatkerja/data";
 
-const unconnectedWorkforce: WorkforceRepository = {
-  listWorkers: async () => NOT_CONFIGURED,
-  getWorker: async () => NOT_CONFIGURED,
-  setWorkerApproval: async () => NOT_CONFIGURED,
-  listPartners: async () => NOT_CONFIGURED,
-  setPartnerApproval: async () => NOT_CONFIGURED,
-  addTimeOff: async () => NOT_CONFIGURED,
-};
 export function getWorkforceRepository(): WorkforceRepository {
-  return unconnectedWorkforce;
+  return createWorkforceRepository(createBrowserSupabase);
 }
 
 const unconnectedChangeOrders: ChangeOrdersRepository = {
