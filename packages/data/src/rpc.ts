@@ -114,6 +114,7 @@ export interface RpcSignatures {
     } | null;
   };
   claim_customer_invite: { args: { p_token: string }; returns: string };
+  job_titles: { args: { p_job_ids: string[] }; returns: Record<string, string> };
   job_site_info: {
     args: { p_job_id: string };
     returns: {

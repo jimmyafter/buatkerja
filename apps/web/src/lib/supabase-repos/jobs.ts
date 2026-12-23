@@ -110,9 +110,12 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
       );
     }
     const { data, error } = await q.order("created_at", { ascending: false });
-    return error
-      ? fail<JobSummary[]>(error)
-      : ok((data as unknown as JobRow[]).map(toJob));
+    if (error) return fail<JobSummary[]>(error);
+    const rows = (data as unknown as JobRow[]).map(toJob);
+    // "Electrical: Power trip": the service and what was asked, instead of the first quotation line.
+    const titles = await callRpc(db, "job_titles", { p_job_ids: rows.map((j) => j.id) });
+    if (titles.ok) for (const j of rows) j.title = titles.data[j.id] ?? j.title;
+    return ok(rows);
   }
 
   async function jobDetail(id: string) {
@@ -214,6 +217,7 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
           }
         : null,
       ...toJob(r),
+      ...(info ? { title: `${info.category}: ${info.request_title}` } : {}),
       bookingId: r.booking_id,
       scopeOfWork: r.scope_of_work,
       siteContactName: r.site_contact_name,
