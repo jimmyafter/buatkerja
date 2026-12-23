@@ -76,7 +76,7 @@ export function InviteForm({ partners, categories }: { partners: { id: string; n
         <p className="rounded-md bg-highlight p-3 text-sm font-semibold">There are no approved outsourcing partners yet, so nobody can be invited from a partner. Choose &quot;Our employee&quot; for now.</p>
       ) : type === "outsourced" ? (
         <Field id="partner" label="Partner">
-          <select id="partner" name="partner" className="min-h-12 w-full rounded-xl border bg-card px-3" defaultValue="">
+          <select id="partner" name="partner" className="min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base" defaultValue="">
             <option value="" disabled>Choose a partner</option>
             {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
