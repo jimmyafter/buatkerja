@@ -25,12 +25,15 @@ export function AssignPanel({
 }) {
   const router = useRouter();
   const [workerId, setWorkerId] = useState("");
-  const [role, setRole] = useState<"lead" | "crew">("crew");
+  const [role, setRole] = useState<"lead" | "crew">(
+    assignments.length ? "crew" : "lead",
+  );
   const [override, setOverride] = useState("");
   const [releaseReason, setReleaseReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [needsOverride, setNeedsOverride] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [releasing, setReleasing] = useState<string | null>(null);
 
   async function assign() {
     const parsed = assignmentSchema.safeParse({
@@ -73,15 +76,20 @@ export function AssignPanel({
     }
     setMsg(null);
     setReleaseReason("");
+    setReleasing(null);
     router.refresh();
   }
 
   if (!canAssign(status)) return null;
-  return (
-    <Card className="mt-4 space-y-4">
-      <h2 className="font-semibold">Assign workers</h2>
+  const assignedIds = new Set(assignments.map((a) => a.workerId));
+  const available = workers.filter((w) => !assignedIds.has(w.id));
+  const addForm = (
+    <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="worker" label="Worker">
+        <Field
+          id="worker"
+          label={assignments.length ? "Add a worker" : "Worker"}
+        >
           <select
             id="worker"
             value={workerId}
@@ -89,7 +97,7 @@ export function AssignPanel({
             className={selectCls}
           >
             <option value="">Choose a worker</option>
-            {workers.map((w) => (
+            {available.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
                 {w.partnerName ? ` (${w.partnerName})` : ""}
@@ -104,7 +112,7 @@ export function AssignPanel({
             onChange={(e) => setRole(e.target.value as "lead" | "crew")}
             className={selectCls}
           >
-            <option value="crew">Crew</option>
+            <option value="crew">Crew (helper)</option>
             <option value="lead">Lead</option>
           </select>
         </Field>
@@ -125,41 +133,104 @@ export function AssignPanel({
           />
         </Field>
       ) : null}
-      {msg ? (
+      <Button variant="accent" disabled={busy} onClick={() => void assign()}>
+        {needsOverride
+          ? "Assign anyway"
+          : assignments.length
+            ? "Add to the team"
+            : "Assign"}
+      </Button>
+    </div>
+  );
+  return (
+    <Card className="mt-4 space-y-4">
+      <h2 className="font-semibold">Team</h2>
+      {assignments.length === 0 ? (
+        <>
+          <p className="text-muted-foreground">
+            Nobody is assigned yet. Choose who will do this job.
+          </p>
+          {addForm}
+        </>
+      ) : (
+        <>
+          <ul className="space-y-2">
+            {assignments.map((a) => (
+              <li
+                key={a.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-secondary px-4 py-3"
+              >
+                <span>
+                  <span className="font-semibold">{a.workerName}</span>{" "}
+                  <span className="text-muted-foreground">
+                    ({a.role === "lead" ? "lead" : "crew"})
+                  </span>
+                  {a.overrideReason ? (
+                    <span className="block text-sm text-muted-foreground">
+                      Double-booking approved: {a.overrideReason}
+                    </span>
+                  ) : null}
+                </span>
+                <Button
+                  variant="outline"
+                  className="min-h-9 border-input px-3 text-sm"
+                  disabled={busy}
+                  onClick={() => {
+                    setReleasing(releasing === a.id ? null : a.id);
+                    setMsg(null);
+                  }}
+                >
+                  Change or remove
+                </Button>
+                {releasing === a.id ? (
+                  <div className="w-full space-y-2 border-t pt-3">
+                    <label
+                      htmlFor={`rr-${a.id}`}
+                      className="block text-sm font-semibold"
+                    >
+                      Why is {a.workerName} being taken off this job?
+                    </label>
+                    <textarea
+                      id={`rr-${a.id}`}
+                      value={releaseReason}
+                      onChange={(e) => setReleaseReason(e.target.value)}
+                      rows={2}
+                      maxLength={300}
+                      className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                      After removing, add the replacement under &quot;Add
+                      another worker&quot; below.
+                    </p>
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => void release(a.id)}
+                    >
+                      Remove {a.workerName}
+                    </Button>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {msg && releasing ? (
+            <p role="alert" className="font-medium text-destructive">
+              {msg}
+            </p>
+          ) : null}
+          <details className="rounded-xl border bg-card">
+            <summary className="min-h-11 cursor-pointer list-none px-4 py-3 font-semibold">
+              + Add another worker
+            </summary>
+            <div className="border-t p-4">{addForm}</div>
+          </details>
+        </>
+      )}
+      {msg && !releasing ? (
         <p role="alert" className="font-medium text-destructive">
           {msg}
         </p>
-      ) : null}
-      <Button variant="accent" disabled={busy} onClick={() => void assign()}>
-        {needsOverride ? "Assign anyway" : "Assign"}
-      </Button>
-
-      {assignments.length ? (
-        <div className="space-y-2 border-t pt-4">
-          <label htmlFor="rr" className="block text-sm font-semibold">
-            Reason for releasing a worker
-          </label>
-          <textarea
-            id="rr"
-            value={releaseReason}
-            onChange={(e) => setReleaseReason(e.target.value)}
-            rows={2}
-            maxLength={300}
-            className="w-full rounded-md border-2 border-input bg-card p-3 text-base"
-          />
-          <div className="flex flex-wrap gap-2">
-            {assignments.map((a) => (
-              <Button
-                key={a.id}
-                variant="outline"
-                disabled={busy}
-                onClick={() => void release(a.id)}
-              >
-                Release {a.workerName}
-              </Button>
-            ))}
-          </div>
-        </div>
       ) : null}
     </Card>
   );
