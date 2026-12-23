@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { ZodType, ZodTypeDef } from "zod";
 import { Button } from "@/components/ui/button";
+import { GoogleButton } from "./google-button";
 import { Field, Input } from "@/components/ui/input";
 import { getAuthClient, type AuthResult } from "@/lib/auth/auth-client";
 import { parseForm, type FieldErrors } from "@/lib/auth/form-state";
@@ -80,6 +81,7 @@ export function AuthForm({ mode, inviteToken, customerInviteToken, after, defaul
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
+      {mode !== "forgot" && !inviteToken ? <GoogleButton next={after} /> : null}
       {cfg.fields.map((f) => (
         <Field key={f.name} id={f.name} label={f.label} error={errors[f.name]} {...(f.hint ? { hint: f.hint } : {})}>
           <Input
