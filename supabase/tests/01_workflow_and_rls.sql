@@ -178,9 +178,9 @@ begin
   perform test.as_user(adm); perform public.send_change_order(co);
   perform test.fails(format($q$update change_order_items set unit_price=1 where change_order_id=%L$q$, co), 'edit sent CO items');
 
-  -- ---------- verification (segregation: only the named supervisor) ----------
+  -- ---------- verification (only the job's supervisor, or an operations admin) ----------
   perform test.as_user(u1); perform test.fails(format($q$select public.verify_job(%L,'passed')$q$, job), 'worker verifies');
-  perform test.as_user(adm); perform test.fails(format($q$select public.verify_job(%L,'passed')$q$, job), 'admin verifies');
+  perform test.as_user(fin); perform test.fails(format($q$select public.verify_job(%L,'passed')$q$, job), 'finance admin verifies');
   perform test.as_user(sup);
   perform test.fails(format($q$select public.verify_job(%L,'failed')$q$, job), 'fail without notes');
   perform public.verify_job(job, 'passed', 'Looks good');

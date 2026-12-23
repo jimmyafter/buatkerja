@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/shell/app-shell";
+import { VerifyPanel } from "@/components/jobs/verify-panel";
 import { AssignPanel } from "@/components/jobs/assign-panel";
 import { JobDetailView } from "@/components/jobs/job-detail";
 import { Unavailable } from "@/components/requests/request-list";
@@ -47,6 +48,7 @@ export default async function Page({
         assignments={job.data.assignments}
       />
       {evidence.ok ? <EvidenceView e={evidence.data} /> : null}
+      <VerifyPanel jobId={job.data.id} status={job.data.status} />
       <JobExtraWork
         jobId={job.data.id}
         flags={flags.ok ? flags.data : []}

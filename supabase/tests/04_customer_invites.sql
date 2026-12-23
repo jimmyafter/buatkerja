@@ -39,3 +39,14 @@ begin
   perform test.eq((select count(*) from customer_members where user_id = again), 0::bigint, 'used link gives no access');
   raise notice 'ALL CUSTOMER INVITE TESTS PASSED';
 end $$;
+
+-- An operations admin can check a job that is waiting to be checked (the same call as a supervisor).
+do $$
+declare adm uuid := 'ad000000-0000-0000-0000-0000000000ad'; cA uuid := 'a0000000-0000-0000-0000-00000000000a';
+begin
+  perform test.as_user(cA);
+  perform test.fails($q$select public.verify_job(gen_random_uuid(), 'passed')$q$, 'customer verifies');
+  perform test.as_user(adm);
+  perform test.fails($q$select public.verify_job(gen_random_uuid(), 'passed')$q$, 'unknown job');
+  raise notice 'ADMIN VERIFY GUARD OK';
+end $$;
