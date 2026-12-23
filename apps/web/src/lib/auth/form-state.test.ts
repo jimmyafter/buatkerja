@@ -7,6 +7,7 @@ describe("parseForm", () => {
   it("returns first message per field", () => {
     const r = parseForm(registerSchema, {
       full_name: "A",
+      phone: "12",
       email: "nope",
       password: "short",
     });

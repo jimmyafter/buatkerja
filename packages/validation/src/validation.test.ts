@@ -10,7 +10,8 @@ describe("auth schemas", () => {
   it("normalises email and rejects short passwords", () => {
     expect(loginSchema.parse({ email: " A@X.MY ", password: "x" }).email).toBe("a@x.my");
     expect(registerSchema.safeParse({ full_name: "Ali", email: "a@x.my", password: "short" }).success).toBe(false);
-    expect(registerSchema.safeParse({ full_name: "Ali", email: "a@x.my", password: "longenough1" }).success).toBe(true);
+    expect(registerSchema.safeParse({ full_name: "Ali", phone: "012-345 6789", email: "a@x.my", password: "longenough1" }).success).toBe(true);
+    expect(registerSchema.safeParse({ full_name: "Ali", phone: "abc", email: "a@x.my", password: "longenough1" }).success).toBe(false);
   });
 });
 

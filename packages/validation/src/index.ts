@@ -54,6 +54,7 @@ export const forgotSchema = z.object({
 
 export const registerSchema = z.object({
   full_name: z.string().trim().min(2, "Enter your full name").max(120),
+  phone,
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
   password: z
     .string()

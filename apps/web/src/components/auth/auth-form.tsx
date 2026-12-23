@@ -26,6 +26,7 @@ const config: Record<Mode, { fields: FieldDef[]; submit: string; schema: ZodType
     schema: registerSchema,
     fields: [
       { name: "full_name", label: "Full name", type: "text", autoComplete: "name" },
+      { name: "phone", label: "Mobile number", type: "tel", autoComplete: "tel", hint: "For WhatsApp and calls about your jobs, e.g. 012-345 6789." },
       { name: "email", label: "Email", type: "email", autoComplete: "email" },
       { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 10 characters." },
     ],

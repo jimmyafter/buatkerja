@@ -16,6 +16,7 @@ export interface AuthClient {
   signIn(input: { email: string; password: string }): Promise<AuthResult>;
   signUp(input: {
     full_name: string;
+    phone: string;
     email: string;
     password: string;
   }): Promise<AuthResult>;

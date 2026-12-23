@@ -2,6 +2,8 @@ import Link from "next/link";
 import { formatMyDateTime, formatRM, outstanding } from "@buatkerja/data";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, StatCard } from "@/components/ui/card";
+import { PhonePrompt } from "@/components/account/phone-prompt";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/shell/app-shell";
 import { RequestList } from "@/components/requests/request-list";
 import { summarisePortal } from "@/lib/portal-summary";
@@ -11,6 +13,12 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function PortalHome() {
+  const db = await createServerSupabase();
+  const { data: u } = await db.auth.getUser();
+  const { data: me } = u.user
+    ? await db.from("profiles").select("phone").eq("id", u.user.id).maybeSingle()
+    : { data: null };
+  const needsPhone = !!u.user && !((me as { phone: string | null } | null)?.phone ?? "").trim();
   const [requests, quotes, bookings, invoices] = await Promise.all([
     getRequestsRepository().listMyRequests(),
     getQuotationsRepository().listMine(),
@@ -35,6 +43,7 @@ export default async function PortalHome() {
         <PageHeader title="Welcome back" subtitle="Track your repairs, quotations and visits in one place." />
         <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>New request</Link>
       </div>
+      {needsPhone ? <PhonePrompt /> : null}
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard tone="yellow" href="/portal/quotations" label="Quotations waiting for you" value={s ? String(s.quotationsToReview.length) : dash} hint={hint("Review and approve to book a visit")} />
         <StatCard tone="tint" href="/portal/bookings" label="Next visit" value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : "None yet") : dash} hint={hint(s?.nextBooking?.title ?? "Booked after you approve a quotation")} />
