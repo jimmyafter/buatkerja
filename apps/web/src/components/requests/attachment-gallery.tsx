@@ -11,7 +11,14 @@ export type GalleryItem = {
 };
 
 /** Thumbnails for a request's photos and files. Photos open in a full-screen viewer on the same page; PDFs open in a new tab. */
-export function AttachmentGallery({ items }: { items: GalleryItem[] }) {
+export function AttachmentGallery({
+  items,
+  small = false,
+}: {
+  items: GalleryItem[];
+  /** Tiny thumbnails without file names, for summaries. */
+  small?: boolean;
+}) {
   const photos = items.filter((i) => i.url && i.mimeType?.startsWith("image/"));
   const [open, setOpen] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -52,13 +59,13 @@ export function AttachmentGallery({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className={small ? "mt-2 flex flex-wrap gap-2" : "mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"}>
         {items.map((a) => {
           const photoIndex = photos.findIndex((p) => p.id === a.id);
           return (
             <li
               key={a.id}
-              className="overflow-hidden rounded-xl border bg-muted"
+              className={small ? "size-16 overflow-hidden rounded-lg border bg-muted" : "overflow-hidden rounded-xl border bg-muted"}
             >
               {photoIndex >= 0 ? (
                 <button
@@ -74,11 +81,13 @@ export function AttachmentGallery({ items }: { items: GalleryItem[] }) {
                   <img
                     src={a.url}
                     alt={a.fileName}
-                    className="aspect-square w-full object-cover"
+                    className={small ? "size-16 object-cover" : "aspect-square w-full object-cover"}
                   />
-                  <span className="block truncate px-2 py-1.5 text-xs font-medium">
-                    {a.fileName}
-                  </span>
+                  {small ? null : (
+                    <span className="block truncate px-2 py-1.5 text-xs font-medium">
+                      {a.fileName}
+                    </span>
+                  )}
                 </button>
               ) : (
                 <a
@@ -87,12 +96,14 @@ export function AttachmentGallery({ items }: { items: GalleryItem[] }) {
                   rel="noreferrer"
                   className="block"
                 >
-                  <span className="flex aspect-square items-center justify-center text-sm font-semibold">
+                  <span className={small ? "flex size-16 items-center justify-center text-xs font-semibold" : "flex aspect-square items-center justify-center text-sm font-semibold"}>
                     PDF
                   </span>
-                  <span className="block truncate px-2 py-1.5 text-xs font-medium">
-                    {a.fileName}
-                  </span>
+                  {small ? null : (
+                    <span className="block truncate px-2 py-1.5 text-xs font-medium">
+                      {a.fileName}
+                    </span>
+                  )}
                 </a>
               )}
             </li>

@@ -28,6 +28,7 @@ import {
   type ServiceQuestion,
   type WizardAnswers,
 } from "@buatkerja/data";
+import { AttachmentGallery } from "./attachment-gallery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getAccountRepository, getRequestsRepository, todayMY } from "@/lib/repositories";
@@ -79,8 +80,8 @@ export function RequestWizard({ categories, properties }: { categories: Category
   const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(null);
   const [when, setWhen] = useState<"this_week" | "next_week" | "pick">("this_week");
   const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
   const [urgency, setUrgency] = useState<"normal" | "urgent">("normal");
+  const [who, setWho] = useState<"me" | "other">("me");
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [note, setNote] = useState("");
@@ -105,6 +106,14 @@ export function RequestWizard({ categories, properties }: { categories: Category
   const prompts = category?.photoPrompts ?? [];
   const matches: ServiceMatch[] = useMemo(() => searchServices(categories, text), [categories, text]);
   const lines = useMemo(() => buildAnswerLines(questions, answers), [questions, answers]);
+  const previews = useMemo(
+    () =>
+      Object.values(photos)
+        .flat()
+        .map((f, k) => ({ id: String(k), fileName: f.name, mimeType: f.type, url: URL.createObjectURL(f) })),
+    [photos],
+  );
+  useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
   const allFiles = Object.entries(photos).flatMap(([i, fs]) => fs.map((f) => ({ f, label: prompts[Number(i)]?.label ?? "Photo" })));
 
   function go(n: number) {
@@ -139,7 +148,7 @@ export function RequestWizard({ categories, properties }: { categories: Category
     const t = todayMY();
     if (when === "this_week") return { from: t, to: addDays(t, 6) };
     if (when === "next_week") return { from: addDays(t, 7), to: addDays(t, 13) };
-    return { ...(from ? { from } : {}), ...(to ? { to } : {}) };
+    return from ? { from } : {};
   }
   function firstQuestionDone(): boolean {
     const first = questions.find((q) => q.required);
@@ -198,8 +207,8 @@ export function RequestWizard({ categories, properties }: { categories: Category
       urgency,
       preferred_from: d.from ?? "",
       preferred_to: d.to ?? "",
-      contact_name: contactName,
-      contact_phone: contactPhone,
+      contact_name: who === "other" ? contactName : "",
+      contact_phone: who === "other" ? contactPhone : "",
     };
     const files = allFiles.map(({ f, label }) => {
       const named = new File([f], `${label} - ${f.name}`, { type: f.type });
@@ -404,13 +413,10 @@ export function RequestWizard({ categories, properties }: { categories: Category
             <div className="flex flex-wrap gap-2">
               <Chip on={when === "this_week"} onClick={() => setWhen("this_week")}>This week</Chip>
               <Chip on={when === "next_week"} onClick={() => setWhen("next_week")}>Next week</Chip>
-              <Chip on={when === "pick"} onClick={() => setWhen("pick")}>Pick dates</Chip>
+              <Chip on={when === "pick"} onClick={() => setWhen("pick")}>Pick a date</Chip>
             </div>
             {when === "pick" ? (
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm font-semibold">From<Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-                <label className="text-sm font-semibold">Until<Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-              </div>
+              <label className="block max-w-xs text-sm font-semibold">Preferred date<Input type="date" min={todayMY()} value={from} onChange={(e) => setFrom(e.target.value)} /></label>
             ) : null}
           </div>
           <div className="space-y-2">
@@ -421,11 +427,17 @@ export function RequestWizard({ categories, properties }: { categories: Category
             </div>
           </div>
           <div className="space-y-2">
-            <p className="font-semibold">Contact on site <span className="font-normal text-muted-foreground">(optional)</span></p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input placeholder="Name" value={contactName} onChange={(e) => setContactName(e.target.value)} autoComplete="name" />
-              <Input placeholder="Phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} autoComplete="tel" />
+            <p className="font-semibold">Who should we contact on site? <span className="font-normal text-muted-foreground">(optional)</span></p>
+            <div className="flex flex-wrap gap-2">
+              <Chip on={who === "me"} onClick={() => setWho("me")}>Myself</Chip>
+              <Chip on={who === "other"} onClick={() => setWho("other")}>Somebody else</Chip>
             </div>
+            {who === "other" ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input placeholder="Their name" value={contactName} onChange={(e) => setContactName(e.target.value)} autoComplete="off" />
+                <Input placeholder="Their phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} autoComplete="off" />
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -442,9 +454,9 @@ export function RequestWizard({ categories, properties }: { categories: Category
             <div className="flex items-start justify-between gap-3"><p className="font-bold">{category.name}</p><button type="button" className="underline" onClick={() => go(2)}>Edit</button></div>
             <ul className="space-y-0.5">{lines.map((l) => (<li key={l.key}><span className="text-muted-foreground">{l.label}</span> <span className="font-semibold">{l.value}</span></li>))}</ul>
             <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">Photos</p><button type="button" className="underline" onClick={() => go(3)}>Edit</button></div>
-            <p>{allFiles.length ? `${allFiles.length} added` : "None added"}</p>
+            {previews.length ? <AttachmentGallery items={previews} small /> : <p>None added</p>}
             <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">Where and when</p><button type="button" className="underline" onClick={() => go(4)}>Edit</button></div>
-            <p>{addressText()}<br />{when === "this_week" ? "This week" : when === "next_week" ? "Next week" : "Chosen dates"}, {urgency === "urgent" ? "urgent" : "normal"}</p>
+            <p>{addressText()}<br />{when === "this_week" ? "This week" : when === "next_week" ? "Next week" : from ? `On ${from}` : "A date to be chosen"}, {urgency === "urgent" ? "urgent" : "normal"}</p>
           </div>
           <p className="text-sm text-muted-foreground">We will send you a quotation. You only pay after you approve it. Site inspections are free.</p>
         </div>
