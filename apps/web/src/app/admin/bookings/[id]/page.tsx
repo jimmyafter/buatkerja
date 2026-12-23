@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Card>
         <p>{b.customerName} · {b.requestNo}</p>
         <p className="mt-1 font-medium">{formatMyDateTime(b.start)} to {formatMyDateTime(b.end)}</p>
-        {b.jobId ? <p className="mt-3"><Link className="underline" href={`/admin/jobs/${b.jobId}`}>Open the job and assign workers</Link></p> : null}
+        {b.jobId ? <p className="mt-3"><Link className="underline" href={`/admin/jobs/${b.jobId}`}>Open the job and assign Pros</Link></p> : null}
       </Card>
       <BookingCancelPanel bookingId={b.id} status={b.status} jobStatus={job?.ok ? job.data.status : null} />
     </>

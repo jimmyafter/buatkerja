@@ -58,9 +58,9 @@ export function BookingForm({
   if (workers.length === 0)
     return (
       <Card>
-        <p className="font-semibold">No approved worker yet.</p>
+        <p className="font-semibold">No approved Pro yet.</p>
         <p className="mt-1 text-muted-foreground">
-          A booking needs a worker. Add and approve one under Workers first.
+          A booking needs a Pro. Add and approve one under Pros first.
         </p>
       </Card>
     );
@@ -70,12 +70,12 @@ export function BookingForm({
         <p className="text-sm text-muted-foreground">
           Times are Malaysia time. The scope is copied from the approved
           quotation (without prices) unless you write your own. A supervisor
-          checks the work when the worker finishes.
+          checks the work when the Pro finishes.
         </p>
         <Field id="start" label="Starts">
           <Input id="start" name="start" type="datetime-local" />
         </Field>
-        <Field id="worker_id" label="Worker">
+        <Field id="worker_id" label="Pro">
           <select
             id="worker_id"
             name="worker_id"
@@ -83,7 +83,7 @@ export function BookingForm({
             className={selectCls}
           >
             <option value="" disabled>
-              Choose a worker
+              Choose a Pro
             </option>
             {workers.map((w) => (
               <option key={w.id} value={w.id}>
@@ -97,7 +97,7 @@ export function BookingForm({
           <Field
             id="override_reason"
             label="Book anyway: why is this OK?"
-            hint="This worker already has something at that time. Write the reason to book them anyway."
+            hint="This Pro already has something at that time. Write the reason to book them anyway."
           >
             <Input
               id="override_reason"

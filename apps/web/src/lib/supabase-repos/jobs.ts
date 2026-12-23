@@ -159,8 +159,8 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
     const events: { at: string; text: string }[] = [];
     const add = (at: string | null, text: string) =>
       at && events.push({ at, text });
-    add(r.travel_started_at, "Worker is on the way");
-    add(r.arrived_at, "Worker arrived on site");
+    add(r.travel_started_at, "Pro is on the way");
+    add(r.arrived_at, "Pro arrived on site");
     const progressNotes = (progress.data ?? []) as { note: string }[];
     if (!progressNotes.some((p) => p.note === "Work started"))
       add(r.started_at, "Work started");

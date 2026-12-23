@@ -13,16 +13,16 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const repo = getWorkforceRepository();
   const [workers, partners] = await Promise.all([repo.listWorkers(), repo.listPartners()]);
-  if (!workers.ok) return (<><PageHeader title="Workers" /><Unavailable message={workers.error.message} /></>);
+  if (!workers.ok) return (<><PageHeader title="Pros" /><Unavailable message={workers.error.message} /></>);
   const today = todayMY();
   return (
     <>
-      <PageHeader title="Workers" subtitle="Employees and approved outsourcing partners. Only approved people can be assigned to jobs." />
+      <PageHeader title="Pros" subtitle="Employees and approved outsourcing partners. Only approved people can be assigned to jobs." />
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="font-semibold">People</h2>
-        <Link href="/admin/workers/invite" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-foreground">Invite a worker</Link>
+        <Link href="/admin/workers/invite" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-foreground">Invite a Pro</Link>
       </div>
-      {workers.data.length === 0 ? <Card><p className="font-semibold">No workers yet.</p></Card> : (
+      {workers.data.length === 0 ? <Card><p className="font-semibold">No Pros yet.</p></Card> : (
         <ul className="space-y-3">
           {workers.data.map((w) => (
             <li key={w.id}>
@@ -49,7 +49,7 @@ export default async function Page() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{p.name}</p>
-                    <p className="text-sm text-muted-foreground">{p.ssmRegistrationNo ? `SSM ${p.ssmRegistrationNo} · ` : ""}{p.workerCount} worker{p.workerCount === 1 ? "" : "s"} · {p.contractExpiresOn ? `contract ends ${p.contractExpiresOn}` : "no contract date"}</p>
+                    <p className="text-sm text-muted-foreground">{p.ssmRegistrationNo ? `SSM ${p.ssmRegistrationNo} · ` : ""}{p.workerCount} Pro{p.workerCount === 1 ? "" : "s"} · {p.contractExpiresOn ? `contract ends ${p.contractExpiresOn}` : "no contract date"}</p>
                     {contractExpiresSoon(p, today) ? <p className="text-sm font-medium text-warning">Contract ends within 30 days.</p> : null}
                   </div>
                   <StatusBadge tone={APPROVAL_TONE[p.approval]}>{APPROVAL_LABEL[p.approval]}</StatusBadge>

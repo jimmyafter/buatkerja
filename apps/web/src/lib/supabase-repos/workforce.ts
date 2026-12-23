@@ -82,7 +82,7 @@ export function createWorkforceRepository(
         .maybeSingle();
       if (error) return fail(error);
       if (!data)
-        return fail({ code: "PGRST116", message: "Worker not found." });
+        return fail({ code: "PGRST116", message: "Pro not found." });
       const row = data as unknown as WorkerDbRow;
       const { data: off, error: offErr } = await db
         .from("worker_time_off")

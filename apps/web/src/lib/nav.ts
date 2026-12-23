@@ -113,9 +113,9 @@ export const AREAS: Record<
       },
       {
         href: "/admin/workers",
-        label: "Workers",
+        label: "Pros",
         icon: "users",
-        description: "Employees and approved outsourced workers",
+        description: "Employees and approved outsourced Pros",
       },
       {
         href: "/admin/invoices",

@@ -250,12 +250,12 @@ export function ReportView({ r }: { r: ReportData }) {
           )}
         </Card>
         <Card>
-          <h2 className="text-lg font-semibold">Worker workload</h2>
+          <h2 className="text-lg font-semibold">Pro workload</h2>
           <p className="text-sm text-muted-foreground">
             Active jobs and hours this week
           </p>
           {r.workers.length === 0 ? (
-            <p className="mt-3 text-muted-foreground">No workers yet.</p>
+            <p className="mt-3 text-muted-foreground">No Pros yet.</p>
           ) : (
             <ul className="mt-2 divide-y">
               {r.workers.map((w) => (

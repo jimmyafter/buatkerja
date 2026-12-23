@@ -228,7 +228,7 @@ export const bookingSchema = z.object({
   start: localDateTime,
   /** Optional. When left out the booking lasts 2 hours. */
   end: localDateTime.optional(),
-  worker_id: z.string().uuid("Choose a worker"),
+  worker_id: z.string().uuid("Choose a Pro"),
   override_reason: z
     .string()
     .trim()
@@ -244,7 +244,7 @@ export const bookingSchema = z.object({
 });
 
 export const assignmentSchema = z.object({
-  worker_id: z.string().uuid("Choose a worker"),
+  worker_id: z.string().uuid("Choose a Pro"),
   role: z.enum(["lead", "crew"]).default("crew"),
   override_reason: z
     .string()

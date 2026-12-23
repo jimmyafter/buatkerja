@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const res = await getWorkforceRepository().getWorker(id);
-  if (!res.ok) return (<><PageHeader title="Worker" /><Unavailable message={res.error.message} /></>);
+  if (!res.ok) return (<><PageHeader title="Pro" /><Unavailable message={res.error.message} /></>);
   const w = res.data;
   const assignable = canBeAssigned(w, todayMY());
   return (

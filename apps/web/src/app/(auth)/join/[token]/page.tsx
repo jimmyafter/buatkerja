@@ -4,7 +4,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { callRpc } from "@buatkerja/data";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Join as a worker", robots: { index: false } };
+export const metadata: Metadata = { title: "Join as a Pro", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   return (
     <>
       <h1 className="mb-1 text-3xl font-bold tracking-tight">Welcome, {invite.full_name}</h1>
-      <p className="mb-6 text-muted-foreground">Set up your worker account. Use your own email and choose a password only you know.</p>
+      <p className="mb-6 text-muted-foreground">Set up your Pro account. Use your own email and choose a password only you know.</p>
       <AuthForm mode="register" inviteToken={token} defaults={{ full_name: invite.full_name, phone: invite.phone ?? "" }} />
     </>
   );

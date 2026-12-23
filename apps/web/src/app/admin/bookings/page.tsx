@@ -46,11 +46,11 @@ export default async function Page({
     <>
       <PageHeader
         title="Bookings"
-        subtitle="Schedule approved work and assign workers."
+        subtitle="Schedule approved work and assign Pros."
       />
       <SearchBox
         q={q}
-        placeholder="Search by number, customer, address, worker..."
+        placeholder="Search by number, customer, address, Pro..."
       />
       <StatusFilter
         basePath="/admin/bookings"

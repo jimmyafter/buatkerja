@@ -61,7 +61,7 @@ export function AssignPanel({
   }
   async function release(id: string) {
     if (releaseReason.trim().length < 3) {
-      setMsg("Write why you are releasing this worker first.");
+      setMsg("Write why you are releasing this Pro first.");
       return;
     }
     setBusy(true);
@@ -88,7 +88,7 @@ export function AssignPanel({
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           id="worker"
-          label={assignments.length ? "Add a worker" : "Worker"}
+          label={assignments.length ? "Add a Pro" : "Pro"}
         >
           <select
             id="worker"
@@ -96,7 +96,7 @@ export function AssignPanel({
             onChange={(e) => setWorkerId(e.target.value)}
             className={selectCls}
           >
-            <option value="">Choose a worker</option>
+            <option value="">Choose a Pro</option>
             {available.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
@@ -200,7 +200,7 @@ export function AssignPanel({
                     />
                     <p className="text-sm text-muted-foreground">
                       After removing, add the replacement under &quot;Add
-                      another worker&quot; below.
+                      another Pro&quot; below.
                     </p>
                     <Button
                       variant="outline"
@@ -221,7 +221,7 @@ export function AssignPanel({
           ) : null}
           <details className="rounded-xl border bg-card">
             <summary className="min-h-11 cursor-pointer list-none px-4 py-3 font-semibold">
-              + Add another worker
+              + Add another Pro
             </summary>
             <div className="border-t p-4">{addForm}</div>
           </details>

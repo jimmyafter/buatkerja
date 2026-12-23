@@ -47,7 +47,7 @@ export function BookingCancelPanel({
         Cancel this booking
       </label>
       <p className="text-sm text-muted-foreground">
-        Workers are released and the request goes back to Approved so it can be
+        Pros are released and the request goes back to Approved so it can be
         booked again.
       </p>
       <textarea

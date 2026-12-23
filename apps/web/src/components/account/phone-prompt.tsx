@@ -43,7 +43,7 @@ export function PhonePrompt() {
         <label htmlFor="my-phone" className="block text-lg font-bold">
           What is your mobile number?
         </label>
-        <p className="text-sm">So our team and workers can call or WhatsApp you about your jobs.</p>
+        <p className="text-sm">So our team and Pros can call or WhatsApp you about your jobs.</p>
         <div className="flex flex-wrap gap-3">
           <input
             id="my-phone"

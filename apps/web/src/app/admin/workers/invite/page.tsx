@@ -12,13 +12,13 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const repo = getWorkforceRepository();
   const [partners, categories, invites] = await Promise.all([repo.listPartners(), repo.listCategories(), repo.listInvites()]);
-  if (!partners.ok) return (<><PageHeader title="Invite a worker" /><Unavailable message={partners.error.message} /></>);
+  if (!partners.ok) return (<><PageHeader title="Invite a Pro" /><Unavailable message={partners.error.message} /></>);
   const today = todayMY();
   const pending = invites.ok ? invites.data.filter((i) => !i.usedAt && !i.revokedAt && i.expiresAt.slice(0, 10) >= today) : [];
   return (
     <>
-      <PageHeader title="Invite a worker" subtitle="They get a one-time link, choose their own password, and are approved straight away." />
-      <p className="mb-4"><Link className="font-semibold underline" href="/admin/workers">Back to workers</Link></p>
+      <PageHeader title="Invite a Pro" subtitle="They get a one-time link, choose their own password, and are approved straight away." />
+      <p className="mb-4"><Link className="font-semibold underline" href="/admin/workers">Back to Pros</Link></p>
       <InviteForm
         partners={partners.data.filter((p) => p.approval === "approved").map((p) => ({ id: p.id, name: p.name }))}
         categories={categories.ok ? categories.data : []}

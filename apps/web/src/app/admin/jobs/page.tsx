@@ -54,7 +54,7 @@ export default async function Page({
       <SearchBox
         q={q}
         keep={{ view: view === "list" ? undefined : view }}
-        placeholder="Search by number, customer, address, worker..."
+        placeholder="Search by number, customer, address, Pro..."
       />
       {view !== "list" ? (
         <>

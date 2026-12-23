@@ -16,7 +16,7 @@ export default async function Page({
     <>
       <PageHeader
         title="Schedule a booking"
-        subtitle="This creates the job that workers will see."
+        subtitle="This creates the job that Pros will see."
       />
       {res.ok ? (
         <BookingForm requestId={requestId} workers={res.data} />

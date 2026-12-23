@@ -215,7 +215,7 @@ export function createBillingRepository(
               blocker: waiting.has(j.id)
                 ? "Extra work is waiting for the customer's decision."
                 : untriaged.has(j.id)
-                  ? "Extra work flagged by the worker has not been handled yet."
+                  ? "Extra work flagged by the Pro has not been handled yet."
                   : null,
             }),
           ),

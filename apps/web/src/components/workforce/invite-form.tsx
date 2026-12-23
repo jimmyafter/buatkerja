@@ -24,7 +24,7 @@ export function InviteForm({ partners, categories }: { partners: { id: string; n
     const name = String(f.get("name") ?? "").trim();
     const phone = String(f.get("phone") ?? "").trim();
     const partnerId = String(f.get("partner") ?? "");
-    if (name.length < 2) return setError("Enter the worker's name.");
+    if (name.length < 2) return setError("Enter the Pro's name.");
     if (phone && !/^\+?[0-9 -]{8,16}$/.test(phone)) return setError("Enter a valid mobile number, e.g. 012-345 6789.");
     if (type === "outsourced" && !partnerId) return setError("Choose the outsourcing partner.");
     setError(null);
@@ -43,12 +43,12 @@ export function InviteForm({ partners, categories }: { partners: { id: string; n
   }
 
   if (made) {
-    const text = `Hi ${made.name}, you have been invited to join buatkerja as a worker. Open this link to set up your account (valid for 7 days, works once): ${made.link}`;
+    const text = `Hi ${made.name}, you have been invited to join buatkerja as a Pro. Open this link to set up your account (valid for 7 days, works once): ${made.link}`;
     const wa = made.phone ? `${whatsappHref(made.phone)}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
     return (
       <Card className="space-y-3">
         <p className="font-semibold">Invite ready for {made.name}</p>
-        <p className="text-sm text-muted-foreground">Send this link to the worker. It works once and expires in 7 days. It is shown only now, so copy or send it before leaving this page.</p>
+        <p className="text-sm text-muted-foreground">Send this link to the Pro. It works once and expires in 7 days. It is shown only now, so copy or send it before leaving this page.</p>
         <p className="break-all rounded-md bg-muted p-3 text-sm">{made.link}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="accent" onClick={() => { void navigator.clipboard.writeText(made.link).then(() => setCopied(true)); }}>{copied ? "Copied" : "Copy link"}</Button>
@@ -61,7 +61,7 @@ export function InviteForm({ partners, categories }: { partners: { id: string; n
 
   return (
     <form onSubmit={onSubmit} noValidate className="max-w-xl space-y-4">
-      <Field id="name" label="Worker's name"><Input id="name" name="name" autoComplete="off" /></Field>
+      <Field id="name" label="Pro's name"><Input id="name" name="name" autoComplete="off" /></Field>
       <Field id="phone" label="Mobile number (optional)" hint="Used to open WhatsApp with the link ready to send."><Input id="phone" name="phone" type="tel" autoComplete="off" /></Field>
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold">Type</legend>
