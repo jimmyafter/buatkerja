@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  HardHat,
   Hammer,
   LayoutGrid,
   Paintbrush,
@@ -87,7 +88,17 @@ export function RequestWizard({ categories, properties }: { categories: Category
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<string | undefined>();
+  const [sent, setSent] = useState(false);
+  const [count, setCount] = useState(3);
   const topRef = useRef<HTMLDivElement>(null);
+
+  // After sending: a short thank-you screen, then Home.
+  useEffect(() => {
+    if (!sent) return;
+    if (count <= 0) { router.replace("/portal"); return; }
+    const t = setTimeout(() => setCount((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [sent, count, router]);
 
   const category = categories.find((c) => c.id === categoryId) ?? null;
   const questions: ServiceQuestion[] = useMemo(() => category?.questions ?? [], [category]);
@@ -201,7 +212,27 @@ export function RequestWizard({ categories, properties }: { categories: Category
       return;
     }
     setDraftId(res.id);
+    if (mode === "submit") { setSent(true); return; }
     router.push("/portal/requests");
+  }
+
+  if (sent) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-accent px-8 text-center text-accent-foreground">
+        {/* The Pro animation goes here. A Lottie file can replace this icon without changing anything else. */}
+        <div data-slot="pro-animation" className="flex size-44 items-center justify-center rounded-full bg-white">
+          <HardHat className="size-24" strokeWidth={1.5} aria-hidden />
+        </div>
+        <h1 className="mt-10 text-3xl font-extrabold tracking-tight">We received your request</h1>
+        <p className="mt-4 max-w-sm text-lg leading-relaxed">
+          Our team will serve you as fast as we can. Do check your quotations soon.
+        </p>
+        <button type="button" onClick={() => router.replace("/portal")} className="mt-10 min-h-14 w-full max-w-sm rounded-2xl bg-black text-lg font-bold text-white">
+          Okay
+        </button>
+        <p className="mt-4 text-sm font-semibold" aria-live="polite">Taking you Home in {Math.max(count, 0)}…</p>
+      </div>
+    );
   }
 
   const tips = questions.flatMap((q) => (answers[q.key] ?? []).map((v) => q.options?.find((o) => o.v === v)?.tip).filter((t): t is string => Boolean(t)));
