@@ -57,6 +57,7 @@ export function createFakeRequestsRepository(): RequestsRepository & {
         submittedAt: null,
         createdAt: new Date(0).toISOString(),
         description: input.description,
+        answers: input.answers ?? [],
         preferredFrom: input.preferred_from ?? null,
         preferredTo: input.preferred_to ?? null,
         contactName: input.contact_name ?? null,

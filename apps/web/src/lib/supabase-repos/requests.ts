@@ -1,6 +1,8 @@
 import {
   callRpc,
   formatAddress,
+  type AnswerLine,
+  type Category,
   type RequestDetail,
   type RequestsRepository,
   type RequestSummary,
@@ -58,6 +60,7 @@ function toSummary(r: SummaryRow): RequestSummary {
 
 interface DetailRow extends SummaryRow {
   description: string;
+  answers: AnswerLine[] | null;
   preferred_from: string | null;
   preferred_to: string | null;
   contact_name: string | null;
@@ -87,7 +90,7 @@ interface DetailRow extends SummaryRow {
 }
 
 const DETAIL_COLUMNS =
-  "id, request_no, title, status, urgency, submitted_at, created_at, description, preferred_from, preferred_to, contact_name, contact_phone, submitted_by, " +
+  "id, request_no, title, status, urgency, submitted_at, created_at, description, answers, preferred_from, preferred_to, contact_name, contact_phone, submitted_by, " +
   "category:service_categories(name), account:customer_accounts(display_name, members:customer_members(profile:profiles(phone))), " +
   "property:properties(label, address_line1, address_line2, city, state, postcode), " +
   "attachments:service_request_attachments(id, file_name, storage_path, mime_type), " +
@@ -105,10 +108,29 @@ export function createRequestsRepository(
       const db = await getClient();
       const { data, error } = await db
         .from("service_categories")
-        .select("id, name")
+        .select("id, name, icon, keywords, questions, photo_prompts")
         .eq("is_active", true)
         .order("sort_order");
-      return error ? fail(error) : ok(data as { id: string; name: string }[]);
+      if (error) return fail(error);
+      return ok(
+        (
+          data as unknown as {
+            id: string;
+            name: string;
+            icon: string | null;
+            keywords: string[];
+            questions: Category["questions"];
+            photo_prompts: Category["photoPrompts"];
+          }[]
+        ).map((c) => ({
+          id: c.id,
+          name: c.name,
+          icon: c.icon,
+          keywords: c.keywords,
+          questions: c.questions ?? [],
+          photoPrompts: c.photo_prompts ?? [],
+        })),
+      );
     },
 
     async listMyProperties() {
@@ -146,6 +168,7 @@ export function createRequestsRepository(
         property_id: input.property_id,
         title: input.title,
         description: input.description,
+        answers: input.answers,
         urgency: input.urgency,
         preferred_from: input.preferred_from ?? null,
         preferred_to: input.preferred_to ?? null,
@@ -279,6 +302,7 @@ export function createRequestsRepository(
         ...toSummary(r),
         hasAccount: (r.account?.members ?? []).length > 0,
         description: r.description,
+        answers: r.answers ?? [],
         preferredFrom: r.preferred_from,
         preferredTo: r.preferred_to,
         contactName: r.contact_name,

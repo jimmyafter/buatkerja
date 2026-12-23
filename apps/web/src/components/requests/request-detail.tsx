@@ -1,6 +1,6 @@
 import { ContactButtons } from "@/components/ui/contact-buttons";
 import { formatDateTimeMY } from "@/lib/utils";
-import type { RequestDetail } from "@buatkerja/data";
+import { ownWords, type RequestDetail } from "@buatkerja/data";
 import { AttachmentGallery } from "./attachment-gallery";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -41,8 +41,24 @@ export function RequestDetailView({
         </StatusBadge>
       </div>
       <Card>
+        {r.answers.length ? (
+          <div className="mb-4 rounded-xl bg-accent/40 p-4">
+            <p className="mb-2 font-bold">
+              {showCustomer ? "What the customer told us" : "What you told us"}
+            </p>
+            <dl className="space-y-1 text-sm">
+              {r.answers.map((a) => (
+                <div key={a.key} className="flex flex-col sm:flex-row sm:justify-between sm:gap-4">
+                  <dt className="text-muted-foreground">{a.label}</dt>
+                  <dd className="font-semibold sm:text-right">{a.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
         <p className="whitespace-pre-wrap">
-          {r.description || "No description."}
+          {ownWords(r.description, r.answers) ||
+            (r.answers.length ? "" : "No description.")}
         </p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           {dl

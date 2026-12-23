@@ -119,6 +119,16 @@ export const serviceRequestDraftSchema = z
       .max(120),
     description: z.string().trim().max(4000).default(""),
     urgency: z.enum(["normal", "urgent"]).default("normal"),
+    answers: z
+      .array(
+        z.object({
+          key: z.string().max(40),
+          label: z.string().max(200),
+          value: z.string().max(500),
+        }),
+      )
+      .max(20)
+      .default([]),
     preferred_from: isoDate.optional(),
     preferred_to: isoDate.optional(),
     contact_name: optionalText(120),

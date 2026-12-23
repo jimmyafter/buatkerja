@@ -2,9 +2,38 @@ import type { RequestStatus } from "@buatkerja/db-types";
 import type { ServiceRequestDraftInput } from "@buatkerja/validation";
 import type { Result } from "./rpc";
 
+/** One answer option. `k` are the words people type that lead here (English and Malay). */
+export interface ServiceOption {
+  v: string;
+  k?: string[];
+  /** A note shown when this option is chosen, e.g. a safety tip. */
+  tip?: string;
+}
+export interface ServiceQuestion {
+  key: string;
+  label: string;
+  type: "single" | "multi" | "count" | "text";
+  options?: ServiceOption[];
+  required?: boolean;
+}
+export interface PhotoPrompt {
+  label: string;
+  hint: string;
+}
+/** One answered question, saved on the request and shown to the office as is. */
+export interface AnswerLine {
+  key: string;
+  label: string;
+  value: string;
+}
+
 export interface Category {
   id: string;
   name: string;
+  icon?: string | null;
+  keywords?: string[];
+  questions?: ServiceQuestion[];
+  photoPrompts?: PhotoPrompt[];
 }
 export interface PropertyOption {
   id: string;
@@ -43,6 +72,8 @@ export interface RequestDetail extends RequestSummary {
   /** False while the customer has no sign-in yet (staff made the request for them). */
   hasAccount: boolean;
   description: string;
+  /** What the customer answered in the request wizard, in order. */
+  answers: AnswerLine[];
   preferredFrom: string | null;
   preferredTo: string | null;
   contactName: string | null;

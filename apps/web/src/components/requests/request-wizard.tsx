@@ -1,0 +1,387 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState } from "react";
+import {
+  Hammer,
+  LayoutGrid,
+  Paintbrush,
+  Search,
+  Snowflake,
+  Sparkles,
+  Trees,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  ATTACHMENT_MAX_COUNT,
+  buildAnswerLines,
+  buildDescription,
+  buildTitle,
+  checkAttachment,
+  searchServices,
+  type Category,
+  type PropertyOption,
+  type ServiceMatch,
+  type ServiceQuestion,
+  type WizardAnswers,
+} from "@buatkerja/data";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { getRequestsRepository, todayMY } from "@/lib/repositories";
+import { saveOrSubmitRequest } from "@/lib/requests/submit-flow";
+
+const ICONS: Record<string, LucideIcon> = {
+  paint: Paintbrush,
+  clean: Sparkles,
+  plumbing: Wrench,
+  electrical: Zap,
+  aircon: Snowflake,
+  yard: Trees,
+  tiling: LayoutGrid,
+  repairs: Hammer,
+};
+const STEPS = ["What do you need?", "About the job", "Add photos", "Where and when", "Check and send"];
+const TOTAL = STEPS.length;
+
+function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`min-h-11 rounded-full border-2 px-4 text-sm font-semibold transition-colors ${on ? "border-primary bg-accent" : "border-border bg-card hover:bg-secondary"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function RequestWizard({ categories, properties }: { categories: Category[]; properties: PropertyOption[] }) {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [picked, setPicked] = useState(false);
+  const [answers, setAnswers] = useState<WizardAnswers>({});
+  const [photos, setPhotos] = useState<Record<number, File[]>>({});
+  const [propertyId, setPropertyId] = useState(properties[0]?.id ?? "");
+  const [when, setWhen] = useState<"this_week" | "next_week" | "pick">("this_week");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [urgency, setUrgency] = useState<"normal" | "urgent">("normal");
+  const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [note, setNote] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState<string | undefined>();
+  const topRef = useRef<HTMLDivElement>(null);
+
+  const category = categories.find((c) => c.id === categoryId) ?? null;
+  const questions: ServiceQuestion[] = useMemo(() => category?.questions ?? [], [category]);
+  const prompts = category?.photoPrompts ?? [];
+  const matches: ServiceMatch[] = useMemo(() => searchServices(categories, text), [categories, text]);
+  const lines = useMemo(() => buildAnswerLines(questions, answers), [questions, answers]);
+  const allFiles = Object.entries(photos).flatMap(([i, fs]) => fs.map((f) => ({ f, label: prompts[Number(i)]?.label ?? "Photo" })));
+
+  if (properties.length === 0) {
+    return (
+      <div className="max-w-xl rounded-2xl border bg-card p-5">
+        <p className="font-semibold">Add a property first.</p>
+        <p className="mt-1 text-muted-foreground">We need to know where the work is. Add an address under Properties, then come back.</p>
+        <Link href="/portal/properties" className="mt-3 inline-block font-semibold underline">Add an address</Link>
+      </div>
+    );
+  }
+
+  function go(n: number) {
+    setError(null);
+    setStep(n);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function chooseCategory(id: string, option?: { key: string; v: string }) {
+    setCategoryId(id);
+    setAnswers(option ? { [option.key]: [option.v] } : {});
+    setPhotos({});
+    setPicked(Boolean(option));
+    go(2);
+  }
+  function setAnswer(q: ServiceQuestion, value: string) {
+    setAnswers((a) => {
+      const cur = a[q.key] ?? [];
+      if (q.type === "multi") return { ...a, [q.key]: cur.includes(value) ? cur.filter((x) => x !== value) : [...cur, value] };
+      return { ...a, [q.key]: cur[0] === value && !q.required ? [] : [value] };
+    });
+  }
+  function addFiles(i: number, list: FileList | null) {
+    const picked = Array.from(list ?? []);
+    const bad = picked.map(checkAttachment).find((p) => p !== null);
+    if (bad) { setError(bad); return; }
+    const total = allFiles.length + picked.length;
+    if (total > ATTACHMENT_MAX_COUNT) { setError(`Attach at most ${ATTACHMENT_MAX_COUNT} files.`); return; }
+    setError(null);
+    setPhotos((p) => ({ ...p, [i]: [...(p[i] ?? []), ...picked] }));
+  }
+  function dates(): { from?: string; to?: string } {
+    const t = todayMY();
+    if (when === "this_week") return { from: t, to: addDays(t, 6) };
+    if (when === "next_week") return { from: addDays(t, 7), to: addDays(t, 13) };
+    return { ...(from ? { from } : {}), ...(to ? { to } : {}) };
+  }
+  function firstQuestionDone(): boolean {
+    const first = questions.find((q) => q.required);
+    return !first || (answers[first.key] ?? []).length > 0;
+  }
+
+  async function save(mode: "draft" | "submit") {
+    if (!category) return;
+    setBusy(true);
+    setError(null);
+    const d = dates();
+    const values: Record<string, string> = {
+      category_id: category.id,
+      property_id: propertyId,
+      title: buildTitle(category.name, lines),
+      description: buildDescription(note, lines),
+      urgency,
+      preferred_from: d.from ?? "",
+      preferred_to: d.to ?? "",
+      contact_name: contactName,
+      contact_phone: contactPhone,
+    };
+    const files = allFiles.map(({ f, label }) => {
+      const named = new File([f], `${label} - ${f.name}`, { type: f.type });
+      return { name: named.name, type: named.type, size: named.size, data: named as Blob };
+    });
+    const res = await saveOrSubmitRequest(getRequestsRepository(), values, files, mode, draftId, lines);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.message ?? (res.errors ? Object.values(res.errors)[0] ?? "Please check the details." : "Something went wrong."));
+      return;
+    }
+    setDraftId(res.id);
+    router.push("/portal/requests");
+  }
+
+  const tips = questions.flatMap((q) => (answers[q.key] ?? []).map((v) => q.options?.find((o) => o.v === v)?.tip).filter((t): t is string => Boolean(t)));
+
+  return (
+    <div ref={topRef} className="max-w-2xl scroll-mt-4 space-y-5 pb-28">
+      <div>
+        <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+          <span>Step {step} of {TOTAL}</span>
+          {step >= 2 && category ? (
+            <button type="button" className="underline" disabled={busy} onClick={() => void save("draft")}>Save and exit</button>
+          ) : null}
+        </div>
+        <div className="mt-2 flex gap-1" aria-hidden>
+          {STEPS.map((s, i) => (<span key={s} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-accent" : "bg-border"}`} />))}
+        </div>
+        <h2 className="mt-3 text-2xl font-bold tracking-tight">{step === 2 && category ? `About the ${category.name.toLowerCase()} job` : STEPS[step - 1]}</h2>
+      </div>
+
+      {step === 1 ? (
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3">
+              <Search className="size-5 shrink-0" aria-hidden />
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Type what is wrong, e.g. leaking tap"
+                aria-label="Type what is wrong"
+                className="min-h-12 w-full bg-transparent text-base outline-none"
+              />
+            </div>
+            {text.trim().length >= 2 ? (
+              <ul className="mt-2 overflow-hidden rounded-xl border-2 border-primary bg-card">
+                {matches.map((m) => (
+                  <li key={m.label} className="border-b last:border-0">
+                    <button type="button" className="w-full px-3 py-3 text-left font-semibold hover:bg-secondary"
+                      onClick={() => chooseCategory(m.categoryId, m.option && m.questionKey ? { key: m.questionKey, v: m.option } : undefined)}>
+                      {m.label}
+                    </button>
+                  </li>
+                ))}
+                <li className="px-3 py-3 text-sm text-muted-foreground">
+                  {matches.length === 0 ? "No match. " : "None of these? "}Choose a service below.
+                </li>
+              </ul>
+            ) : null}
+          </div>
+          <p className="text-sm font-semibold text-muted-foreground">or tap a service</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {categories.map((c) => {
+              const Icon = ICONS[c.icon ?? ""] ?? Hammer;
+              return (
+                <button key={c.id} type="button" onClick={() => chooseCategory(c.id)}
+                  className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-card p-3 text-center font-semibold hover:border-primary hover:bg-accent/40">
+                  <Icon className="size-8" aria-hidden />
+                  <span className="text-sm">{c.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {(() => {
+            const other = categories.find((c) => c.name === "House repairs");
+            const key = other?.questions?.[0]?.key;
+            return other && key ? (
+              <button type="button" className="mx-auto block text-sm font-semibold underline" onClick={() => chooseCategory(other.id, { key, v: "Something else" })}>
+                Something else? Tell us
+              </button>
+            ) : null;
+          })()}
+        </div>
+      ) : null}
+
+      {step === 2 && category ? (
+        <div className="space-y-5">
+          {picked ? (
+            <p className="rounded-xl bg-secondary p-3 text-sm font-medium">We picked this from what you typed. Change anything that is not right.</p>
+          ) : null}
+          {questions.map((q) => (
+            <div key={q.key} className="space-y-2">
+              <p className="font-semibold">
+                {q.label}
+                {q.type === "multi" ? <span className="ml-1 font-normal text-muted-foreground">(pick any)</span> : null}
+              </p>
+              {q.type === "text" ? (
+                <Input value={(answers[q.key] ?? [""])[0] ?? ""} onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: [e.target.value] }))} />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {(q.type === "count" ? ["1", "2", "3", "4", "5 or more"] : (q.options ?? []).map((o) => o.v)).map((v) => (
+                    <Chip key={v} on={(answers[q.key] ?? []).includes(v)} onClick={() => setAnswer(q, v)}>{v}</Chip>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          {tips.map((t) => (<p key={t} className="rounded-xl bg-accent p-3 text-sm font-medium">{t}</p>))}
+        </div>
+      ) : null}
+
+      {step === 3 && category ? (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">Clear photos help us quote faster. Hold the phone steady and keep the light on. Photos are optional.</p>
+          {prompts.length === 0 ? <p>No photos needed for this service.</p> : null}
+          {prompts.map((p, i) => {
+            const files = photos[i] ?? [];
+            return (
+              <div key={p.label} className={`rounded-2xl border-2 p-4 ${files.length ? "border-primary bg-accent/30" : "border-dashed bg-card"}`}>
+                <p className="font-semibold">{p.label}</p>
+                <p className="text-sm text-muted-foreground">{p.hint}</p>
+                {files.length ? (
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {files.map((f, k) => (
+                      <li key={`${f.name}-${k}`} className="flex items-center justify-between gap-2">
+                        <span className="truncate">&#10003; {f.name}</span>
+                        <button type="button" className="shrink-0 underline" onClick={() => setPhotos((ph) => ({ ...ph, [i]: files.filter((_, j) => j !== k) }))}>Remove</button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border-2 border-primary bg-card px-4 text-sm font-semibold hover:bg-secondary">
+                    Take photo
+                    <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { addFiles(i, e.target.files); e.target.value = ""; }} />
+                  </label>
+                  <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border-2 bg-card px-4 text-sm font-semibold hover:bg-secondary">
+                    Choose file
+                    <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple className="sr-only" onChange={(e) => { addFiles(i, e.target.files); e.target.value = ""; }} />
+                  </label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {step === 4 ? (
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <p className="font-semibold">Which property?</p>
+            <div className="flex flex-wrap gap-2">
+              {properties.map((p) => (<Chip key={p.id} on={propertyId === p.id} onClick={() => setPropertyId(p.id)}>{p.label}</Chip>))}
+              <Link href="/portal/properties" className="inline-flex min-h-11 items-center rounded-full border-2 border-dashed px-4 text-sm font-semibold">+ Add address</Link>
+            </div>
+            <p className="text-sm text-muted-foreground">{properties.find((p) => p.id === propertyId)?.address}</p>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold">When is good for you?</p>
+            <div className="flex flex-wrap gap-2">
+              <Chip on={when === "this_week"} onClick={() => setWhen("this_week")}>This week</Chip>
+              <Chip on={when === "next_week"} onClick={() => setWhen("next_week")}>Next week</Chip>
+              <Chip on={when === "pick"} onClick={() => setWhen("pick")}>Pick dates</Chip>
+            </div>
+            {when === "pick" ? (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-sm font-semibold">From<Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+                <label className="text-sm font-semibold">Until<Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+              </div>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold">How urgent?</p>
+            <div className="flex flex-wrap gap-2">
+              <Chip on={urgency === "normal"} onClick={() => setUrgency("normal")}>Normal</Chip>
+              <Chip on={urgency === "urgent"} onClick={() => setUrgency("urgent")}>Urgent: today or tomorrow</Chip>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold">Contact on site <span className="font-normal text-muted-foreground">(optional)</span></p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input placeholder="Name" value={contactName} onChange={(e) => setContactName(e.target.value)} autoComplete="name" />
+              <Input placeholder="Phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} autoComplete="tel" />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {step === 5 && category ? (
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <label htmlFor="note" className="block font-semibold">Anything else you want to tell us? <span className="font-normal text-muted-foreground">(optional)</span></label>
+            <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={2000}
+              placeholder="Describe the problem or project in your own words: what happened, since when, what you would like done."
+              className="w-full rounded-md border-2 border-input bg-card p-3 text-base" />
+          </div>
+          <div className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
+            <div className="flex items-start justify-between gap-3"><p className="font-bold">{category.name}</p><button type="button" className="underline" onClick={() => go(2)}>Edit</button></div>
+            <ul className="space-y-0.5">{lines.map((l) => (<li key={l.key}><span className="text-muted-foreground">{l.label}</span> <span className="font-semibold">{l.value}</span></li>))}</ul>
+            <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">Photos</p><button type="button" className="underline" onClick={() => go(3)}>Edit</button></div>
+            <p>{allFiles.length ? `${allFiles.length} added` : "None added"}</p>
+            <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">Where and when</p><button type="button" className="underline" onClick={() => go(4)}>Edit</button></div>
+            <p>{properties.find((p) => p.id === propertyId)?.address}<br />{when === "this_week" ? "This week" : when === "next_week" ? "Next week" : "Chosen dates"}, {urgency === "urgent" ? "urgent" : "normal"}</p>
+          </div>
+          <p className="text-sm text-muted-foreground">We will send you a quotation. You only pay after you approve it. Site inspections are free.</p>
+        </div>
+      ) : null}
+
+      {error ? <p role="alert" className="rounded-md bg-secondary p-3 text-sm font-medium text-destructive">{error}</p> : null}
+
+      {step > 1 ? (
+        <div className="sticky bottom-20 z-10 flex gap-3 rounded-2xl border bg-card p-3 shadow-sm lg:bottom-4">
+          <Button type="button" variant="outline" disabled={busy} onClick={() => go(step - 1)}>Back</Button>
+          {step < TOTAL ? (
+            <Button type="button" variant="accent" className="flex-1" disabled={busy || (step === 2 && !firstQuestionDone())}
+              onClick={() => go(step === 3 && prompts.length === 0 ? 4 : step + 1)}>
+              Continue
+            </Button>
+          ) : (
+            <Button type="button" variant="accent" className="flex-1" disabled={busy || !propertyId} onClick={() => void save("submit")}>
+              {busy ? "Sending…" : "Send request"}
+            </Button>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

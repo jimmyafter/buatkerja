@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/shell/app-shell";
 import { Unavailable } from "@/components/requests/request-list";
-import { NewRequestForm } from "@/components/requests/new-request-form";
+import { RequestWizard } from "@/components/requests/request-wizard";
 import { getRequestsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +10,9 @@ export default async function NewRequest() {
   const [cats, props] = await Promise.all([repo.listCategories(), repo.listMyProperties()]);
   return (
     <>
-      <PageHeader title="New request" subtitle="Tell us what needs fixing. Inspections are free." />
+      <PageHeader title="New request" subtitle="A few quick questions. Site inspections are free." />
       {cats.ok && props.ok ? (
-        <NewRequestForm categories={cats.data} properties={props.data} />
+        <RequestWizard categories={cats.data} properties={props.data} />
       ) : (
         <Unavailable message={cats.ok ? (props.ok ? "" : props.error.message) : cats.error.message} />
       )}

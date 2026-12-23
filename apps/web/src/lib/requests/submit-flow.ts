@@ -1,6 +1,7 @@
 import {
   checkAttachment,
   ATTACHMENT_MAX_COUNT,
+  type AnswerLine,
   type RequestsRepository,
 } from "@buatkerja/data";
 import {
@@ -24,6 +25,7 @@ export async function saveOrSubmitRequest(
   files: FlowFile[],
   mode: "draft" | "submit",
   draftId?: string,
+  answers: AnswerLine[] = [],
 ): Promise<FlowResult> {
   const cleaned = Object.fromEntries(
     Object.entries(values).filter(([, v]) => v !== ""),
@@ -45,7 +47,7 @@ export async function saveOrSubmitRequest(
       message: `Attach at most ${ATTACHMENT_MAX_COUNT} files.`,
     };
 
-  const saved = await repo.saveDraft(parsed.data, draftId);
+  const saved = await repo.saveDraft({ ...parsed.data, answers }, draftId);
   if (!saved.ok) return { ok: false, message: saved.error.message };
 
   const uploadWarnings: string[] = [];
