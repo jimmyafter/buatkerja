@@ -81,6 +81,8 @@ export interface BillingRepository {
   getInvoice(id: string): Promise<Result<InvoiceDetail>>;
   issue(id: string, dueDate?: string): Promise<Result<{ invoiceNo: string }>>;
   voidInvoice(id: string, reason: string): Promise<Result<null>>;
+  /** Voids an issued invoice (no payments) and opens a draft with the same lines. Returns the new draft's id. */
+  correctInvoice(id: string, reason: string): Promise<Result<string>>;
   /** Draft invoices only: an extra charge, or a discount when the price is negative. */
   addCharge(
     invoiceId: string,

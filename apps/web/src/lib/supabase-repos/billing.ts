@@ -313,6 +313,11 @@ export function createBillingRepository(
       });
     },
 
+    async correctInvoice(id, reason) {
+      const db = await getClient();
+      return callRpc(db, "correct_invoice", { p_invoice_id: id, p_reason: reason });
+    },
+
     async addCharge(invoiceId, input) {
       const db = await getClient();
       const { data: last, error: e1 } = await db

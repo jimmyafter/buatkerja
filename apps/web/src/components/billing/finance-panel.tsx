@@ -164,7 +164,7 @@ export function FinancePanel({ inv }: { inv: InvoiceDetail }) {
       {actions.includes("void") || openPayments.length > 0 ? (
         <div className="space-y-2 border-t pt-4">
           <label htmlFor="vr" className="block text-sm font-semibold">
-            Reason (to void the invoice or a payment)
+            Reason (to correct or void the invoice, or void a payment)
           </label>
           <textarea
             id="vr"
@@ -175,6 +175,26 @@ export function FinancePanel({ inv }: { inv: InvoiceDetail }) {
             className={areaCls}
           />
           <div className="flex flex-wrap gap-2">
+            {inv.status === "issued" ? (
+              <Button
+                variant="accent"
+                disabled={busy}
+                onClick={() => {
+                  const r = needReason();
+                  if (r)
+                    void (async () => {
+                      setBusy(true);
+                      const res = await repo.correctInvoice(inv.id, r);
+                      setBusy(false);
+                      if (!res.ok) { setMsg(res.error.message); return; }
+                      setReason("");
+                      router.push(`/admin/invoices/${res.data}`);
+                    })();
+                }}
+              >
+                Correct this invoice
+              </Button>
+            ) : null}
             {actions.includes("void") ? (
               <Button
                 variant="destructive"

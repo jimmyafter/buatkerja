@@ -183,6 +183,7 @@ export function createFakeBillingRepository(
       recompute(i);
       return ok(null);
     },
+    correctInvoice: async () => err("not available in tests"),
     addCharge: async () => ok(null),
     removeCharge: async () => ok(null),
     listMyInvoices: async () =>

@@ -218,9 +218,20 @@ begin
   perform test.fails(format($q$update invoices set status='paid' where id=%L$q$, inv), 'admin marks invoice paid directly');
   perform test.fails(format($q$insert into payments (invoice_id,account_id,amount,method,recorded_by) values (%L,%L,10,'cash',%L)$q$, inv, accA, fin), 'payment on draft invoice');
   perform public.issue_invoice(inv);
+  -- correcting an issued invoice voids it and opens an identical draft
+  perform test.as_user(adm); perform test.fails(format($q$select public.correct_invoice(%L,'typo')$q$, inv), 'ops admin corrects invoice');
+  perform test.as_user(fin);
+  perform test.fails(format($q$select public.correct_invoice(%L,'')$q$, inv), 'correct without reason');
+  s := inv::text;
+  inv := public.correct_invoice(inv, 'Wrong quantity');
+  perform test.eq((select status::text from invoices where id = s::uuid), 'void', 'old invoice voided');
+  perform test.eq((select count(*) from invoice_items where invoice_id=inv), 4::bigint, 'corrected draft has the same lines');
+  perform test.eq((select total::text from invoices where id=inv), '583.20', 'corrected draft has the same total');
+  perform test.fails(format($q$select public.correct_invoice(%L,'again')$q$, inv), 'correct a draft');
+  perform public.issue_invoice(inv);
   perform test.eq((select status::text from service_requests where id=req), 'invoiced', 'request invoiced');
   perform test.fails(format($q$insert into invoice_items (invoice_id,position,description,quantity,unit_price,source_type) values (%L,20,'late',1,1,'adjustment')$q$, inv), 'edit issued invoice');
-  perform test.as_user(cA); perform test.eq(test.count('select 1 from invoices'), 1::bigint, 'customer sees issued invoice');
+  perform test.as_user(cA); perform test.eq(test.count('select 1 from invoices'), 2::bigint, 'customer sees the issued invoice and the voided one it replaced');
   perform test.as_user(cB); perform test.eq(test.count('select 1 from invoices'), 0::bigint, 'other customer sees no invoice');
   perform test.as_user(fin);
   insert into payments (invoice_id, account_id, amount, method, reference, recorded_by) values (inv, accA, 300, 'bank_transfer', 'TRX1', fin) returning id into pay;
