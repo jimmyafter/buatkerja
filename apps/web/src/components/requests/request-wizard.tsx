@@ -67,7 +67,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-export function RequestWizard({ categories, properties }: { categories: Category[]; properties: PropertyOption[] }) {
+export function RequestWizard({ categories, properties, firstName = "" }: { categories: Category[]; properties: PropertyOption[]; firstName?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -258,7 +258,7 @@ export function RequestWizard({ categories, properties }: { categories: Category
         <div className="mt-2 flex gap-1" aria-hidden>
           {STEPS.map((s, i) => (<span key={s} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-accent" : "bg-border"}`} />))}
         </div>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight">{step === 2 && category ? `About the ${category.name.toLowerCase()} job` : STEPS[step - 1]}</h2>
+        <h2 className="mt-3 text-2xl font-bold tracking-tight">{step === 1 ? `Hi${firstName ? ` ${firstName}` : ""} \u{1F44B}, what do you need today?` : step === 2 && category ? `About the ${category.name.toLowerCase()} job` : STEPS[step - 1]}</h2>
       </div>
 
       {step === 1 ? (
