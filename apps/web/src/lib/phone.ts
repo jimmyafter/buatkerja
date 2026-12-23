@@ -8,3 +8,6 @@ export function phoneDigits(raw: string): string {
 export const telHref = (raw: string) => `tel:+${phoneDigits(raw)}`;
 export const whatsappHref = (raw: string) =>
   `https://wa.me/${phoneDigits(raw)}`;
+
+/** The company's help line, shown to customers. */
+export const SUPPORT_PHONE = "011-3347 0484";
