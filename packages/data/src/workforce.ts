@@ -5,7 +5,7 @@ import type { Result } from "./rpc";
 export interface PartnerRow {
   id: string;
   name: string;
-  ssmRegistrationNo: string;
+  ssmRegistrationNo: string | null;
   contactName: string | null;
   contactPhone: string | null;
   approval: ApprovalStatus;
@@ -65,6 +65,12 @@ export interface WorkforceRepository {
     status: ApprovalStatus,
     contractExpiresOn?: string,
   ): Promise<Result<null>>;
+  addPartner(input: {
+    name: string;
+    ssmRegistrationNo?: string;
+    contactName?: string;
+    contactPhone?: string;
+  }): Promise<Result<null>>;
   addTimeOff(workerId: string, input: TimeOffInput): Promise<Result<null>>;
   /** Creates a one-time sign-up link. The token is shown once and never stored in plain. */
   createInvite(input: NewWorkerInvite): Promise<Result<string>>;

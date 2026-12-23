@@ -133,7 +133,7 @@ export function createWorkforceRepository(
       type P = {
         id: string;
         name: string;
-        ssm_registration_no: string;
+        ssm_registration_no: string | null;
         contact_name: string | null;
         contact_phone: string | null;
         approval_status: ApprovalStatus;
@@ -175,6 +175,17 @@ export function createWorkforceRepository(
         starts_at: myLocalToIso(input.starts_at),
         ends_at: myLocalToIso(input.ends_at),
         reason: input.reason ?? null,
+      });
+      return error ? fail(error) : ok(null);
+    },
+
+    async addPartner(input) {
+      const db = await getClient();
+      const { error } = await db.from("outsource_partners").insert({
+        name: input.name,
+        ssm_registration_no: input.ssmRegistrationNo || null,
+        contact_name: input.contactName || null,
+        contact_phone: input.contactPhone || null,
       });
       return error ? fail(error) : ok(null);
     },

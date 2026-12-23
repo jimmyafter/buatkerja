@@ -37,7 +37,10 @@ export default async function Page() {
           ))}
         </ul>
       )}
-      <h2 className="mb-2 mt-6 font-semibold">Outsourcing partners</h2>
+      <div className="mb-2 mt-6 flex items-center justify-between gap-3">
+        <h2 className="font-semibold">Outsourcing partners</h2>
+        <Link href="/admin/workers/partners/new" className="inline-flex min-h-11 items-center rounded-full border bg-card px-5 font-semibold hover:bg-secondary">Add partner</Link>
+      </div>
       {partners.ok && partners.data.length ? (
         <ul className="space-y-3">
           {partners.data.map((p) => (
@@ -46,7 +49,7 @@ export default async function Page() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{p.name}</p>
-                    <p className="text-sm text-muted-foreground">SSM {p.ssmRegistrationNo} · {p.workerCount} worker{p.workerCount === 1 ? "" : "s"} · {p.contractExpiresOn ? `contract ends ${p.contractExpiresOn}` : "no contract date"}</p>
+                    <p className="text-sm text-muted-foreground">{p.ssmRegistrationNo ? `SSM ${p.ssmRegistrationNo} · ` : ""}{p.workerCount} worker{p.workerCount === 1 ? "" : "s"} · {p.contractExpiresOn ? `contract ends ${p.contractExpiresOn}` : "no contract date"}</p>
                     {contractExpiresSoon(p, today) ? <p className="text-sm font-medium text-warning">Contract ends within 30 days.</p> : null}
                   </div>
                   <StatusBadge tone={APPROVAL_TONE[p.approval]}>{APPROVAL_LABEL[p.approval]}</StatusBadge>

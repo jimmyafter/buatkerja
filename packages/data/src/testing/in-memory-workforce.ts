@@ -104,6 +104,7 @@ export function createFakeWorkforceRepository(
         }
       return ok(null);
     },
+    addPartner: async () => ok(null),
     createInvite: async () => ok(`token-${++n}`),
     listInvites: async () => ok([]),
     revokeInvite: async () => ok(null),
