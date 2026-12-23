@@ -44,6 +44,18 @@ export default async function PortalHome() {
         <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>New request</Link>
       </div>
       {needsPhone ? <PhonePrompt /> : null}
+      {requests.ok && requests.data.length === 0 ? (
+        <section aria-label="Get started" className="mb-6 rounded-3xl border-2 border-primary bg-accent p-6">
+          <h2 className="text-2xl font-extrabold tracking-tight">What needs fixing?</h2>
+          <p className="mt-1 max-w-md">Tell us in a few taps. We send one clear quotation, and a site inspection is free.</p>
+          <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "mt-4 rounded-full")}>Request a service</Link>
+          <ol className="mt-5 grid gap-2 text-sm font-medium sm:grid-cols-3">
+            <li className="rounded-xl bg-white/70 p-3"><b>1.</b> Tell us what you need</li>
+            <li className="rounded-xl bg-white/70 p-3"><b>2.</b> Get a clear quotation</li>
+            <li className="rounded-xl bg-white/70 p-3"><b>3.</b> Approve, and we do the work</li>
+          </ol>
+        </section>
+      ) : null}
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard tone="yellow" href="/portal/quotations" label="Quotations waiting for you" value={s ? String(s.quotationsToReview.length) : dash} hint={hint("Review and approve to book a visit")} />
         <StatCard tone="tint" href="/portal/bookings" label="Next visit" value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : "None yet") : dash} hint={hint(s?.nextBooking?.title ?? "Booked after you approve a quotation")} />

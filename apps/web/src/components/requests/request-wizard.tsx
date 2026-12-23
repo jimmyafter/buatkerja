@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import {
@@ -14,6 +13,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { MY_STATES, propertySchema } from "@buatkerja/validation";
 import {
   ATTACHMENT_MAX_COUNT,
   buildAnswerLines,
@@ -29,7 +29,8 @@ import {
 } from "@buatkerja/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getRequestsRepository, todayMY } from "@/lib/repositories";
+import { getAccountRepository, getRequestsRepository, todayMY } from "@/lib/repositories";
+import { ensureAccount } from "@/lib/account/ensure-account";
 import { saveOrSubmitRequest } from "@/lib/requests/submit-flow";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -72,6 +73,9 @@ export function RequestWizard({ categories, properties }: { categories: Category
   const [answers, setAnswers] = useState<WizardAnswers>({});
   const [photos, setPhotos] = useState<Record<number, File[]>>({});
   const [propertyId, setPropertyId] = useState(properties[0]?.id ?? "");
+  const [adding, setAdding] = useState(properties.length === 0);
+  const [addr, setAddr] = useState({ line1: "", postcode: "", city: "", state: "", label: "" });
+  const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(null);
   const [when, setWhen] = useState<"this_week" | "next_week" | "pick">("this_week");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -91,16 +95,6 @@ export function RequestWizard({ categories, properties }: { categories: Category
   const matches: ServiceMatch[] = useMemo(() => searchServices(categories, text), [categories, text]);
   const lines = useMemo(() => buildAnswerLines(questions, answers), [questions, answers]);
   const allFiles = Object.entries(photos).flatMap(([i, fs]) => fs.map((f) => ({ f, label: prompts[Number(i)]?.label ?? "Photo" })));
-
-  if (properties.length === 0) {
-    return (
-      <div className="max-w-xl rounded-2xl border bg-card p-5">
-        <p className="font-semibold">Add a property first.</p>
-        <p className="mt-1 text-muted-foreground">We need to know where the work is. Add an address under Properties, then come back.</p>
-        <Link href="/portal/properties" className="mt-3 inline-block font-semibold underline">Add an address</Link>
-      </div>
-    );
-  }
 
   function go(n: number) {
     setError(null);
@@ -141,14 +135,53 @@ export function RequestWizard({ categories, properties }: { categories: Category
     return !first || (answers[first.key] ?? []).length > 0;
   }
 
+  const stateLabel = (v: string) => v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  function parseAddress() {
+    return propertySchema.safeParse({
+      label: addr.label.trim() || "Home",
+      property_type: "other",
+      address_line1: addr.line1,
+      city: addr.city,
+      state: addr.state,
+      postcode: addr.postcode,
+    });
+  }
+  /** The property to use: a saved one, or the address just typed (saved now, after making the account if needed). */
+  async function resolveProperty(): Promise<{ id: string } | { error: string }> {
+    if (!adding && propertyId) return { id: propertyId };
+    if (createdPropertyId) return { id: createdPropertyId };
+    if (!addr.line1.trim()) return { error: "Please add the address on step 4 first, then save." };
+    const parsed = parseAddress();
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the address." };
+    const acc = await ensureAccount();
+    if (!acc.ok) return { error: acc.message };
+    const saved = await getAccountRepository().saveProperty(parsed.data);
+    if (!saved.ok) return { error: saved.error.message };
+    setCreatedPropertyId(saved.data.id);
+    return { id: saved.data.id };
+  }
+  function addressText(): string {
+    if (!adding) return properties.find((p) => p.id === propertyId)?.address ?? "";
+    return [addr.line1, addr.postcode, addr.city, addr.state ? stateLabel(addr.state) : ""].filter(Boolean).join(", ");
+  }
+  function continueFrom4() {
+    if (adding) {
+      const parsed = parseAddress();
+      if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Please check the address."); return; }
+    }
+    go(5);
+  }
+
   async function save(mode: "draft" | "submit") {
     if (!category) return;
     setBusy(true);
     setError(null);
+    const prop = await resolveProperty();
+    if ("error" in prop) { setBusy(false); setError(prop.error); return; }
     const d = dates();
     const values: Record<string, string> = {
       category_id: category.id,
-      property_id: propertyId,
+      property_id: prop.id,
       title: buildTitle(category.name, lines),
       description: buildDescription(note, lines),
       urgency,
@@ -306,13 +339,34 @@ export function RequestWizard({ categories, properties }: { categories: Category
 
       {step === 4 ? (
         <div className="space-y-5">
-          <div className="space-y-2">
-            <p className="font-semibold">Which property?</p>
-            <div className="flex flex-wrap gap-2">
-              {properties.map((p) => (<Chip key={p.id} on={propertyId === p.id} onClick={() => setPropertyId(p.id)}>{p.label}</Chip>))}
-              <Link href="/portal/properties" className="inline-flex min-h-11 items-center rounded-full border-2 border-dashed px-4 text-sm font-semibold">+ Add address</Link>
-            </div>
-            <p className="text-sm text-muted-foreground">{properties.find((p) => p.id === propertyId)?.address}</p>
+          <div className="space-y-3">
+            <p className="font-semibold">{adding ? "Where is the job?" : "Which property?"}</p>
+            {!adding ? (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  {properties.map((p) => (<Chip key={p.id} on={propertyId === p.id} onClick={() => setPropertyId(p.id)}>{p.label}</Chip>))}
+                  <button type="button" className="inline-flex min-h-11 items-center rounded-full border-2 border-dashed px-4 text-sm font-semibold" onClick={() => setAdding(true)}>+ Add another</button>
+                </div>
+                <p className="text-sm text-muted-foreground">{properties.find((p) => p.id === propertyId)?.address}</p>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <label className="block text-sm font-semibold">Address<Input value={addr.line1} onChange={(e) => setAddr({ ...addr, line1: e.target.value })} autoComplete="address-line1" placeholder="e.g. 12 Jalan SS2/4" /></label>
+                <div className="grid grid-cols-3 gap-3">
+                  <label className="block text-sm font-semibold">Postcode<Input value={addr.postcode} onChange={(e) => setAddr({ ...addr, postcode: e.target.value })} inputMode="numeric" maxLength={5} autoComplete="postal-code" /></label>
+                  <label className="col-span-2 block text-sm font-semibold">Town<Input value={addr.city} onChange={(e) => setAddr({ ...addr, city: e.target.value })} autoComplete="address-level2" /></label>
+                </div>
+                <label className="block text-sm font-semibold">State
+                  <select value={addr.state} onChange={(e) => setAddr({ ...addr, state: e.target.value })} className="min-h-11 w-full rounded-md border-2 border-input bg-card px-3 text-base">
+                    <option value="">Choose a state</option>
+                    {MY_STATES.map((st) => (<option key={st} value={st}>{stateLabel(st)}</option>))}
+                  </select>
+                </label>
+                <label className="block text-sm font-semibold">Name this place <span className="font-normal text-muted-foreground">(optional)</span><Input value={addr.label} onChange={(e) => setAddr({ ...addr, label: e.target.value })} placeholder="Home" /></label>
+                <p className="text-sm text-muted-foreground">We save it, so next time you just tap it.</p>
+                {properties.length > 0 ? (<button type="button" className="text-sm font-semibold underline" onClick={() => setAdding(false)}>Use a saved address instead</button>) : null}
+              </div>
+            )}
           </div>
           <div className="space-y-2">
             <p className="font-semibold">When is good for you?</p>
@@ -359,7 +413,7 @@ export function RequestWizard({ categories, properties }: { categories: Category
             <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">Photos</p><button type="button" className="underline" onClick={() => go(3)}>Edit</button></div>
             <p>{allFiles.length ? `${allFiles.length} added` : "None added"}</p>
             <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">Where and when</p><button type="button" className="underline" onClick={() => go(4)}>Edit</button></div>
-            <p>{properties.find((p) => p.id === propertyId)?.address}<br />{when === "this_week" ? "This week" : when === "next_week" ? "Next week" : "Chosen dates"}, {urgency === "urgent" ? "urgent" : "normal"}</p>
+            <p>{addressText()}<br />{when === "this_week" ? "This week" : when === "next_week" ? "Next week" : "Chosen dates"}, {urgency === "urgent" ? "urgent" : "normal"}</p>
           </div>
           <p className="text-sm text-muted-foreground">We will send you a quotation. You only pay after you approve it. Site inspections are free.</p>
         </div>
@@ -372,11 +426,11 @@ export function RequestWizard({ categories, properties }: { categories: Category
           <Button type="button" variant="outline" disabled={busy} onClick={() => go(step - 1)}>Back</Button>
           {step < TOTAL ? (
             <Button type="button" variant="accent" className="flex-1" disabled={busy || (step === 2 && !firstQuestionDone())}
-              onClick={() => go(step === 3 && prompts.length === 0 ? 4 : step + 1)}>
+              onClick={() => (step === 4 ? continueFrom4() : go(step === 3 && prompts.length === 0 ? 4 : step + 1))}>
               Continue
             </Button>
           ) : (
-            <Button type="button" variant="accent" className="flex-1" disabled={busy || !propertyId} onClick={() => void save("submit")}>
+            <Button type="button" variant="accent" className="flex-1" disabled={busy} onClick={() => void save("submit")}>
               {busy ? "Sending…" : "Send request"}
             </Button>
           )}
