@@ -1,5 +1,5 @@
 import { ContactButtons } from "@/components/ui/contact-buttons";
-import { formatDateTimeMY } from "@/lib/utils";
+import { formatDateMY, formatDateTimeMY } from "@/lib/utils";
 import { ownWords, type RequestDetail } from "@buatkerja/data";
 import { AttachmentGallery } from "./attachment-gallery";
 import { Card } from "@/components/ui/card";
@@ -19,9 +19,11 @@ export function RequestDetailView({
     ["Property", `${r.propertyLabel} · ${r.address}`],
     ["Urgency", r.urgency === "urgent" ? "Urgent" : "Normal"],
     [
-      "Preferred dates",
+      "Preferred date",
       r.preferredFrom
-        ? `${r.preferredFrom}${r.preferredTo ? ` to ${r.preferredTo}` : ""}`
+        ? r.preferredTo && r.preferredTo !== r.preferredFrom
+          ? `${formatDateMY(r.preferredFrom)} to ${formatDateMY(r.preferredTo)}`
+          : formatDateMY(r.preferredFrom)
         : null,
     ],
     [

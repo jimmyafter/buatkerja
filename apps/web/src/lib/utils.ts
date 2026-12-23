@@ -19,3 +19,15 @@ export function formatDateTimeMY(iso: string): string {
     hour12: true,
   }).format(d);
 }
+
+/** "24 Dec 2026" from a plain date (YYYY-MM-DD). */
+export function formatDateMY(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return date;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+}
