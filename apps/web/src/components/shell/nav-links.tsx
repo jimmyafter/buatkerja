@@ -7,6 +7,7 @@ import {
   ClipboardList,
   FileText,
   Inbox,
+  Menu,
   LayoutDashboard,
   MapPin,
   Phone,
@@ -15,7 +16,7 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import type { ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import { cn } from "@/lib/utils";
 import { isActive, type NavItem } from "@/lib/nav";
 import { CountBadge, useBadge } from "./nav-badges";
@@ -85,7 +86,7 @@ function SideItem({
   );
 }
 
-/** Mobile bottom bar shows the first five items; the rest stay reachable from the sidebar drawer on larger screens. */
+/** Mobile bottom bar: the pinned items (or the first four), plus a "More" button that opens the rest. */
 export function BottomNav({
   items,
   roots,
@@ -94,15 +95,53 @@ export function BottomNav({
   roots: string[];
 }) {
   const pathname = usePathname();
+  const [more, setMore] = useState(false);
+  const pinned = items.filter((i) => i.bottom);
+  const main = items.length <= 5 ? items : pinned.length ? pinned.slice(0, 4) : items.slice(0, 4);
+  const rest = items.filter((i) => !main.includes(i));
+  const restActive = rest.some((i) => isActive(pathname, i.href, roots));
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
-    >
-      {items.slice(0, 5).map((it) => (
-        <BottomItem key={it.href} it={it} pathname={pathname} roots={roots} />
-      ))}
-    </nav>
+    <>
+      {more && rest.length ? (
+        <div className="fixed inset-0 z-30 lg:hidden" onClick={() => setMore(false)}>
+          <div
+            className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t bg-card p-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lg"
+            onClick={(e) => {
+              e.stopPropagation();
+              if ((e.target as HTMLElement).closest("a")) setMore(false);
+            }}
+          >
+            <nav aria-label="More" className="flex flex-col gap-1">
+              {rest.map((it) => (
+                <SideItem key={it.href} it={it} pathname={pathname} roots={roots} />
+              ))}
+            </nav>
+          </div>
+        </div>
+      ) : null}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {main.map((it) => (
+          <BottomItem key={it.href} it={it} pathname={pathname} roots={roots} />
+        ))}
+        {rest.length ? (
+          <button
+            type="button"
+            aria-expanded={more}
+            onClick={() => setMore((m) => !m)}
+            className={cn(
+              "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold",
+              more || restActive ? "bg-accent text-accent-foreground" : "text-muted-foreground",
+            )}
+          >
+            <Menu className="size-5" aria-hidden />
+            More
+          </button>
+        ) : null}
+      </nav>
+    </>
   );
 }
 

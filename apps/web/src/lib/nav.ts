@@ -5,6 +5,8 @@ export type NavItem = {
   label: string;
   icon: string;
   description: string;
+  /** Shown on the phone's bottom bar. Others go under "More". */
+  bottom?: boolean;
 };
 
 export const AREAS: Record<
@@ -17,18 +19,21 @@ export const AREAS: Record<
     items: [
       {
         href: "/portal",
+        bottom: true,
         label: "Home",
         icon: "layout",
         description: "Overview of your account",
       },
       {
         href: "/portal/requests",
+        bottom: true,
         label: "Requests",
         icon: "inbox",
         description: "Your service requests",
       },
       {
         href: "/portal/quotations",
+        bottom: true,
         label: "Quotations",
         icon: "file",
         description: "Review and approve quotations",
@@ -47,6 +52,7 @@ export const AREAS: Record<
       },
       {
         href: "/portal/invoices",
+        bottom: true,
         label: "Invoices",
         icon: "receipt",
         description: "Invoices and payments",
