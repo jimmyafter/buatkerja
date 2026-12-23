@@ -96,7 +96,7 @@ export function RequestWizard({ categories, properties }: { categories: Category
   // After sending: a short thank-you screen, then Home.
   useEffect(() => {
     if (!sent) return;
-    if (count <= 0) { router.replace("/portal"); return; }
+    if (count <= 0) { router.replace("/portal/requests"); return; }
     const t = setTimeout(() => setCount((c) => c - 1), 1000);
     return () => clearTimeout(t);
   }, [sent, count, router]);
@@ -236,10 +236,10 @@ export function RequestWizard({ categories, properties }: { categories: Category
         <p className="mt-4 max-w-sm text-lg leading-relaxed">
           Our team will serve you as fast as we can. Do check your quotations soon.
         </p>
-        <button type="button" onClick={() => router.replace("/portal")} className="mt-10 min-h-14 w-full max-w-sm rounded-2xl bg-black text-lg font-bold text-white">
+        <button type="button" onClick={() => router.replace("/portal/requests")} className="mt-10 min-h-14 w-full max-w-sm rounded-2xl bg-black text-lg font-bold text-white">
           Okay
         </button>
-        <p className="mt-4 text-sm font-semibold" aria-live="polite">Taking you Home in {Math.max(count, 0)}…</p>
+        <p className="mt-4 text-sm font-semibold" aria-live="polite">Taking you to your requests in {Math.max(count, 0)}…</p>
       </div>
     );
   }
