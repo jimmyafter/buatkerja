@@ -114,6 +114,10 @@ export interface RpcSignatures {
     } | null;
   };
   claim_customer_invite: { args: { p_token: string }; returns: string };
+  delete_my_account: {
+    args: { p_confirm: string };
+    returns: { ok: boolean; blockers?: string[] };
+  };
   edit_invoice_line: {
     args: {
       p_invoice_id: string;
