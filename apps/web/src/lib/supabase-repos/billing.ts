@@ -278,6 +278,41 @@ export function createBillingRepository(
       });
     },
 
+    async addCharge(invoiceId, input) {
+      const db = await getClient();
+      const { data: last, error: e1 } = await db
+        .from("invoice_items")
+        .select("position")
+        .eq("invoice_id", invoiceId)
+        .order("position", { ascending: false })
+        .limit(1);
+      if (e1) return fail(e1);
+      const next = ((last as { position: number }[] | null)?.[0]?.position ?? 0) + 1;
+      const { error } = await db.from("invoice_items").insert({
+        invoice_id: invoiceId,
+        position: next,
+        description: input.description,
+        unit: "unit",
+        quantity: input.quantity,
+        unit_price: input.unitPrice,
+        tax_rate: input.taxRate,
+        source_type: "adjustment",
+      });
+      return error ? fail(error) : ok(null);
+    },
+
+    async removeCharge(invoiceId, position) {
+      const db = await getClient();
+      const { error } = await db
+        .from("invoice_items")
+        .delete()
+        .eq("invoice_id", invoiceId)
+        .eq("position", position)
+        .eq("source_type", "adjustment")
+        .neq("unit", "deposit");
+      return error ? fail(error) : ok(null);
+    },
+
     listMyInvoices: () => list(),
     getMyInvoice: detail,
   };

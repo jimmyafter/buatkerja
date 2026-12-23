@@ -74,6 +74,12 @@ export interface BillingRepository {
   getInvoice(id: string): Promise<Result<InvoiceDetail>>;
   issue(id: string, dueDate?: string): Promise<Result<{ invoiceNo: string }>>;
   voidInvoice(id: string, reason: string): Promise<Result<null>>;
+  /** Draft invoices only: an extra charge, or a discount when the price is negative. */
+  addCharge(
+    invoiceId: string,
+    input: { description: string; quantity: number; unitPrice: number; taxRate: number },
+  ): Promise<Result<null>>;
+  removeCharge(invoiceId: string, position: number): Promise<Result<null>>;
   recordPayment(invoiceId: string, input: PaymentInput): Promise<Result<null>>;
   voidPayment(paymentId: string, reason: string): Promise<Result<null>>;
   // customer

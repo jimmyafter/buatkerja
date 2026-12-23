@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/shell/app-shell";
+import { DraftCharges } from "@/components/billing/draft-charges";
 import { FinancePanel } from "@/components/billing/finance-panel";
 import { InvoiceView } from "@/components/billing/invoice-view";
 import { Unavailable } from "@/components/requests/request-list";
@@ -13,6 +14,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <InvoiceView inv={res.data} />
+      <DraftCharges inv={res.data} />
       <FinancePanel inv={res.data} />
     </>
   );

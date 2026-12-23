@@ -183,6 +183,8 @@ export function createFakeBillingRepository(
       recompute(i);
       return ok(null);
     },
+    addCharge: async () => ok(null),
+    removeCharge: async () => ok(null),
     listMyInvoices: async () =>
       ok([...invoices.values()].filter((i) => i.status !== "draft")),
     getMyInvoice: async (id) => {
