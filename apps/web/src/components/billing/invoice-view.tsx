@@ -36,7 +36,29 @@ export function InvoiceView({
           </span>
         ) : null}
       </div>
-      {open ? (
+      {open && payBy ? (
+        <details className="group mb-4 rounded-2xl bg-accent text-accent-foreground">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4">
+            <span>
+              <span className="block text-sm font-medium">Amount due</span>
+              <span className="mt-1 block text-4xl font-bold">
+                {formatRM(outstanding(inv))}
+              </span>
+            </span>
+            <span className="inline-flex min-h-12 items-center rounded-xl bg-foreground px-8 text-lg font-extrabold text-background group-open:bg-card group-open:text-foreground">
+              <span className="group-open:hidden">Pay</span>
+              <span className="hidden group-open:inline">Hide</span>
+            </span>
+          </summary>
+          <div className="rounded-b-2xl border-t border-black/10 bg-card px-4 py-4 text-sm text-foreground">
+            <p className="font-semibold">How to pay</p>
+            <BankDetails
+              reference={inv.invoiceNo ?? ""}
+              amount={formatRM(outstanding(inv))}
+            />
+          </div>
+        </details>
+      ) : open ? (
         <Card className="mb-4 border-transparent bg-accent text-accent-foreground">
           <p className="text-sm font-medium">Amount due</p>
           <p className="mt-1 text-4xl font-bold">
@@ -153,12 +175,6 @@ export function InvoiceView({
           </p>
         )}
       </Card>
-      {payBy && open ? (
-        <Card className="mt-4 bg-secondary text-sm">
-          <p className="font-semibold">How to pay</p>
-          <BankDetails reference={inv.invoiceNo ?? ""} />
-        </Card>
-      ) : null}
     </>
   );
 }

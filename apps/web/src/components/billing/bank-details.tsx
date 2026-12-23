@@ -1,3 +1,5 @@
+import { CopyButton } from "@/components/ui/copy-button";
+
 /** The company bank account customers pay into. One place, so every screen shows the same details. */
 export const BANK = {
   bank: "CIMB Bank",
@@ -22,7 +24,10 @@ export function BankDetails({
         {amount ? (
           <>
             <dt className="text-muted-foreground">Amount</dt>
-            <dd className="font-semibold">{amount}</dd>
+            <dd className="font-semibold">
+              {amount}
+              <CopyButton value={amount.replace(/[^0-9.]/g, "")} />
+            </dd>
           </>
         ) : null}
         <dt className="text-muted-foreground">Bank</dt>
@@ -30,9 +35,15 @@ export function BankDetails({
         <dt className="text-muted-foreground">Account name</dt>
         <dd className="font-semibold">{BANK.accountName}</dd>
         <dt className="text-muted-foreground">Account number</dt>
-        <dd className="font-semibold">{BANK.accountNumber}</dd>
+        <dd className="text-lg font-bold tracking-wide">
+          {BANK.accountNumber}
+          <CopyButton value={BANK.accountNumber} label="Copy number" />
+        </dd>
         <dt className="text-muted-foreground">Reference</dt>
-        <dd className="font-semibold">{reference}</dd>
+        <dd className="font-semibold">
+          {reference}
+          <CopyButton value={reference} />
+        </dd>
       </dl>
     </>
   );
