@@ -17,14 +17,14 @@ export function PartnerForm() {
     const f = new FormData(e.currentTarget);
     const v = (k: string) => String(f.get(k) ?? "").trim();
     const phone = v("phone");
-    if (v("name").length < 2) return setError("Enter the partner's company name.");
+    if (v("contact").length < 2) return setError("Enter the contact person's name.");
     if (phone && !/^\+?[0-9 -]{8,16}$/.test(phone)) return setError("Enter a valid phone number, e.g. 012-345 6789.");
     setError(null);
     setBusy(true);
     const res = await getWorkforceRepository().addPartner({
-      name: v("name"),
+      name: v("name") || v("contact"),
       ...(v("ssm") ? { ssmRegistrationNo: v("ssm") } : {}),
-      ...(v("contact") ? { contactName: v("contact") } : {}),
+      contactName: v("contact"),
       ...(phone ? { contactPhone: phone } : {}),
     });
     setBusy(false);
@@ -35,10 +35,10 @@ export function PartnerForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="max-w-xl space-y-4">
-      <Field id="name" label="Company name"><Input id="name" name="name" autoComplete="off" /></Field>
-      <Field id="ssm" label="SSM registration no. (optional)"><Input id="ssm" name="ssm" autoComplete="off" /></Field>
-      <Field id="contact" label="Contact person (optional)"><Input id="contact" name="contact" autoComplete="off" /></Field>
+      <Field id="contact" label="Contact person"><Input id="contact" name="contact" autoComplete="off" /></Field>
       <Field id="phone" label="Contact phone (optional)"><Input id="phone" name="phone" type="tel" autoComplete="off" /></Field>
+      <Field id="name" label="Company name (optional)" hint="If left empty, the contact person's name is used."><Input id="name" name="name" autoComplete="off" /></Field>
+      <Field id="ssm" label="SSM registration no. (optional)"><Input id="ssm" name="ssm" autoComplete="off" /></Field>
       {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="accent" disabled={busy}>{busy ? "Saving…" : "Add partner"}</Button>
