@@ -7,6 +7,7 @@ import {
 } from "@buatkerja/data";
 import type { RequestStatus } from "@buatkerja/db-types";
 import { REQUEST_STATUS } from "@/lib/request-status";
+import { compressImage } from "@/lib/image";
 import { fail, myAccountId, NO_ACCOUNT, ok, type GetClient } from "./shared";
 import { PROPERTY_COLUMNS, toMyProperty, type PropertyRow } from "./account";
 
@@ -168,7 +169,8 @@ export function createRequestsRepository(
       return error ? fail(error) : ok({ id: (data as { id: string }).id });
     },
 
-    async uploadAttachment(requestId, file) {
+    async uploadAttachment(requestId, original) {
+      const file = await compressImage(original);
       const db = await getClient();
       const { data: req, error: reqErr } = await db
         .from("service_requests")

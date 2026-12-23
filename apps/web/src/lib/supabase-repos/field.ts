@@ -1,3 +1,4 @@
+import { compressImage } from "@/lib/image";
 import {
   callRpc,
   type ChecklistItem,
@@ -129,7 +130,8 @@ export function createFieldRepository(getClient: GetClient): FieldRepository {
       return error ? fail(error) : ok(null);
     },
 
-    async uploadPhoto(jobId, kind, file, caption) {
+    async uploadPhoto(jobId, kind, original, caption) {
+      const file = await compressImage(original);
       const db = await getClient();
       const { data: u } = await db.auth.getUser();
       if (!u.user) return fail({ code: "42501" });
