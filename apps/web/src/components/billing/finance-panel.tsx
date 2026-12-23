@@ -164,7 +164,7 @@ export function FinancePanel({ inv }: { inv: InvoiceDetail }) {
       {actions.includes("void") || openPayments.length > 0 ? (
         <div className="space-y-2 border-t pt-4">
           <label htmlFor="vr" className="block text-sm font-semibold">
-            Reason (to correct or void the invoice, or void a payment)
+            Reason (the customer sees it on a corrected invoice; for a void it stays on file)
           </label>
           <textarea
             id="vr"

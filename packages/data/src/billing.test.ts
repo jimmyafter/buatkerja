@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describeInvoiceChanges,
   invoiceActionsFor,
   isOverdue,
   outstanding,
@@ -139,5 +140,32 @@ describe("billing flow (fake repository)", () => {
     if (!d.ok) throw new Error();
     expect((await repo.listMyInvoices()) as never).toMatchObject({ data: [] });
     expect((await repo.getMyInvoice(d.data.invoiceId)).ok).toBe(false);
+  });
+});
+
+describe("describeInvoiceChanges", () => {
+  const line = (over: Record<string, unknown> = {}) => ({
+    description: "Labour",
+    quantity: 1,
+    unitPrice: 250,
+    taxRate: 0,
+    lineTotal: 250,
+    source: "quotation_item" as const,
+    sourceId: "q1",
+    ...over,
+  });
+  it("says nothing when nothing changed", () => {
+    expect(describeInvoiceChanges([line()], [line()])).toEqual([]);
+  });
+  it("describes changed, added and removed lines", () => {
+    const out = describeInvoiceChanges(
+      [line(), line({ description: "Fuse", sourceId: "q2", lineTotal: 40, unitPrice: 40 })],
+      [line({ unitPrice: 260, lineTotal: 260 }), line({ description: "Call-out", source: "adjustment", sourceId: null, lineTotal: 30 })],
+    );
+    expect(out).toEqual([
+      "Labour: price RM 250.00 to RM 260.00 (now RM 260.00)",
+      "Added: Call-out, RM 30.00",
+      "Removed: Fuse, RM 40.00",
+    ]);
   });
 });

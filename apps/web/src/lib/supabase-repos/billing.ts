@@ -1,5 +1,6 @@
 import {
   callRpc,
+  describeInvoiceChanges,
   formatAddress,
   type BillingRepository,
   type InvoiceDetail,
@@ -80,7 +81,7 @@ export function createBillingRepository(
       db
         .from("invoice_items")
         .select(
-          "position, description, unit, quantity, unit_price, tax_rate, line_total, tax_amount, source_type",
+          "position, description, unit, quantity, unit_price, tax_rate, line_total, tax_amount, source_type, source_id, edited",
         )
         .eq("invoice_id", id)
         .order("position"),
@@ -144,8 +145,65 @@ export function createBillingRepository(
           address: c.property ? formatAddress(c.property as never) : "",
         }
       : null;
+    let replaces: InvoiceDetail["replaces"] = null;
+    const { data: link } = await db
+      .from("invoices")
+      .select("replaces_invoice_id, correction_note")
+      .eq("id", id)
+      .maybeSingle();
+    const prevId = (link as { replaces_invoice_id: string | null } | null)?.replaces_invoice_id;
+    if (prevId) {
+      const [prev, prevItems] = await Promise.all([
+        db.from("invoices").select("invoice_no").eq("id", prevId).maybeSingle(),
+        db
+          .from("invoice_items")
+          .select("position, description, unit, quantity, unit_price, tax_rate, line_total, source_type, source_id")
+          .eq("invoice_id", prevId)
+          .order("position"),
+      ]);
+      const before = ((prevItems.data ?? []) as unknown as {
+        description: string;
+        quantity: number | string;
+        unit_price: number | string;
+        tax_rate: number | string;
+        line_total: number | string;
+        source_type: InvoiceItemSource;
+        source_id: string | null;
+      }[]).map((i) => ({
+        description: i.description,
+        quantity: Number(i.quantity),
+        unitPrice: Number(i.unit_price),
+        taxRate: Number(i.tax_rate),
+        lineTotal: Number(i.line_total),
+        source: i.source_type,
+        sourceId: i.source_id,
+      }));
+      const after = (items.data as unknown as {
+        description: string;
+        quantity: number | string;
+        unit_price: number | string;
+        tax_rate: number | string;
+        line_total: number | string;
+        source_type: InvoiceItemSource;
+        source_id: string | null;
+      }[]).map((i) => ({
+        description: i.description,
+        quantity: Number(i.quantity),
+        unitPrice: Number(i.unit_price),
+        taxRate: Number(i.tax_rate),
+        lineTotal: Number(i.line_total),
+        source: i.source_type,
+        sourceId: i.source_id,
+      }));
+      replaces = {
+        invoiceNo: (prev.data as { invoice_no: string | null } | null)?.invoice_no ?? null,
+        reason: (link as { correction_note: string | null } | null)?.correction_note ?? null,
+        changes: describeInvoiceChanges(before, after),
+      };
+    }
     const d: InvoiceDetail = {
       ...toSummary(r),
+      replaces,
       billedTo,
       subtotal: Number(r.subtotal),
       taxAmount: Number(r.tax_amount),
@@ -162,6 +220,8 @@ export function createBillingRepository(
           line_total: number | string;
           tax_amount: number | string;
           source_type: InvoiceItemSource;
+          source_id: string | null;
+          edited: boolean;
         }[]
       ).map(
         (i): InvoiceLine => ({
@@ -174,6 +234,8 @@ export function createBillingRepository(
           lineTotal: Number(i.line_total),
           taxAmount: Number(i.tax_amount),
           source: i.source_type,
+          sourceId: i.source_id,
+          edited: i.edited,
         }),
       ),
       payments: (
@@ -309,6 +371,19 @@ export function createBillingRepository(
     async voidPayment(paymentId, reason) {
       return callRpc(await getClient(), "void_payment", {
         p_payment_id: paymentId,
+        p_reason: reason,
+      });
+    },
+
+    async editLine(invoiceId, position, input, reason) {
+      const db = await getClient();
+      return callRpc(db, "edit_invoice_line", {
+        p_invoice_id: invoiceId,
+        p_position: position,
+        p_description: input.description,
+        p_quantity: input.quantity,
+        p_unit_price: input.unitPrice,
+        p_tax_rate: input.taxRate,
         p_reason: reason,
       });
     },

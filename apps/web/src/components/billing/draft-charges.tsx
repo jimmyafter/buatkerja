@@ -18,8 +18,10 @@ export function DraftCharges({ inv }: { inv: InvoiceDetail }) {
   const [tax, setTax] = useState("0");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [ed, setEd] = useState({ desc: "", qty: "", price: "", tax: "", reason: "" });
   if (inv.status !== "draft") return null;
-  const mine = inv.items.filter((l) => l.source === "adjustment" && l.unit !== "deposit");
+  const lines = inv.items.filter((l) => l.unit !== "deposit");
 
   async function add() {
     const q = Number(qty);
@@ -41,6 +43,33 @@ export function DraftCharges({ inv }: { inv: InvoiceDetail }) {
     setMsg(null); setDesc(""); setQty("1"); setPrice(""); setOpen(false);
     router.refresh();
   }
+  function startEdit(l: (typeof lines)[number]) {
+    setEditing(l.position);
+    setMsg(null);
+    setEd({ desc: l.description, qty: String(l.quantity), price: String(l.unitPrice), tax: String(l.taxRate), reason: "" });
+  }
+  async function saveEdit() {
+    const q = Number(ed.qty);
+    const p = Number(ed.price);
+    const t = Number(ed.tax);
+    if (ed.desc.trim().length < 2) return setMsg("Enter a description.");
+    if (!(q > 0)) return setMsg("Quantity must be more than 0.");
+    if (ed.price.trim() === "" || !Number.isFinite(p)) return setMsg("Enter the price.");
+    if (!Number.isFinite(t) || t < 0 || t > 100) return setMsg("Tax must be between 0 and 100.");
+    if (ed.reason.trim().length < 3) return setMsg("Write why you are changing this line.");
+    setBusy(true);
+    const res = await getBillingRepository().editLine(
+      inv.id,
+      editing ?? 0,
+      { description: ed.desc.trim(), quantity: q, unitPrice: p, taxRate: t },
+      ed.reason.trim(),
+    );
+    setBusy(false);
+    if (!res.ok) return setMsg(res.error.message);
+    setMsg(null);
+    setEditing(null);
+    router.refresh();
+  }
   async function remove(position: number) {
     setBusy(true);
     const res = await getBillingRepository().removeCharge(inv.id, position);
@@ -52,17 +81,37 @@ export function DraftCharges({ inv }: { inv: InvoiceDetail }) {
 
   return (
     <Card className="mt-4 space-y-3">
-      <h2 className="font-semibold">Extra charges and discounts</h2>
-      {mine.length ? (
-        <ul className="space-y-2">
-          {mine.map((l) => (
-            <li key={l.position} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span>{l.description} · {formatRM(l.lineTotal)}</span>
-              <Button variant="outline" disabled={busy} onClick={() => void remove(l.position)}>Remove</Button>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="text-sm text-muted-foreground">None added. Lines from the quotation and approved extra work cannot be changed here.</p>}
+      <h2 className="font-semibold">Edit lines, add charges or discounts</h2>
+      <p className="text-sm text-muted-foreground">Any line can be changed while the invoice is a draft. Each change needs a reason, is logged, and the line shows as (edited).</p>
+      <ul className="space-y-2">
+        {lines.map((l) => (
+          <li key={l.position} className="rounded-xl border p-3 text-sm">
+            {editing === l.position ? (
+              <div className="space-y-3">
+                <Field id="ed-desc" label="Description"><Input id="ed-desc" value={ed.desc} maxLength={200} onChange={(e) => setEd({ ...ed, desc: e.target.value })} /></Field>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Field id="ed-qty" label="Quantity"><Input id="ed-qty" inputMode="decimal" value={ed.qty} onChange={(e) => setEd({ ...ed, qty: e.target.value })} /></Field>
+                  <Field id="ed-price" label="Price per unit (RM)"><Input id="ed-price" inputMode="decimal" value={ed.price} onChange={(e) => setEd({ ...ed, price: e.target.value })} /></Field>
+                  <Field id="ed-tax" label="Tax (%)"><Input id="ed-tax" inputMode="decimal" value={ed.tax} onChange={(e) => setEd({ ...ed, tax: e.target.value })} /></Field>
+                </div>
+                <Field id="ed-reason" label="Reason for the change" hint="Kept in the log. Not shown to the customer."><Input id="ed-reason" value={ed.reason} maxLength={300} onChange={(e) => setEd({ ...ed, reason: e.target.value })} /></Field>
+                <div className="flex gap-2">
+                  <Button variant="accent" disabled={busy} onClick={() => void saveEdit()}>Save change</Button>
+                  <Button variant="outline" onClick={() => { setEditing(null); setMsg(null); }}>Cancel</Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{l.description}{l.edited ? " (edited)" : ""} · {l.quantity} × {formatRM(l.unitPrice)} · {formatRM(l.lineTotal)}</span>
+                <span className="flex gap-2">
+                  <Button variant="outline" disabled={busy} onClick={() => startEdit(l)}>Edit</Button>
+                  {l.source === "adjustment" ? <Button variant="outline" disabled={busy} onClick={() => void remove(l.position)}>Remove</Button> : null}
+                </span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
       {open ? (
         <div className="space-y-3 border-t pt-3">
           <div className="flex gap-2">

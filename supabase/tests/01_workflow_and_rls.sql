@@ -213,6 +213,16 @@ begin
   perform test.eq(test.affected(format($q$update invoice_items set quantity = 99 where invoice_id=%L and position=1$q$, inv)), 0::bigint, 'admin cannot edit source-linked invoice line (RLS)');
   perform test.fails(format($q$insert into invoice_items (invoice_id,position,description,quantity,unit_price,source_type,source_id) values (%L,9,'Made up',1,500,'quotation_item',(select id from quotation_items where version_id=%L limit 1))$q$, inv, ver2), 'invoice line not matching approved line');
   perform test.fails(format($q$insert into invoice_items (invoice_id,position,description,quantity,unit_price,source_type,source_id) select %L,9,description,quantity,unit_price,'quotation_item',id from quotation_items where version_id=%L limit 1$q$, inv, ver1), 'line from superseded (unapproved) version');
+  -- finance edits a draft line with a reason; the edit is logged and marked
+  perform test.fails(format($q$select public.edit_invoice_line(%L,1,'Labour',2,100,0,'')$q$, inv), 'edit without reason');
+  perform test.as_user(adm); perform test.fails(format($q$select public.edit_invoice_line(%L,1,'x',1,1,0,'typo fix')$q$, inv), 'ops admin edits invoice line');
+  perform test.as_user(fin);
+  perform test.eq(test.affected(format($q$update invoice_items set unit_price = 1 where invoice_id=%L and position=1$q$, inv)), 0::bigint, 'direct line edit still blocked');
+  s := (select unit_price::text from invoice_items where invoice_id=inv and position=1);
+  perform public.edit_invoice_line(inv, 1, (select description from invoice_items where invoice_id=inv and position=1), (select quantity from invoice_items where invoice_id=inv and position=1), (select unit_price from invoice_items where invoice_id=inv and position=1) + 10, (select tax_rate from invoice_items where invoice_id=inv and position=1), 'Price typo');
+  perform test.eq((select edited from invoice_items where invoice_id=inv and position=1), true, 'edited line marked');
+  perform test.eq((select count(*) from invoice_line_edits where invoice_id=inv), 1::bigint, 'edit logged');
+  perform public.edit_invoice_line(inv, 1, (select description from invoice_items where invoice_id=inv and position=1), (select quantity from invoice_items where invoice_id=inv and position=1), s::numeric, (select tax_rate from invoice_items where invoice_id=inv and position=1), 'Back to the quoted price');
   perform test.as_user(cA); perform test.eq(test.count('select 1 from invoices'), 0::bigint, 'draft invoice hidden from customer');
   perform test.as_user(fin);
   perform test.fails(format($q$update invoices set status='paid' where id=%L$q$, inv), 'admin marks invoice paid directly');
@@ -227,6 +237,8 @@ begin
   perform test.eq((select status::text from invoices where id = s::uuid), 'void', 'old invoice voided');
   perform test.eq((select count(*) from invoice_items where invoice_id=inv), 4::bigint, 'corrected draft has the same lines');
   perform test.eq((select total::text from invoices where id=inv), '583.20', 'corrected draft has the same total');
+  perform test.eq((select correction_note from invoices where id=inv), 'Wrong quantity', 'correction reason kept for the customer');
+  perform test.eq((select replaces_invoice_id::text from invoices where id=inv), s, 'new invoice points at the one it replaces');
   perform test.fails(format($q$select public.correct_invoice(%L,'again')$q$, inv), 'correct a draft');
   perform public.issue_invoice(inv);
   perform test.eq((select status::text from service_requests where id=req), 'invoiced', 'request invoiced');

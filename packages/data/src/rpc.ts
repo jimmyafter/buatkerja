@@ -114,6 +114,18 @@ export interface RpcSignatures {
     } | null;
   };
   claim_customer_invite: { args: { p_token: string }; returns: string };
+  edit_invoice_line: {
+    args: {
+      p_invoice_id: string;
+      p_position: number;
+      p_description: string;
+      p_quantity: number;
+      p_unit_price: number;
+      p_tax_rate: number;
+      p_reason: string;
+    };
+    returns: null;
+  };
   correct_invoice: { args: { p_invoice_id: string; p_reason: string }; returns: string };
   job_titles: { args: { p_job_ids: string[] }; returns: Record<string, string> };
   job_site_info: {

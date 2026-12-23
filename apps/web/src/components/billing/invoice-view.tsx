@@ -40,6 +40,27 @@ export function InvoiceView({
         ) : null}
       </div>
       {top}
+      {inv.replaces ? (
+        <Card className="mb-4 border-2 border-accent bg-highlight">
+          <p className="font-semibold">
+            Corrected invoice
+            {inv.replaces.invoiceNo ? `: this replaces ${inv.replaces.invoiceNo}` : ""}
+          </p>
+          {inv.replaces.reason ? (
+            <p className="mt-1 text-sm">Reason: {inv.replaces.reason}</p>
+          ) : null}
+          {inv.replaces.changes.length ? (
+            <>
+              <p className="mt-2 text-sm font-semibold">What changed</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">
+                {inv.replaces.changes.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </Card>
+      ) : null}
       {open && payBy ? (
         <details className="group mb-4 rounded-2xl bg-accent text-accent-foreground">
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4">
@@ -115,6 +136,7 @@ export function InvoiceView({
                       : l.source === "adjustment" && l.unit !== "deposit"
                         ? " (adjustment)"
                         : ""}
+                    {l.edited ? " (edited)" : ""}
                   </td>
                   <td className="px-2">
                     {l.quantity} {l.unit}
