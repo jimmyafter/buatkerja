@@ -7,7 +7,7 @@ import { getQuotationsRepository } from "@/lib/repositories";
 /**
  * The customer's answer, shown at the foot of the quotation they are answering. Approve is the big main action;
  * the comment is optional and tucked away; declining asks for an optional reason and a second tap to confirm.
- * On a phone the block sticks just above the bottom menu so it is never out of reach.
+ * On a phone the buttons stack full width so nothing is cut off.
  */
 export function RespondPanel({ versionId }: { versionId: string }) {
   const router = useRouter();
@@ -78,10 +78,8 @@ export function RespondPanel({ versionId }: { versionId: string }) {
   }
 
   return (
-    <div className="sticky bottom-[4.5rem] z-10 mt-5 -mx-5 -mb-5 rounded-b-2xl border-t bg-card px-5 py-4 lg:static lg:mx-0 lg:mb-0 lg:px-0 lg:pb-0">
-      <h3 className="mb-3 hidden text-lg font-bold lg:block">
-        Ready to go ahead?
-      </h3>
+    <div className="mt-5 border-t pt-5">
+      <h3 className="mb-3 text-lg font-bold">Ready to go ahead?</h3>
       {showNote ? (
         <div className="mb-3">
           <label htmlFor="rnote" className="block text-sm font-semibold">
@@ -102,12 +100,12 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           {msg}
         </p>
       ) : null}
-      <div className="flex gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button
           variant="accent"
           disabled={busy}
           onClick={() => void go("approve")}
-          className="min-h-14 flex-1 rounded-xl text-lg font-extrabold lg:flex-none lg:px-8"
+          className="min-h-14 w-full rounded-xl text-lg font-extrabold sm:w-auto sm:px-8"
         >
           Approve quotation
         </Button>
@@ -115,7 +113,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           variant="outline"
           disabled={busy}
           onClick={() => setDeclining(true)}
-          className="min-h-14 rounded-xl border-input"
+          className="min-h-12 w-full rounded-xl border-input sm:w-auto"
         >
           Decline
         </Button>

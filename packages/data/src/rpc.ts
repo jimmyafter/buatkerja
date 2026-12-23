@@ -64,6 +64,16 @@ export interface RpcSignatures {
     returns: null;
   };
   send_quotation_version: { args: { p_version_id: string }; returns: null };
+  job_site_info: {
+    args: { p_job_id: string };
+    returns: {
+      category: string;
+      request_title: string;
+      description: string;
+      customer_name: string;
+      customer_phone: string | null;
+    } | null;
+  };
   create_change_order: {
     args: {
       p_job_id: string;

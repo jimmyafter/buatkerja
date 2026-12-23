@@ -38,17 +38,15 @@ describe("saveOrSubmitRequest", () => {
     );
     expect(r).toMatchObject({ ok: true, submitted: false });
   });
-  it("blocks submit with short description and shows field error", async () => {
+  it("submits without a description", async () => {
     const repo = createFakeRequestsRepository();
     const r = await saveOrSubmitRequest(
       repo,
-      { ...values, description: "short" },
+      { ...values, description: "" },
       [],
       "submit",
     );
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors?.description).toMatch(/at least 10/);
-    expect(repo.rows.size).toBe(0);
+    expect(r).toMatchObject({ ok: true, submitted: true });
   });
   it("rejects a bad file before saving anything", async () => {
     const repo = createFakeRequestsRepository();

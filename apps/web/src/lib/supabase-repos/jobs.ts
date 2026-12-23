@@ -193,7 +193,18 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
       total: number | string;
       amount_paid: number | string;
     } | null;
+    const infoRes = await callRpc(db, "job_site_info", { p_job_id: r.id });
+    const info = infoRes.ok ? infoRes.data : null;
     const detail: JobDetail = {
+      info: info
+        ? {
+            category: info.category,
+            requestTitle: info.request_title,
+            description: info.description,
+            customerName: info.customer_name,
+            customerPhone: info.customer_phone,
+          }
+        : null,
       deposit: depRow
         ? {
             invoiceId: depRow.id,

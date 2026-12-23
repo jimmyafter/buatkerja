@@ -33,9 +33,9 @@ describe("property", () => {
 
 describe("service request", () => {
   const base = { category_id: uuid, property_id: uuid, title: "Kitchen sink leaking" };
-  it("a draft may have an empty description, a submission may not", () => {
+  it("the description is optional, for drafts and submissions", () => {
     expect(serviceRequestDraftSchema.safeParse(base).success).toBe(true);
-    expect(serviceRequestSubmitSchema.safeParse(base).success).toBe(false);
+    expect(serviceRequestSubmitSchema.safeParse(base).success).toBe(true);
     expect(serviceRequestSubmitSchema.safeParse({ ...base, description: "Water leaks every morning" }).success).toBe(true);
   });
   it("validates phone and date order like the database does", () => {

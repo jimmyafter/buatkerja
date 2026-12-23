@@ -139,14 +139,8 @@ export const serviceRequestDraftSchema = z
     }
   });
 
-/** Submitting needs a real description (the database also enforces >= 10 characters). */
-export const serviceRequestSubmitSchema = serviceRequestDraftSchema.refine(
-  (v) => v.description.length >= 10,
-  {
-    path: ["description"],
-    message: "Describe the problem (at least 10 characters)",
-  },
-);
+/** The description is optional: someone asking for a new service does not always have a "problem" to describe. */
+export const serviceRequestSubmitSchema = serviceRequestDraftSchema;
 
 export const cancelReasonSchema = z.object({
   reason: z

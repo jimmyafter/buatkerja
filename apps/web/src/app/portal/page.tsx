@@ -36,10 +36,10 @@ export default async function PortalHome() {
         <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>New request</Link>
       </div>
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard tone="yellow" label="Quotations waiting for you" value={s ? String(s.quotationsToReview.length) : dash} hint={hint("Review and approve to book a visit")} />
-        <StatCard tone="tint" label="Next visit" value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : "None yet") : dash} hint={hint(s?.nextBooking?.title ?? "Booked after you approve a quotation")} />
-        <StatCard label="Unpaid invoices" value={unpaid === null ? dash : formatRM(Math.round(unpaid * 100) / 100)} hint={unpaid === null ? "Shown once connected" : "Amount still to pay"} />
-        <StatCard label="Open requests" value={s ? String(s.openRequests) : dash} hint={hint("Requests we are still working on")} />
+        <StatCard tone="yellow" href="/portal/quotations" label="Quotations waiting for you" value={s ? String(s.quotationsToReview.length) : dash} hint={hint("Review and approve to book a visit")} />
+        <StatCard tone="tint" href="/portal/bookings" label="Next visit" value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : "None yet") : dash} hint={hint(s?.nextBooking?.title ?? "Booked after you approve a quotation")} />
+        <StatCard href="/portal/invoices" label="Unpaid invoices" value={unpaid === null ? dash : formatRM(Math.round(unpaid * 100) / 100)} hint={unpaid === null ? "Shown once connected" : "Amount still to pay"} />
+        <StatCard href="/portal/requests" label="Open requests" value={s ? String(s.openRequests) : dash} hint={hint("Requests we are still working on")} />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">

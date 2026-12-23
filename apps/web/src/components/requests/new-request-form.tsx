@@ -73,7 +73,7 @@ export function NewRequestForm({ categories, properties }: { categories: Categor
         <Field id="title" label="Short title" error={errors.title} hint="For example: Leaking kitchen sink">
           <Input id="title" name="title" maxLength={120} {...err("title")} />
         </Field>
-        <Field id="description" label="Describe the problem" error={errors.description} hint="What is wrong, where, and since when?">
+        <Field id="description" label="Details (optional)" error={errors.description} hint="Anything we should know: what you need, where, colours, size, since when...">
           <textarea id="description" name="description" rows={5} maxLength={4000} className="w-full rounded-md border-2 border-input bg-card p-3 text-base aria-[invalid=true]:border-destructive" {...err("description")} />
         </Field>
         <Field id="urgency" label="How urgent is it?">

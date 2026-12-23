@@ -60,6 +60,14 @@ export interface JobDetail extends JobSummary {
   siteContactName: string | null;
   siteContactPhone: string | null;
   siteAccessNotes: string | null;
+  /** What was asked and how to reach the customer. Only for people working the job; absent for customers. */
+  info?: {
+    category: string;
+    requestTitle: string;
+    description: string;
+    customerName: string;
+    customerPhone: string | null;
+  } | null;
   assignments: Assignment[];
   checklist: { id: string; label: string; required: boolean; done: boolean }[];
   timeline: { at: string; text: string }[];

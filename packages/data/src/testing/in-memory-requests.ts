@@ -81,8 +81,6 @@ export function createFakeRequestsRepository(): RequestsRepository & {
       const r = rows.get(id);
       if (!r) return err("request not found", "not_found");
       if (r.status !== "draft") return err("already submitted");
-      if (r.description.trim().length < 10)
-        return err("please describe the problem (at least 10 characters)");
       r.status = "submitted";
       r.submittedAt = new Date(0).toISOString();
       return ok(null);

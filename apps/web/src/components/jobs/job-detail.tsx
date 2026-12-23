@@ -1,5 +1,6 @@
 import { formatMyDateTime, type JobDetail } from "@buatkerja/data";
 import { Card } from "@/components/ui/card";
+import { ContactButtons } from "@/components/ui/contact-buttons";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/shell/app-shell";
 import { JOB_STATUS } from "@/lib/job-status";
@@ -20,6 +21,28 @@ export function JobDetailView({
           {JOB_STATUS[j.status].label}
         </StatusBadge>
       </div>
+      {j.info ? (
+        <Card className="mb-4 border-2 border-primary">
+          <h2 className="text-lg font-bold">What to do</h2>
+          <p className="mt-1 text-xl font-extrabold">
+            {j.info.category}: {j.info.requestTitle}
+          </p>
+          {j.info.description ? (
+            <p className="mt-2 whitespace-pre-wrap">{j.info.description}</p>
+          ) : null}
+          <div className="mt-3 border-t pt-3">
+            <p className="text-sm text-muted-foreground">Customer</p>
+            <p className="font-semibold">{j.info.customerName}</p>
+            {j.info.customerPhone ? (
+              <ContactButtons phone={j.info.customerPhone} className="mt-1" />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No phone number given.
+              </p>
+            )}
+          </div>
+        </Card>
+      ) : null}
       <Card>
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>

@@ -60,11 +60,11 @@ describe("request flow (fake repository)", () => {
       false,
     ); // wrong state
   });
-  it("cannot submit a too-short description", async () => {
+  it("can submit without a description", async () => {
     const repo = createFakeRequestsRepository();
-    const saved = await repo.saveDraft({ ...draft, description: "short" });
+    const saved = await repo.saveDraft({ ...draft, description: "" });
     if (!saved.ok) throw new Error("save failed");
-    expect((await repo.submit(saved.data.id)).ok).toBe(false);
+    expect((await repo.submit(saved.data.id)).ok).toBe(true);
   });
 });
 
