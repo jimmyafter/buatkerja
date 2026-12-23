@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/shell/app-shell";
+import { BilledTo } from "@/components/billing/billed-to";
 import { DraftCharges } from "@/components/billing/draft-charges";
 import { FinancePanel } from "@/components/billing/finance-panel";
 import { InvoiceView } from "@/components/billing/invoice-view";
@@ -13,7 +14,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!res.ok) return (<><PageHeader title="Invoice" /><Unavailable message={res.error.message} /></>);
   return (
     <>
-      <InvoiceView inv={res.data} />
+      <InvoiceView inv={res.data} top={<BilledTo inv={res.data} />} />
       <DraftCharges inv={res.data} />
       <FinancePanel inv={res.data} />
     </>

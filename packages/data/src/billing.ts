@@ -50,6 +50,13 @@ export interface InvoiceDetail extends InvoiceSummary {
   voidReason: string | null;
   /** Full price of the job from the approved quotation (shown on deposit invoices). */
   jobTotal?: number | null;
+  /** Who the invoice is for. Shown to office staff. */
+  billedTo?: {
+    name: string;
+    email: string | null;
+    phone: string | null;
+    address: string;
+  } | null;
 }
 /** A verified job that has no live invoice yet. `blocker` explains why an invoice cannot be drafted right now. */
 export interface ReadyToInvoice {

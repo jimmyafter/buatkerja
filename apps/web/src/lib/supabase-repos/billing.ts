@@ -1,5 +1,6 @@
 import {
   callRpc,
+  formatAddress,
   type BillingRepository,
   type InvoiceDetail,
   type InvoiceLine,
@@ -110,8 +111,42 @@ export function createBillingRepository(
       )?.booking?.version;
       jobTotal = v ? Number(v.total) : null;
     }
+    const { data: cust } = await db
+      .from("service_requests")
+      .select(
+        "contact_name, contact_phone, property:properties(address_line1, address_line2, city, state, postcode), account:customer_accounts(display_name, billing_email, members:customer_members(profile:profiles(email, phone)))",
+      )
+      .eq("id", r.request_id)
+      .maybeSingle();
+    type Cust = {
+      contact_name: string | null;
+      contact_phone: string | null;
+      property: {
+        address_line1: string;
+        address_line2: string | null;
+        city: string;
+        state: string;
+        postcode: string;
+      } | null;
+      account: {
+        display_name: string;
+        billing_email: string | null;
+        members: { profile: { email: string; phone: string | null } | null }[] | null;
+      } | null;
+    } | null;
+    const c = cust as unknown as Cust;
+    const memberProfile = c?.account?.members?.find((m) => m.profile)?.profile ?? null;
+    const billedTo = c
+      ? {
+          name: c.account?.display_name ?? r.request?.account?.display_name ?? "",
+          email: c.account?.billing_email ?? memberProfile?.email ?? null,
+          phone: memberProfile?.phone ?? c.contact_phone ?? null,
+          address: c.property ? formatAddress(c.property as never) : "",
+        }
+      : null;
     const d: InvoiceDetail = {
       ...toSummary(r),
+      billedTo,
       subtotal: Number(r.subtotal),
       taxAmount: Number(r.tax_amount),
       voidReason: r.void_reason,

@@ -15,9 +15,12 @@ import { INVOICE_STATUS } from "@/lib/invoice-status";
 export function InvoiceView({
   inv,
   payBy,
+  top,
 }: {
   inv: InvoiceDetail;
   payBy?: boolean;
+  /** Shown under the status line, e.g. who the invoice is for (staff). */
+  top?: React.ReactNode;
 }) {
   const s = INVOICE_STATUS[inv.status];
   const open = inv.status === "issued" || inv.status === "partially_paid";
@@ -36,6 +39,7 @@ export function InvoiceView({
           </span>
         ) : null}
       </div>
+      {top}
       {open && payBy ? (
         <details className="group mb-4 rounded-2xl bg-accent text-accent-foreground">
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4">
