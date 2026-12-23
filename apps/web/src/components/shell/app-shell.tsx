@@ -4,6 +4,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { BadgesProvider, type Badges } from "./nav-badges";
 import { BottomNav, SideNav } from "./nav-links";
 import { SignOutButton } from "./user-strip";
+import { NotificationBell } from "@/components/notifications/bell";
 
 /** Layout shared by /portal, /admin and /work: sidebar on desktop, bottom bar on mobile. */
 export async function AppShell({
@@ -28,6 +29,12 @@ export async function AppShell({
     : { data: null };
   const initialBadges: Badges =
     badgeData && typeof badgeData === "object" ? (badgeData as Badges) : {};
+  const { count: unread } = data.user
+    ? await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null)
+    : { count: 0 };
   const roots = [`/${area}`];
   return (
     <BadgesProvider initial={initialBadges}>
@@ -56,7 +63,10 @@ export async function AppShell({
                   {profile?.full_name || profile?.email || data.user?.email}
                 </span>
               </span>
-              <SignOutButton />
+              <div className="flex shrink-0 items-center gap-1">
+                <NotificationBell area={area} unread={unread ?? 0} />
+                <SignOutButton />
+              </div>
             </div>
             <main className="flex-1 p-5 lg:px-10 lg:py-8">{children}</main>
           </div>
