@@ -27,7 +27,21 @@ export interface RequestSummary {
   createdAt: string;
 }
 
+export interface AssistedRequestInput {
+  name: string;
+  phone: string;
+  categoryId: string;
+  title: string;
+  description?: string;
+  address1: string;
+  city: string;
+  state: string;
+  postcode: string;
+}
+
 export interface RequestDetail extends RequestSummary {
+  /** False while the customer has no sign-in yet (staff made the request for them). */
+  hasAccount: boolean;
   description: string;
   preferredFrom: string | null;
   preferredTo: string | null;
@@ -68,6 +82,10 @@ export interface RequestsRepository {
     status?: RequestStatus;
   }): Promise<Result<RequestSummary[]>>;
   getRequest(id: string): Promise<Result<RequestDetail>>;
+  /** Staff: start a request for a customer with no account. Returns the request id. */
+  createAssistedRequest(input: AssistedRequestInput): Promise<Result<string>>;
+  /** Staff: a private sign-up link for that customer. The token is shown once; a new link replaces the old one. */
+  createCustomerInvite(requestId: string): Promise<Result<string>>;
   review(
     id: string,
     action: ReviewAction,

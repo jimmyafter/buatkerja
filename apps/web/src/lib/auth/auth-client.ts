@@ -20,6 +20,9 @@ export interface AuthClient {
     email: string;
     password: string;
     invite_token?: string;
+    customer_invite_token?: string;
+    /** Where the confirm-email link should land after confirming. */
+    next?: string;
   }): Promise<AuthResult>;
   requestPasswordReset(input: { email: string }): Promise<AuthResult>;
 }

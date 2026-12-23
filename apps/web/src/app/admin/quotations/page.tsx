@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/shell/app-shell";
 import { QuotationList } from "@/components/quotations/quotation-list";
 import { Unavailable } from "@/components/requests/request-list";
@@ -35,6 +36,14 @@ export default async function Page({
         title="Quotations"
         subtitle="Draft, send and track quotations."
       />
+      <p className="mb-3">
+        <Link
+          href="/admin/quotations/new-customer"
+          className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-foreground"
+        >
+          New quotation for a customer without an account
+        </Link>
+      </p>
       <SearchBox
         q={q}
         placeholder="Search by number, customer, title, amount..."

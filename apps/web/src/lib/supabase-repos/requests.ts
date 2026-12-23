@@ -230,6 +230,26 @@ export function createRequestsRepository(
         : ok((data as unknown as SummaryRow[]).map(toSummary));
     },
 
+    async createAssistedRequest(input) {
+      const db = await getClient();
+      return callRpc(db, "create_assisted_request", {
+        p_name: input.name,
+        p_phone: input.phone,
+        p_category_id: input.categoryId,
+        p_title: input.title,
+        p_description: input.description ?? "",
+        p_address1: input.address1,
+        p_city: input.city,
+        p_state: input.state,
+        p_postcode: input.postcode,
+      });
+    },
+
+    async createCustomerInvite(requestId) {
+      const db = await getClient();
+      return callRpc(db, "create_customer_invite", { p_request_id: requestId });
+    },
+
     async getRequest(id) {
       const db = await getClient();
       const { data, error } = await db
@@ -255,6 +275,7 @@ export function createRequestsRepository(
       }
       const detail: RequestDetail = {
         ...toSummary(r),
+        hasAccount: (r.account?.members ?? []).length > 0,
         description: r.description,
         preferredFrom: r.preferred_from,
         preferredTo: r.preferred_to,

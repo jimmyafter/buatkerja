@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/app-shell";
 import { QuotationBuilder } from "@/components/quotations/builder";
+import { SendToCustomer } from "@/components/quotations/send-to-customer";
 import { StaffPanel } from "@/components/quotations/staff-panel";
 import { VersionView } from "@/components/quotations/version-view";
 import { Unavailable } from "@/components/requests/request-list";
@@ -60,6 +61,14 @@ export default async function Page({
             </p>
           )}
         </Card>
+      ) : null}
+      {req && !req.hasAccount && versions.some((v) => v.status !== "draft") ? (
+        <SendToCustomer
+          requestId={requestId}
+          name={req.customerName}
+          phone={req.customerPhone ?? req.contactPhone}
+          total={versions.find((v) => v.status !== "draft")?.total ?? null}
+        />
       ) : null}
       {draft ? <QuotationBuilder draft={draft} /> : null}
       <StaffPanel requestId={requestId} detail={detail} />

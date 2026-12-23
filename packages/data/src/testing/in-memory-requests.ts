@@ -46,6 +46,7 @@ export function createFakeRequestsRepository(): RequestsRepository & {
         return err("only drafts can be edited");
       rows.set(id, {
         id,
+        hasAccount: true,
         requestNo: `SR-${String(n).padStart(4, "0")}`,
         title: input.title,
         status: "draft",
@@ -100,6 +101,8 @@ export function createFakeRequestsRepository(): RequestsRepository & {
             (!filter?.status || r.status === filter.status),
         ),
       ),
+    createAssistedRequest: async () => err("not available in tests"),
+    createCustomerInvite: async () => err("not available in tests"),
     getRequest: async (id) => {
       const r = rows.get(id);
       return r ? ok(r) : err("request not found", "not_found");

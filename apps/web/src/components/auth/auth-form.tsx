@@ -39,7 +39,7 @@ const config: Record<Mode, { fields: FieldDef[]; submit: string; schema: ZodType
   },
 };
 
-export function AuthForm({ mode, inviteToken, defaults }: { mode: Mode; inviteToken?: string; defaults?: Record<string, string> }) {
+export function AuthForm({ mode, inviteToken, customerInviteToken, after, defaults }: { mode: Mode; inviteToken?: string; customerInviteToken?: string; after?: string; defaults?: Record<string, string> }) {
   const cfg = config[mode];
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
@@ -60,14 +60,18 @@ export function AuthForm({ mode, inviteToken, defaults }: { mode: Mode; inviteTo
     const client = getAuthClient();
     const data = parsed.data as never;
     const res: AuthResult =
-      mode === "login" ? await client.signIn(data) : mode === "register" ? await client.signUp(inviteToken ? { ...(data as object), invite_token: inviteToken } as never : data) : await client.requestPasswordReset(data);
+      mode === "login" ? await client.signIn(data) : mode === "register" ? await client.signUp(
+        inviteToken || customerInviteToken
+          ? ({ ...(data as object), ...(inviteToken ? { invite_token: inviteToken } : {}), ...(customerInviteToken ? { customer_invite_token: customerInviteToken, next: after } : {}) } as never)
+          : data,
+      ) : await client.requestPasswordReset(data);
     if (res.ok && mode === "login") {
       // The proxy sends signed-in people from /login to the right area for their role.
       window.location.assign(safeNext(new URLSearchParams(window.location.search).get("next")) ?? "/login");
       return;
     }
     if (res.ok && mode === "register" && !res.message) {
-      window.location.assign("/login");
+      window.location.assign(after ?? "/login");
       return;
     }
     setBusy(false);

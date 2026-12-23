@@ -27,13 +27,18 @@ export const supabaseAuthClient: AuthClient = {
     return failed("We could not sign you in. Please try again.");
   },
 
-  async signUp({ full_name, phone, email, password, invite_token }) {
+  async signUp({ full_name, phone, email, password, invite_token, customer_invite_token, next }) {
     const { data, error } = await createBrowserSupabase().auth.signUp({
       email,
       password,
       options: {
-        data: { full_name, phone, ...(invite_token ? { invite_token } : {}) },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: {
+          full_name,
+          phone,
+          ...(invite_token ? { invite_token } : {}),
+          ...(customer_invite_token ? { customer_invite_token } : {}),
+        },
+        emailRedirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
       },
     });
     if (error) {

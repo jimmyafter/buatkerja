@@ -79,6 +79,41 @@ export interface RpcSignatures {
     args: { p_token: string };
     returns: { full_name: string; phone: string | null; worker_type: string } | null;
   };
+  create_assisted_request: {
+    args: {
+      p_name: string;
+      p_phone: string;
+      p_category_id: string;
+      p_title: string;
+      p_description: string;
+      p_address1: string;
+      p_city: string;
+      p_state: string;
+      p_postcode: string;
+    };
+    returns: string;
+  };
+  create_customer_invite: { args: { p_request_id: string }; returns: string };
+  check_customer_invite: {
+    args: { p_token: string };
+    returns: {
+      state: "valid" | "used" | "expired";
+      quotation_id: string | null;
+      quote_no?: string | null;
+      title?: string;
+      name?: string | null;
+      phone?: string | null;
+      total?: number | null;
+      items?: {
+        description: string;
+        unit: string;
+        quantity: number;
+        unit_price: number;
+        line_total: number;
+      }[];
+    } | null;
+  };
+  claim_customer_invite: { args: { p_token: string }; returns: string };
   job_site_info: {
     args: { p_job_id: string };
     returns: {
