@@ -104,6 +104,10 @@ export function createFakeWorkforceRepository(
         }
       return ok(null);
     },
+    createInvite: async () => ok(`token-${++n}`),
+    listInvites: async () => ok([]),
+    revokeInvite: async () => ok(null),
+    listCategories: async () => ok([]),
     addTimeOff: async (workerId, input) => {
       const w = workers.get(workerId);
       if (!w) return err("worker not found", "not_found");

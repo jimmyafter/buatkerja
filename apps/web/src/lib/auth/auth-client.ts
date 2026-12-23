@@ -19,6 +19,7 @@ export interface AuthClient {
     phone: string;
     email: string;
     password: string;
+    invite_token?: string;
   }): Promise<AuthResult>;
   requestPasswordReset(input: { email: string }): Promise<AuthResult>;
 }

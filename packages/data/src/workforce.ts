@@ -29,6 +29,22 @@ export interface TimeOffRecord {
   endsAt: string;
   reason: string | null;
 }
+export interface WorkerInvite {
+  id: string;
+  fullName: string;
+  phone: string | null;
+  workerType: WorkerType;
+  expiresAt: string;
+  usedAt: string | null;
+  revokedAt: string | null;
+}
+export interface NewWorkerInvite {
+  fullName: string;
+  phone?: string;
+  workerType: WorkerType;
+  partnerId?: string;
+  categoryIds: string[];
+}
 export interface WorkerDetail extends WorkerRow {
   timeOff: TimeOffRecord[];
   partnerApproval: ApprovalStatus | null;
@@ -50,6 +66,11 @@ export interface WorkforceRepository {
     contractExpiresOn?: string,
   ): Promise<Result<null>>;
   addTimeOff(workerId: string, input: TimeOffInput): Promise<Result<null>>;
+  /** Creates a one-time sign-up link. The token is shown once and never stored in plain. */
+  createInvite(input: NewWorkerInvite): Promise<Result<string>>;
+  listInvites(): Promise<Result<WorkerInvite[]>>;
+  revokeInvite(id: string): Promise<Result<null>>;
+  listCategories(): Promise<Result<{ id: string; name: string }[]>>;
 }
 
 export const APPROVAL_LABEL: Record<ApprovalStatus, string> = {

@@ -39,7 +39,7 @@ const config: Record<Mode, { fields: FieldDef[]; submit: string; schema: ZodType
   },
 };
 
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({ mode, inviteToken, defaults }: { mode: Mode; inviteToken?: string; defaults?: Record<string, string> }) {
   const cfg = config[mode];
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
@@ -60,7 +60,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const client = getAuthClient();
     const data = parsed.data as never;
     const res: AuthResult =
-      mode === "login" ? await client.signIn(data) : mode === "register" ? await client.signUp(data) : await client.requestPasswordReset(data);
+      mode === "login" ? await client.signIn(data) : mode === "register" ? await client.signUp(inviteToken ? { ...(data as object), invite_token: inviteToken } as never : data) : await client.requestPasswordReset(data);
     if (res.ok && mode === "login") {
       // The proxy sends signed-in people from /login to the right area for their role.
       window.location.assign(safeNext(new URLSearchParams(window.location.search).get("next")) ?? "/login");
@@ -82,6 +82,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             id={f.name}
             name={f.name}
             type={f.type}
+            defaultValue={defaults?.[f.name]}
             autoComplete={f.autoComplete}
             aria-invalid={errors[f.name] ? true : undefined}
             aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}

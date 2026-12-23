@@ -1,5 +1,7 @@
 import {
+  callRpc,
   myLocalToIso,
+  type WorkerInvite,
   type PartnerRow,
   type TimeOffRecord,
   type WorkerDetail,
@@ -175,6 +177,59 @@ export function createWorkforceRepository(
         reason: input.reason ?? null,
       });
       return error ? fail(error) : ok(null);
+    },
+
+    async createInvite(input) {
+      const db = await getClient();
+      return callRpc(db, "create_worker_invite", {
+        p_full_name: input.fullName,
+        p_phone: input.phone ?? null,
+        p_worker_type: input.workerType,
+        p_partner_id: input.workerType === "outsourced" ? (input.partnerId ?? null) : null,
+        p_category_ids: input.categoryIds,
+      });
+    },
+
+    async listInvites() {
+      const db = await getClient();
+      const { data, error } = await db
+        .from("worker_invites")
+        .select("id, full_name, phone, worker_type, expires_at, used_at, revoked_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) return fail(error);
+      return ok(
+        (data as unknown as {
+          id: string;
+          full_name: string;
+          phone: string | null;
+          worker_type: WorkerType;
+          expires_at: string;
+          used_at: string | null;
+          revoked_at: string | null;
+        }[]).map(
+          (r): WorkerInvite => ({
+            id: r.id,
+            fullName: r.full_name,
+            phone: r.phone,
+            workerType: r.worker_type,
+            expiresAt: r.expires_at,
+            usedAt: r.used_at,
+            revokedAt: r.revoked_at,
+          }),
+        ),
+      );
+    },
+
+    async revokeInvite(id) {
+      const db = await getClient();
+      return callRpc(db, "revoke_worker_invite", { p_invite_id: id });
+    },
+
+    async listCategories() {
+      const db = await getClient();
+      const { data, error } = await db.from("service_categories").select("id, name").order("name");
+      return error ? fail(error) : ok(data as { id: string; name: string }[]);
     },
   };
 }

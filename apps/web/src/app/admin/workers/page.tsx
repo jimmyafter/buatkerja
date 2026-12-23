@@ -18,7 +18,10 @@ export default async function Page() {
   return (
     <>
       <PageHeader title="Workers" subtitle="Employees and approved outsourcing partners. Only approved people can be assigned to jobs." />
-      <h2 className="mb-2 font-semibold">People</h2>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 className="font-semibold">People</h2>
+        <Link href="/admin/workers/invite" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-foreground">Invite a worker</Link>
+      </div>
       {workers.data.length === 0 ? <Card><p className="font-semibold">No workers yet.</p></Card> : (
         <ul className="space-y-3">
           {workers.data.map((w) => (
