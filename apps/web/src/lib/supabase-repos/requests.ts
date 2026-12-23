@@ -11,7 +11,7 @@ import { fail, myAccountId, NO_ACCOUNT, ok, type GetClient } from "./shared";
 import { PROPERTY_COLUMNS, toMyProperty, type PropertyRow } from "./account";
 
 const SUMMARY_COLUMNS =
-  "id, request_no, title, status, urgency, submitted_at, created_at, category:service_categories(name), property:properties(label), account:customer_accounts(display_name)";
+  "id, request_no, title, status, urgency, submitted_at, created_at, category:service_categories(name), property:properties(label), contact_phone, account:customer_accounts(display_name, members:customer_members(profile:profiles(phone)))";
 
 interface SummaryRow {
   id: string;
@@ -23,7 +23,20 @@ interface SummaryRow {
   created_at: string;
   category: { name: string } | null;
   property: { label: string } | null;
-  account: { display_name: string } | null;
+  contact_phone?: string | null;
+  account: {
+    display_name: string;
+    members?: { profile: { phone: string | null } | null }[] | null;
+  } | null;
+}
+
+function phoneOf(r: SummaryRow): string | null {
+  const own = r.contact_phone?.trim();
+  if (own) return own;
+  const member = (r.account?.members ?? [])
+    .map((m) => m.profile?.phone?.trim())
+    .find(Boolean);
+  return member ?? null;
 }
 
 function toSummary(r: SummaryRow): RequestSummary {
@@ -36,6 +49,7 @@ function toSummary(r: SummaryRow): RequestSummary {
     propertyLabel: r.property?.label ?? "",
     urgency: r.urgency,
     customerName: r.account?.display_name ?? "",
+    customerPhone: phoneOf(r),
     submittedAt: r.submitted_at,
     createdAt: r.created_at,
   };
@@ -73,7 +87,7 @@ interface DetailRow extends SummaryRow {
 
 const DETAIL_COLUMNS =
   "id, request_no, title, status, urgency, submitted_at, created_at, description, preferred_from, preferred_to, contact_name, contact_phone, submitted_by, " +
-  "category:service_categories(name), account:customer_accounts(display_name), " +
+  "category:service_categories(name), account:customer_accounts(display_name, members:customer_members(profile:profiles(phone))), " +
   "property:properties(label, address_line1, address_line2, city, state, postcode), " +
   "attachments:service_request_attachments(id, file_name, storage_path, mime_type), " +
   "events:service_request_events(created_at, event_type, to_status, note, actor_id)";

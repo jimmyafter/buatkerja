@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactButtons } from "@/components/ui/contact-buttons";
 import type { RequestSummary } from "@buatkerja/data";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -13,7 +14,15 @@ export function Unavailable({ message }: { message: string }) {
   );
 }
 
-export function RequestList({ rows, hrefBase, showCustomer }: { rows: RequestSummary[]; hrefBase: string; showCustomer?: boolean }) {
+export function RequestList({
+  rows,
+  hrefBase,
+  showCustomer,
+}: {
+  rows: RequestSummary[];
+  hrefBase: string;
+  showCustomer?: boolean;
+}) {
   if (rows.length === 0) {
     return (
       <Card>
@@ -25,14 +34,33 @@ export function RequestList({ rows, hrefBase, showCustomer }: { rows: RequestSum
     <ul className="space-y-3">
       {rows.map((r) => (
         <li key={r.id}>
-          <Link href={`${hrefBase}/${r.id}`} className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary">
+          <div className="relative flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary">
             <span className="min-w-0">
-              <span className="block text-sm text-muted-foreground">{r.requestNo} · {r.categoryName}{r.urgency === "urgent" ? " · Urgent" : ""}</span>
-              <span className="block truncate text-base font-semibold">{r.title}</span>
-              <span className="block text-sm text-muted-foreground">{showCustomer ? `${r.customerName} · ` : ""}{r.propertyLabel}</span>
+              <span className="block text-sm text-muted-foreground">
+                {r.requestNo} · {r.categoryName}
+                {r.urgency === "urgent" ? " · Urgent" : ""}
+              </span>
+              <Link
+                href={`${hrefBase}/${r.id}`}
+                className="block truncate text-base font-semibold after:absolute after:inset-0 after:content-['']"
+              >
+                {r.title}
+              </Link>
+              <span className="block text-sm text-muted-foreground">
+                {showCustomer ? `${r.customerName} · ` : ""}
+                {r.propertyLabel}
+              </span>
+              {showCustomer && r.customerPhone ? (
+                <ContactButtons
+                  phone={r.customerPhone}
+                  className="relative z-10 mt-2"
+                />
+              ) : null}
             </span>
-            <StatusBadge tone={REQUEST_STATUS[r.status].tone}>{REQUEST_STATUS[r.status].label}</StatusBadge>
-          </Link>
+            <StatusBadge tone={REQUEST_STATUS[r.status].tone}>
+              {REQUEST_STATUS[r.status].label}
+            </StatusBadge>
+          </div>
         </li>
       ))}
     </ul>

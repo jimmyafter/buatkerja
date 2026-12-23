@@ -3,8 +3,13 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { RespondPanel } from "@/components/quotations/respond-panel";
 import { VersionView } from "@/components/quotations/version-view";
 import { Unavailable } from "@/components/requests/request-list";
+import { PayAccordion } from "@/components/billing/pay-accordion";
 import { JobInvoices } from "@/components/billing/job-invoices";
-import { getQuotationsRepository, todayMY } from "@/lib/repositories-server";
+import {
+  getBillingRepository,
+  getQuotationsRepository,
+  todayMY,
+} from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +27,15 @@ export default async function Page({
         <Unavailable message={res.error.message} />
       </>
     );
+  const invs = await getBillingRepository().listMyInvoices();
+  const unpaidDeposit = invs.ok
+    ? invs.data.find(
+        (i) =>
+          i.requestId === res.data.requestId &&
+          i.kind === "deposit" &&
+          (i.status === "issued" || i.status === "partially_paid"),
+      )
+    : undefined;
   const versions = [...res.data.versions].reverse();
   const open = versions.find((v) => canRespond(v, todayMY()));
   return (
@@ -44,6 +58,8 @@ export default async function Page({
           footer={
             open && v.id === open.id ? (
               <RespondPanel versionId={v.id} />
+            ) : v.status === "approved" && unpaidDeposit ? (
+              <PayAccordion invoice={unpaidDeposit} />
             ) : undefined
           }
         />

@@ -1,3 +1,4 @@
+import { ContactButtons } from "@/components/ui/contact-buttons";
 import { formatDateTimeMY } from "@/lib/utils";
 import type { RequestDetail } from "@buatkerja/data";
 import { AttachmentGallery } from "./attachment-gallery";
@@ -53,6 +54,14 @@ export function RequestDetailView({
               </div>
             ))}
         </dl>
+        {showCustomer && r.customerPhone ? (
+          <div className="mt-4 border-t pt-3">
+            <p className="text-sm text-muted-foreground">
+              Call or message {r.customerName}
+            </p>
+            <ContactButtons phone={r.customerPhone} className="mt-1" />
+          </div>
+        ) : null}
       </Card>
       <Card className="mt-4">
         <h2 className="font-semibold">Photos and files</h2>

@@ -21,6 +21,8 @@ export interface RequestSummary {
   propertyLabel: string;
   urgency: "normal" | "urgent";
   customerName: string;
+  /** The request contact number, or the customer's profile number. Office staff only. */
+  customerPhone?: string | null;
   submittedAt: string | null;
   createdAt: string;
 }
