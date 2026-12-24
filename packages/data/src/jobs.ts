@@ -13,6 +13,8 @@ export interface ReadyToBook {
   customerName: string;
   propertyLabel: string;
   address: string;
+  /** The customer's own number (or the site contact's, if that is all we have), for a quick call or WhatsApp. */
+  customerPhone?: string | null;
 }
 export interface Person {
   id: string;

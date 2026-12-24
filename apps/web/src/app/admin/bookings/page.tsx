@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/shell/app-shell";
 import { BookingList } from "@/components/jobs/lists";
 import { Card } from "@/components/ui/card";
+import { ContactButtons } from "@/components/ui/contact-buttons";
 import { Unavailable } from "@/components/requests/request-list";
 import { StatusFilter } from "@/components/shell/status-filter";
 import { SearchBox } from "@/components/shell/search-box";
@@ -100,23 +101,24 @@ export default async function Page({
             <ul className="space-y-3">
               {readyRows.map((r) => (
                 <li key={r.requestId}>
-                  <Link
-                    href={`/admin/bookings/new/${r.requestId}`}
-                    className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary"
-                  >
+                  <div className="relative flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary">
                     <span className="min-w-0">
                       <span className="block text-sm text-muted-foreground">
                         {r.requestNo} · {r.customerName}
                       </span>
-                      <span className="block truncate text-base font-semibold">
+                      <Link
+                        href={`/admin/bookings/new/${r.requestId}`}
+                        className="block truncate text-base font-semibold after:absolute after:inset-0 after:content-['']"
+                      >
                         {r.title}
-                      </span>
+                      </Link>
                       <span className="block text-sm text-muted-foreground">
                         {r.propertyLabel} · {r.address}
                       </span>
+                      <ContactButtons phone={r.customerPhone} className="relative z-10 mt-2" />
                     </span>
                     <span className="font-semibold">Schedule</span>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ul>

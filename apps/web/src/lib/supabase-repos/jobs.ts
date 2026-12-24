@@ -276,7 +276,7 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
       const { data, error } = await db
         .from("service_requests")
         .select(
-          "id, request_no, title, property:properties(label, address_line1, address_line2, city, state, postcode), account:customer_accounts(display_name)",
+          "id, request_no, title, contact_phone, property:properties(label, address_line1, address_line2, city, state, postcode), account:customer_accounts(display_name, members:customer_members(profile:profiles(phone)))",
         )
         .eq("status", "approved")
         .order("created_at");
@@ -293,7 +293,8 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
           state: string;
           postcode: string;
         } | null;
-        account: { display_name: string } | null;
+        contact_phone: string | null;
+        account: { display_name: string; members?: { profile: { phone: string | null } | null }[] } | null;
       };
       return ok(
         (data as unknown as Row[]).map(
@@ -302,6 +303,8 @@ export function createJobsRepository(getClient: GetClient): JobsRepository {
             requestNo: r.request_no,
             title: r.title,
             customerName: r.account?.display_name ?? "",
+            customerPhone:
+              (r.account?.members ?? []).map((m) => m.profile?.phone?.trim()).find(Boolean) ?? r.contact_phone?.trim() ?? null,
             propertyLabel: r.property?.label ?? "",
             address: r.property
               ? [
