@@ -3,7 +3,7 @@ do $$
 declare
   cA uuid := 'a0000000-0000-0000-0000-00000000000a'; cB uuid := 'b0000000-0000-0000-0000-00000000000b';
   adm uuid := 'ad000000-0000-0000-0000-0000000000ad'; sup uuid; fin uuid := 'f1000000-0000-0000-0000-0000000000f1';
-  accA uuid; propA uuid; cat uuid; req uuid; ver uuid; ver2 uuid; qid uuid; camp uuid; camp2 uuid; cpn uuid;
+  accA uuid; propA uuid; cat uuid; req uuid; ver uuid; ver2 uuid; verr uuid; qid uuid; camp uuid; camp2 uuid; cpn uuid;
   n bigint; inv uuid; tot numeric; sub numeric; p jsonb; offers jsonb; rcode text;
 begin
   select id into sup from profiles where role = 'supervisor' limit 1;
@@ -63,9 +63,18 @@ begin
   perform test.eq((select status from coupon_redemptions where version_id = ver), 'held', 'coupon held when sent');
   perform test.fails(format($q$update quotation_discounts set amount = 1 where version_id = %L$q$, ver), 'discount rows are not editable from the client');
 
+  -- revising a quotation that holds a coupon must not trip over its own hold
+  verr := public.create_quotation_revision(qid);
+  perform public.save_quotation_draft(verr, current_date + 7, 'Test', '', '[{"description":"Work","unit":"job","quantity":1,"unit_price":2000,"tax_rate":0}]'::jsonb, 'none', 0,
+    '{"kind":"coupon","code":"RAYA10"}'::jsonb);
+  perform public.send_quotation_version(verr);
+  perform test.eq((select status from coupon_redemptions where version_id = ver), 'released', 'old version releases its hold');
+  perform test.eq((select status from coupon_redemptions where version_id = verr), 'held', 'new version holds the coupon');
+  ver := verr;
+
   -- a second quotation cannot use the same coupon (1 per customer) nor beat the budget
   perform test.as_user(cA);
-  perform test.eq(test.count('select 1 from quotation_items where is_discount'), 1::bigint, 'customer sees the discount line');
+  perform test.eq(test.count('select 1 from quotation_items where is_discount'), 2::bigint, 'customer sees the discount line');
   perform test.eq(test.count('select 1 from quotation_discounts'), 0::bigint, 'customer does not see internal discount notes');
   perform public.respond_to_quotation(ver, 'reject', 'Too late');
   perform test.eq((select status from coupon_redemptions where version_id = ver), 'released', 'coupon released when declined');
