@@ -1,5 +1,6 @@
 /** Bahasa Malaysia for the customer screens. The key is the English sentence; a missing entry shows English. */
 export const ms: Record<string, string> = {
+  "Add BuatKerja to your Home Screen: tap Share, then “Add to Home Screen”.": "Tambah BuatKerja ke Skrin Utama anda: ketik Kongsi, kemudian “Tambah ke Skrin Utama”.",
   "1 room": "1 bilik",
   "1 to 2 bedrooms": "1 hingga 2 bilik tidur",
   "2 to 3 rooms": "2 hingga 3 bilik",

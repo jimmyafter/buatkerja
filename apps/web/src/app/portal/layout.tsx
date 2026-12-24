@@ -2,6 +2,7 @@ import { PhoneGate } from "@/components/auth/phone-gate";
 import { Welcome } from "@/components/onboarding/welcome";
 import { AppShell } from "@/components/shell/app-shell";
 import { HelpBar } from "@/components/shell/help-bar";
+import { IosInstallHint } from "@/components/pwa/ios-install-hint";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getLang } from "@/lib/i18n/server";
 
@@ -37,6 +38,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   }
   return (
     <AppShell area="portal">
+      <IosInstallHint />
       <HelpBar />
       {children}
     </AppShell>
