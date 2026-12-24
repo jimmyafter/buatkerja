@@ -144,8 +144,8 @@ begin
   perform test.eq(test.count('select 1 from invoices'), 0::bigint, 'worker sees no invoices');
   perform test.as_user(u2); perform test.eq(test.count('select 1 from jobs'), 0::bigint, 'unassigned worker sees no job');
   perform test.fails(format($q$select public.start_job(%L)$q$, job), 'unassigned worker starts job');
-  perform test.as_user(sup); perform test.eq(test.count('select 1 from jobs'), 0::bigint, 'supervisor does not see an unclaimed job before it is submitted');
-  perform test.eq(test.count('select 1 from service_requests'), 0::bigint, 'supervisor sees no requests');
+  perform test.as_user(sup); perform test.eq(test.count('select 1 from jobs'), 1::bigint, 'supervisor manages every job, including unclaimed ones');
+  perform test.eq(test.count('select 1 from service_requests') > 0, true, 'supervisor sees requests (manager)');
   perform test.as_user(cA); perform test.eq(test.count('select 1 from jobs'), 1::bigint, 'customer sees own job');
   perform test.eq(test.count('select 1 from job_assignments'), 0::bigint, 'customer sees no assignments');
   perform test.as_user(cB); perform test.eq(test.count('select 1 from jobs'), 0::bigint, 'other customer sees no job');

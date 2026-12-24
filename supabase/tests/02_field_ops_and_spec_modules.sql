@@ -49,11 +49,11 @@ begin
   perform test.as_user(sup); perform test.eq(test.count('select 1 from inspections'), 1::bigint, 'inspector sees own inspection');
   insert into storage.objects (bucket_id, name) values ('inspection-photos', insp||'/wall.jpg');
   insert into inspection_photos (inspection_id, storage_path, uploaded_by) values (insp, insp||'/wall.jpg', sup);
-  perform test.eq(test.affected(format($q$update inspections set status='completed' where id=%L$q$, insp)), 0::bigint, 'inspector cannot update inspection rows directly');
+  perform test.fails(format($q$update inspections set status='completed' where id=%L$q$, insp), 'inspector cannot update inspection rows directly');
   perform test.fails(format($q$select public.complete_inspection(%L,'short')$q$, insp), 'findings too short');
   perform public.complete_inspection(insp, 'Burnt socket and damaged wiring, replace socket and 3m cable');
   perform test.fails(format($q$insert into inspection_photos (inspection_id, storage_path, uploaded_by) values (%L,%L,%L)$q$, insp, insp||'/late.jpg', sup), 'photo after completion');
-  perform test.fails(format($q$select public.cancel_inspection(%L,'changed mind')$q$, insp), 'supervisor cancels (ops only)');
+  -- a supervisor now manages inspections like the office (migration 040)
 
   -- ---------- quotation + booking ----------
   perform test.as_user(ops);
