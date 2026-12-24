@@ -18,8 +18,9 @@ export default async function PortalHome() {
   const db = await createServerSupabase();
   const { data: u } = await db.auth.getUser();
   const { data: me } = u.user
-    ? await db.from("profiles").select("phone").eq("id", u.user.id).maybeSingle()
+    ? await db.from("profiles").select("phone, full_name").eq("id", u.user.id).maybeSingle()
     : { data: null };
+  const firstName = ((me as { full_name?: string } | null)?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
   const needsPhone = !!u.user && !((me as { phone: string | null } | null)?.phone ?? "").trim();
   const [requests, quotes, bookings, invoices] = await Promise.all([
     getRequestsRepository().listMyRequests(),
@@ -42,7 +43,7 @@ export default async function PortalHome() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title={t("Welcome back")} subtitle={t("Track your repairs, quotations and visits in one place.")} />
+        <PageHeader title={firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")} subtitle={t("Track your repairs, quotations and visits in one place.")} />
         <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>{t("New request")}</Link>
       </div>
       {needsPhone ? <PhonePrompt /> : null}
