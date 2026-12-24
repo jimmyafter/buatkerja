@@ -6,6 +6,7 @@ import { EmailSwitch } from "./email-switch";
 import { MarkAllRead, NoteLink } from "./mark-read";
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
+import { translateNotice } from "@/lib/i18n/notice";
 
 function when(iso: string): string {
   return new Intl.DateTimeFormat("en-MY", {
@@ -18,7 +19,7 @@ function when(iso: string): string {
 }
 
 export async function NotificationsPage({ area }: { area: AreaKey }) {
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const supabase = await createServerSupabase();
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
@@ -69,7 +70,9 @@ export async function NotificationsPage({ area }: { area: AreaKey }) {
         </p>
       ) : (
         <ul className="space-y-2">
-          {list.map((n) => (
+          {list.map((raw) => {
+            const n = { ...raw, ...translateNotice(lang, raw.title, raw.body) };
+            return (
             <li
               key={n.id}
               className={`rounded-2xl border p-4 ${n.read_at ? "bg-card" : "border-primary bg-primary/10"}`}
@@ -88,7 +91,8 @@ export async function NotificationsPage({ area }: { area: AreaKey }) {
                 <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>
               </NoteLink>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>

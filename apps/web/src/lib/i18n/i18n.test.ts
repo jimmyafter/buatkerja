@@ -27,3 +27,19 @@ describe("langFromHeader", () => {
     expect(langFromHeader(null)).toBe("en");
   });
 });
+
+import { translateNotice } from "./notice";
+describe("translateNotice", () => {
+  it("leaves English alone", () => {
+    expect(translateNotice("en", "Payment received", "We received RM 5.00 for invoice A. Thank you.").title).toBe("Payment received");
+  });
+  it("translates known messages and keeps the numbers", () => {
+    const r = translateNotice("ms", "Payment received", "We received RM 2,700.00 for invoice INV-1. Thank you.");
+    expect(r.title).toBe("Bayaran diterima");
+    expect(r.body).toBe("Kami telah menerima RM 2,700.00 untuk invois INV-1. Terima kasih.");
+    expect(translateNotice("ms", "Your quotation is ready", "Please review and approve it before 05 Dec 2026").body).toBe("Sila semak dan luluskannya sebelum 05 Dis 2026");
+  });
+  it("shows a note typed by the office as written", () => {
+    expect(translateNotice("ms", "We need more information", "What colour do you want?").body).toBe("What colour do you want?");
+  });
+});

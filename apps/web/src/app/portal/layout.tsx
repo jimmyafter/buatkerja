@@ -3,6 +3,7 @@ import { Welcome } from "@/components/onboarding/welcome";
 import { AppShell } from "@/components/shell/app-shell";
 import { HelpBar } from "@/components/shell/help-bar";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getLang } from "@/lib/i18n/server";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const supabase = await createServerSupabase();
@@ -10,10 +11,15 @@ export default async function Layout({ children }: { children: React.ReactNode }
   if (data.user) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("phone, full_name, role, welcome_seen_at")
+      .select("phone, full_name, role, welcome_seen_at, language")
       .eq("id", data.user.id)
       .maybeSingle();
     if (profile && profile.role === "customer") {
+      // A language picked before signing in lives in a cookie; keep a copy on the profile so emails use it too.
+      if (!profile.language) {
+        const chosen = await getLang();
+        await supabase.from("profiles").update({ language: chosen }).eq("id", data.user.id);
+      }
       // 1. Google sign-in gives no mobile number: ask once before anything else.
       if (!profile.phone) {
         return <PhoneGate userId={data.user.id} name={profile.full_name ?? ""} />;
