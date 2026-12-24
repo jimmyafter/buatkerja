@@ -106,14 +106,19 @@ export function RequestWizard({ categories, properties, firstName = "" }: { cate
   const prompts = category?.photoPrompts ?? [];
   const matches: ServiceMatch[] = useMemo(() => searchServices(categories, text), [categories, text]);
   const lines = useMemo(() => buildAnswerLines(questions, answers), [questions, answers]);
+  const previewMap = useMemo(() => {
+    const m = new Map<File, string>();
+    for (const f of Object.values(photos).flat()) m.set(f, URL.createObjectURL(f));
+    return m;
+  }, [photos]);
   const previews = useMemo(
     () =>
       Object.values(photos)
         .flat()
-        .map((f, k) => ({ id: String(k), fileName: f.name, mimeType: f.type, url: URL.createObjectURL(f) })),
-    [photos],
+        .map((f, k) => ({ id: String(k), fileName: f.name, mimeType: f.type, url: previewMap.get(f) ?? "" })),
+    [photos, previewMap],
   );
-  useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
+  useEffect(() => () => previewMap.forEach((u) => URL.revokeObjectURL(u)), [previewMap]);
   const allFiles = Object.entries(photos).flatMap(([i, fs]) => fs.map((f) => ({ f, label: prompts[Number(i)]?.label ?? "Photo" })));
 
   function go(n: number) {
@@ -352,11 +357,19 @@ export function RequestWizard({ categories, properties, firstName = "" }: { cate
                 <p className="font-semibold">{p.label}</p>
                 <p className="text-sm text-muted-foreground">{p.hint}</p>
                 {files.length ? (
-                  <ul className="mt-2 space-y-1 text-sm">
+                  <ul className="mt-3 flex flex-wrap gap-2">
                     {files.map((f, k) => (
-                      <li key={`${f.name}-${k}`} className="flex items-center justify-between gap-2">
-                        <span className="truncate">&#10003; {f.name}</span>
-                        <button type="button" className="shrink-0 underline" onClick={() => setPhotos((ph) => ({ ...ph, [i]: files.filter((_, j) => j !== k) }))}>Remove</button>
+                      <li key={`${f.name}-${k}`} className="relative size-16 overflow-hidden rounded-lg border bg-muted">
+                        {f.type.startsWith("image/") ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={previewMap.get(f)} alt={f.name} className="size-16 object-cover" />
+                        ) : (
+                          <span className="flex size-16 items-center justify-center text-xs font-semibold">PDF</span>
+                        )}
+                        <button type="button" aria-label={`Remove ${f.name}`} className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-black/70 text-xs font-bold text-white"
+                          onClick={() => setPhotos((ph) => ({ ...ph, [i]: files.filter((_, j) => j !== k) }))}>
+                          &times;
+                        </button>
                       </li>
                     ))}
                   </ul>
