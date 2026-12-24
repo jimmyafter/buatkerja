@@ -4,8 +4,8 @@ import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CO_TONE } from "@/lib/co-status";
 
-export function ChangeOrderList({ rows, href, showCustomer }: { rows: ChangeOrderSummary[]; href: (c: ChangeOrderSummary) => string; showCustomer?: boolean }) {
-  if (rows.length === 0) return <Card><p className="font-semibold">No extra work here.</p></Card>;
+export function ChangeOrderList({ rows, href, showCustomer, empty = "No extra work here." }: { rows: ChangeOrderSummary[]; href: (c: ChangeOrderSummary) => string; showCustomer?: boolean; empty?: string }) {
+  if (rows.length === 0) return <Card><p className="font-semibold">{empty}</p></Card>;
   return (
     <ul className="space-y-3">
       {rows.map((c) => (

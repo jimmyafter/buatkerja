@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/context";
 import { getQuotationsRepository } from "@/lib/repositories";
 
 /**
@@ -11,6 +12,7 @@ import { getQuotationsRepository } from "@/lib/repositories";
  */
 export function RespondPanel({ versionId }: { versionId: string }) {
   const router = useRouter();
+  const { t } = useT();
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [declining, setDeclining] = useState(false);
@@ -26,7 +28,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
     );
     setBusy(false);
     if (!res.ok) {
-      setMsg(res.error.message);
+      setMsg(t(res.error.message));
       return;
     }
     setMsg(null);
@@ -39,9 +41,9 @@ export function RespondPanel({ versionId }: { versionId: string }) {
   if (declining) {
     return (
       <div className="mt-5 border-t pt-5">
-        <h3 className="text-lg font-bold">Decline this quotation?</h3>
+        <h3 className="text-lg font-bold">{t("Decline this quotation?")}</h3>
         <label htmlFor="rnote" className="mt-2 block text-sm font-semibold">
-          Tell us why (optional, it helps us fix it)
+          {t("Tell us why (optional, it helps us fix it)")}
         </label>
         <textarea
           id="rnote"
@@ -63,14 +65,14 @@ export function RespondPanel({ versionId }: { versionId: string }) {
             className="border-input"
             onClick={() => void go("reject")}
           >
-            Yes, decline
+            {t("Yes, decline")}
           </Button>
           <button
             type="button"
             className="font-semibold underline"
             onClick={() => setDeclining(false)}
           >
-            Go back
+            {t("Go back")}
           </button>
         </div>
       </div>
@@ -79,11 +81,11 @@ export function RespondPanel({ versionId }: { versionId: string }) {
 
   return (
     <div className="mt-5 border-t pt-5">
-      <h3 className="mb-3 text-lg font-bold">Ready to go ahead?</h3>
+      <h3 className="mb-3 text-lg font-bold">{t("Ready to go ahead?")}</h3>
       {showNote ? (
         <div className="mb-3">
           <label htmlFor="rnote" className="block text-sm font-semibold">
-            Comment (optional)
+            {t("Comment (optional)")}
           </label>
           <textarea
             id="rnote"
@@ -107,7 +109,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           onClick={() => void go("approve")}
           className="min-h-14 w-full rounded-xl text-lg font-extrabold sm:w-auto sm:px-8"
         >
-          Approve quotation
+          {t("Approve quotation")}
         </Button>
         <Button
           variant="outline"
@@ -115,7 +117,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           onClick={() => setDeclining(true)}
           className="min-h-12 w-full rounded-xl border-input sm:w-auto"
         >
-          Decline
+          {t("Decline")}
         </Button>
       </div>
       {!showNote ? (
@@ -124,7 +126,7 @@ export function RespondPanel({ versionId }: { versionId: string }) {
           onClick={() => setShowNote(true)}
           className="mt-3 text-sm font-medium text-muted-foreground underline"
         >
-          + Add a comment (optional)
+          + {t("Add a comment (optional)")}
         </button>
       ) : null}
     </div>

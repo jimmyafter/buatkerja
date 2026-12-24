@@ -3,18 +3,20 @@ import { ContactButtons } from "@/components/ui/contact-buttons";
 import type { RequestSummary } from "@buatkerja/data";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getT } from "@/lib/i18n/server";
 import { REQUEST_STATUS } from "@/lib/request-status";
 
-export function Unavailable({ message }: { message: string }) {
+export async function Unavailable({ message }: { message: string }) {
+  const { t } = await getT();
   return (
     <Card role="status">
-      <p className="font-semibold">Not available yet</p>
-      <p className="mt-1 text-muted-foreground">{message}</p>
+      <p className="font-semibold">{t("Not available yet")}</p>
+      <p className="mt-1 text-muted-foreground">{t(message)}</p>
     </Card>
   );
 }
 
-export function RequestList({
+export async function RequestList({
   rows,
   hrefBase,
   showCustomer,
@@ -23,10 +25,11 @@ export function RequestList({
   hrefBase: string;
   showCustomer?: boolean;
 }) {
+  const { t } = await getT();
   if (rows.length === 0) {
     return (
       <Card>
-        <p className="font-semibold">No requests here.</p>
+        <p className="font-semibold">{t("No requests here.")}</p>
       </Card>
     );
   }
@@ -37,8 +40,8 @@ export function RequestList({
           <div className="relative flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 hover:bg-secondary">
             <span className="min-w-0">
               <span className="block text-sm text-muted-foreground">
-                {r.requestNo} · {r.categoryName}
-                {r.urgency === "urgent" ? " · Urgent" : ""}
+                {r.requestNo} · {t(r.categoryName)}
+                {r.urgency === "urgent" ? ` · ${t("Urgent")}` : ""}
               </span>
               <Link
                 href={`${hrefBase}/${r.id}`}

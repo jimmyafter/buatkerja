@@ -5,6 +5,7 @@ import type { AreaKey } from "@/lib/nav";
 import { EmailSwitch } from "./email-switch";
 import { MarkAllRead, NoteLink } from "./mark-read";
 import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
 
 function when(iso: string): string {
   return new Intl.DateTimeFormat("en-MY", {
@@ -17,6 +18,7 @@ function when(iso: string): string {
 }
 
 export async function NotificationsPage({ area }: { area: AreaKey }) {
+  const { t } = await getT();
   const supabase = await createServerSupabase();
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
@@ -37,7 +39,7 @@ export async function NotificationsPage({ area }: { area: AreaKey }) {
   const unread = list.filter((n) => !n.read_at).length;
   return (
     <div className="max-w-2xl space-y-5">
-      <PageHeader title="Notifications" subtitle="Updates about your jobs." />
+      <PageHeader title={t("Notifications")} subtitle={t("Updates about your jobs.")} />
       {area !== "work" ? (
         <EmailSwitch
           userId={user.id}
@@ -47,7 +49,7 @@ export async function NotificationsPage({ area }: { area: AreaKey }) {
       ) : null}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          {unread ? `${unread} new` : "You are all caught up"}
+          {unread ? t("{n} new", { n: unread }) : t("You are all caught up")}
         </p>
         <div className="flex items-center gap-2">
           {area === "admin" ? (
@@ -55,7 +57,7 @@ export async function NotificationsPage({ area }: { area: AreaKey }) {
               href="/admin/notifications/sent"
               className="rounded-md border px-3 py-1.5 text-sm font-semibold hover:bg-secondary"
             >
-              Messages sent
+              {t("Messages sent")}
             </Link>
           ) : null}
           <MarkAllRead disabled={unread === 0} />
@@ -63,7 +65,7 @@ export async function NotificationsPage({ area }: { area: AreaKey }) {
       </div>
       {list.length === 0 ? (
         <p className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">
-          Nothing yet. Updates will show here.
+          {t("Nothing yet. Updates will show here.")}
         </p>
       ) : (
         <ul className="space-y-2">

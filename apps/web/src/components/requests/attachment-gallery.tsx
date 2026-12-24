@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stepIndex } from "./gallery-nav";
+import { useT } from "@/lib/i18n/context";
 
 export type GalleryItem = {
   id: string;
@@ -19,6 +20,7 @@ export function AttachmentGallery({
   /** Tiny thumbnails without file names, for summaries. */
   small?: boolean;
 }) {
+  const { t } = useT();
   const photos = items.filter((i) => i.url && i.mimeType?.startsWith("image/"));
   const [open, setOpen] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -53,7 +55,7 @@ export function AttachmentGallery({
   }, [open, close, go]);
 
   if (!items.length)
-    return <p className="mt-1 text-muted-foreground">None attached.</p>;
+    return <p className="mt-1 text-muted-foreground">{t("None attached.")}</p>;
 
   const current = open === null ? null : photos[open];
 
@@ -75,7 +77,7 @@ export function AttachmentGallery({
                     opener.current = e.currentTarget;
                     setOpen(photoIndex);
                   }}
-                  aria-label={`View photo ${a.fileName}`}
+                  aria-label={`${t("View photo")} ${a.fileName}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -115,7 +117,7 @@ export function AttachmentGallery({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Photo ${open! + 1} of ${photos.length}: ${current.fileName}`}
+          aria-label={`${t("Photo {n} of {total}", { n: open! + 1, total: photos.length })}: ${current.fileName}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           onClick={close}
           onTouchStart={(e) => {
@@ -148,7 +150,7 @@ export function AttachmentGallery({
               e.stopPropagation();
               close();
             }}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="absolute top-4 right-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/30"
           >
             <X className="size-6" aria-hidden />
@@ -161,7 +163,7 @@ export function AttachmentGallery({
                   e.stopPropagation();
                   go(-1);
                 }}
-                aria-label="Previous photo"
+                aria-label={t("Previous photo")}
                 className="absolute left-3 rounded-full bg-white/15 p-2 text-white hover:bg-white/30"
               >
                 <ChevronLeft className="size-7" aria-hidden />
@@ -172,7 +174,7 @@ export function AttachmentGallery({
                   e.stopPropagation();
                   go(1);
                 }}
-                aria-label="Next photo"
+                aria-label={t("Next photo")}
                 className="absolute right-3 rounded-full bg-white/15 p-2 text-white hover:bg-white/30"
               >
                 <ChevronRight className="size-7" aria-hidden />

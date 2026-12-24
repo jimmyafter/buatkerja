@@ -1,4 +1,6 @@
+"use client";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/context";
 
 export type Tone = "success" | "warning" | "danger" | "neutral";
 const map: Record<Tone, string> = {
@@ -9,5 +11,6 @@ const map: Record<Tone, string> = {
 };
 /** Status is always text + colour (never colour alone). */
 export function StatusBadge({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) {
-  return <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold", map[tone])}>{children}</span>;
+  const { t } = useT();
+  return <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold", map[tone])}>{typeof children === "string" ? t(children) : children}</span>;
 }

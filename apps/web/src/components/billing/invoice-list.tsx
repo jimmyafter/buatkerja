@@ -8,9 +8,10 @@ import {
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { INVOICE_STATUS } from "@/lib/invoice-status";
+import { getT } from "@/lib/i18n/server";
 import { todayMY } from "@/lib/repositories-server";
 
-export function InvoiceList({
+export async function InvoiceList({
   rows,
   href,
   showCustomer,
@@ -19,10 +20,11 @@ export function InvoiceList({
   href: (i: InvoiceSummary) => string;
   showCustomer?: boolean;
 }) {
+  const { t } = await getT();
   if (rows.length === 0)
     return (
       <Card>
-        <p className="font-semibold">No invoices here.</p>
+        <p className="font-semibold">{t("No invoices here.")}</p>
       </Card>
     );
   const today = todayMY();
@@ -38,8 +40,8 @@ export function InvoiceList({
             >
               <span className="min-w-0">
                 <span className="block text-sm text-muted-foreground">
-                  {i.kind === "deposit" ? "Deposit · " : ""}
-                  {i.invoiceNo ?? "Draft"} · {i.jobNo} · {i.requestNo}
+                  {i.kind === "deposit" ? `${t("Deposit")} · ` : ""}
+                  {i.invoiceNo ?? t("Draft")} · {i.jobNo} · {i.requestNo}
                 </span>
                 <span className="block truncate text-base font-semibold">
                   {i.title}
@@ -48,13 +50,13 @@ export function InvoiceList({
                   {showCustomer ? `${i.customerName} · ` : ""}
                   {formatRM(i.total)}
                   {i.status === "issued" || i.status === "partially_paid"
-                    ? ` · ${formatRM(outstanding(i))} to pay`
+                    ? ` · ${t("{amount} to pay", { amount: formatRM(outstanding(i)) })}`
                     : ""}
-                  {i.dueDate ? ` · due ${i.dueDate}` : ""}
+                  {i.dueDate ? ` · ${t("due {date}", { date: i.dueDate })}` : ""}
                 </span>
               </span>
               <span className="flex items-center gap-2">
-                {late ? <StatusBadge tone="danger">Overdue</StatusBadge> : null}
+                {late ? <StatusBadge tone="danger">{t("Overdue")}</StatusBadge> : null}
                 <StatusBadge tone={INVOICE_STATUS[i.status].tone}>
                   {INVOICE_STATUS[i.status].label}
                 </StatusBadge>

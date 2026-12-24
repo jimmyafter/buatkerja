@@ -7,6 +7,7 @@ import { RequestDetailView } from "@/components/requests/request-detail";
 import { CancelPanel } from "@/components/requests/cancel-panel";
 import { Unavailable } from "@/components/requests/request-list";
 import { JobInvoices } from "@/components/billing/job-invoices";
+import { getT } from "@/lib/i18n/server";
 import { getRequestsRepository } from "@/lib/repositories-server";
 
 export const dynamic = "force-dynamic";
@@ -17,15 +18,16 @@ export default async function Detail({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { t } = await getT();
   const res = await getRequestsRepository().getRequest(id);
   return res.ok ? (
     <>
       {res.data.status === "quoted" ? (
         <Card className="mb-4 flex flex-wrap items-center justify-between gap-4 border-transparent bg-highlight">
           <div>
-            <p className="text-lg font-bold">Your quotation is ready</p>
+            <p className="text-lg font-bold">{t("Your quotation is ready")}</p>
             <p className="text-sm">
-              Please review and approve it so we can book a visit.
+              {t("Please review and approve it so we can book a visit.")}
             </p>
           </div>
           <Link
@@ -35,17 +37,17 @@ export default async function Detail({
               "rounded-full",
             )}
           >
-            Review and approve
+            {t("Review and approve")}
           </Link>
         </Card>
       ) : null}
-      <JobInvoices requestId={res.data.id} title="Invoices for this job" />
+      <JobInvoices requestId={res.data.id} title={t("Invoices for this job")} />
       <RequestDetailView r={res.data} />
       <CancelPanel id={res.data.id} status={res.data.status} />
     </>
   ) : (
     <>
-      <PageHeader title="Request" />
+      <PageHeader title={t("Request")} />
       <Unavailable message={res.error.message} />
     </>
   );

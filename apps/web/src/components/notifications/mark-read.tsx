@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { useT } from "@/lib/i18n/context";
 
 export function MarkAllRead({ disabled }: { disabled: boolean }) {
   const router = useRouter();
+  const { t } = useT();
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -21,7 +23,7 @@ export function MarkAllRead({ disabled }: { disabled: boolean }) {
       }}
       className="rounded-md border px-3 py-1.5 text-sm font-semibold hover:bg-secondary disabled:opacity-50"
     >
-      Mark all as read
+      {t("Mark all as read")}
     </button>
   );
 }

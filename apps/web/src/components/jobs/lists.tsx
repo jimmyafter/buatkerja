@@ -7,11 +7,12 @@ import {
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BOOKING_STATUS, JOB_STATUS } from "@/lib/job-status";
+import { getT } from "@/lib/i18n/server";
 
 const row =
   "flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4";
 
-export function BookingList({
+export async function BookingList({
   rows,
   href,
   showCustomer,
@@ -20,10 +21,11 @@ export function BookingList({
   href?: (b: BookingSummary) => string;
   showCustomer?: boolean;
 }) {
+  const { t } = await getT();
   if (rows.length === 0)
     return (
       <Card>
-        <p className="font-semibold">No bookings here.</p>
+        <p className="font-semibold">{t("No bookings here.")}</p>
       </Card>
     );
   return (
@@ -40,7 +42,7 @@ export function BookingList({
               </span>
               <span className="block text-sm text-muted-foreground">
                 {showCustomer ? `${b.customerName} · ` : ""}
-                {formatMyDateTime(b.start)} to {formatMyDateTime(b.end)}
+                {t("{from} to {to}", { from: formatMyDateTime(b.start), to: formatMyDateTime(b.end) })}
               </span>
             </span>
             <StatusBadge tone={BOOKING_STATUS[b.status].tone}>
@@ -64,17 +66,18 @@ export function BookingList({
   );
 }
 
-export function JobList({
+export async function JobList({
   rows,
   href,
 }: {
   rows: JobSummary[];
   href: (j: JobSummary) => string;
 }) {
+  const { t } = await getT();
   if (rows.length === 0)
     return (
       <Card>
-        <p className="font-semibold">No jobs here.</p>
+        <p className="font-semibold">{t("No jobs here.")}</p>
       </Card>
     );
   return (

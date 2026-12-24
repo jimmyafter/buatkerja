@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { useT } from "@/lib/i18n/context";
 
 export function EmailSwitch({
   userId,
@@ -11,6 +12,7 @@ export function EmailSwitch({
   email: string;
   initial: boolean;
 }) {
+  const { t } = useT();
   const [on, setOn] = useState(initial);
   const [err, setErr] = useState<string | null>(null);
   async function toggle() {
@@ -26,21 +28,21 @@ export function EmailSwitch({
       });
     if (error) {
       setOn(!next);
-      setErr("Could not save. Please try again.");
+      setErr(t("Could not save. Please try again."));
     }
   }
   return (
     <div className="rounded-2xl border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold">Email me about updates</p>
+          <p className="font-semibold">{t("Email me about updates")}</p>
           <p className="truncate text-sm text-muted-foreground">{email}</p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={on}
-          aria-label="Email me about updates"
+          aria-label={t("Email me about updates")}
           onClick={toggle}
           className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-primary" : "bg-border"}`}
         >
