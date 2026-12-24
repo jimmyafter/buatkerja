@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useT } from "@/lib/i18n/context";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 const PHONE = /^\+?[0-9 -]{8,16}$/;
@@ -10,6 +11,7 @@ const PHONE = /^\+?[0-9 -]{8,16}$/;
 /** Asks a signed-in customer for their mobile number once, so the company can call or WhatsApp them. */
 export function PhonePrompt() {
   const router = useRouter();
+  const { t } = useT();
   const [value, setValue] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -18,7 +20,7 @@ export function PhonePrompt() {
     e.preventDefault();
     const phone = value.trim();
     if (!PHONE.test(phone)) {
-      setMsg("Enter a valid phone number, e.g. 012-345 6789");
+      setMsg(t("Enter a valid phone number, e.g. 012-345 6789"));
       return;
     }
     setBusy(true);
@@ -30,7 +32,7 @@ export function PhonePrompt() {
       .eq("id", u.user?.id ?? "");
     setBusy(false);
     if (error) {
-      setMsg("We could not save it. Please try again.");
+      setMsg(t("We could not save it. Please try again."));
       return;
     }
     setMsg(null);
@@ -41,9 +43,9 @@ export function PhonePrompt() {
     <Card className="mb-6 border-transparent bg-highlight">
       <form onSubmit={save} className="space-y-2">
         <label htmlFor="my-phone" className="block text-lg font-bold">
-          What is your mobile number?
+          {t("What is your mobile number?")}
         </label>
-        <p className="text-sm">So our team and Pros can call or WhatsApp you about your jobs.</p>
+        <p className="text-sm">{t("So our team and Pros can call or WhatsApp you about your jobs.")}</p>
         <div className="flex flex-wrap gap-3">
           <input
             id="my-phone"
@@ -55,7 +57,7 @@ export function PhonePrompt() {
             className="min-h-11 min-w-0 flex-1 rounded-md border-2 border-input bg-card px-3 text-base"
           />
           <Button type="submit" variant="default" disabled={busy}>
-            Save number
+            {t("Save number")}
           </Button>
         </div>
         {msg ? (

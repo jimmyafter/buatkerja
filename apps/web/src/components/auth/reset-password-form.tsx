@@ -2,9 +2,11 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/context";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 export function ResetPasswordForm() {
+  const { t } = useT();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -12,9 +14,9 @@ export function ResetPasswordForm() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const password = String(form.get("password") ?? "");
-    if (password.length < 10) return setError("Use at least 10 characters.");
+    if (password.length < 10) return setError(t("Use at least 10 characters."));
     if (password !== String(form.get("confirm") ?? ""))
-      return setError("The two passwords do not match.");
+      return setError(t("The two passwords do not match."));
     setError(null);
     setBusy(true);
     const { error: err } = await createBrowserSupabase().auth.updateUser({
@@ -23,7 +25,7 @@ export function ResetPasswordForm() {
     if (err) {
       setBusy(false);
       return setError(
-        "We could not change your password. The link may have expired. Request a new one.",
+        t("We could not change your password. The link may have expired. Request a new one."),
       );
     }
     window.location.assign("/login");
@@ -31,7 +33,7 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <Field id="password" label="New password">
+      <Field id="password" label={t("New password")}>
         <Input
           id="password"
           name="password"
@@ -39,7 +41,7 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
         />
       </Field>
-      <Field id="confirm" label="Repeat new password">
+      <Field id="confirm" label={t("Repeat new password")}>
         <Input
           id="confirm"
           name="confirm"
@@ -56,7 +58,7 @@ export function ResetPasswordForm() {
         </p>
       ) : null}
       <Button type="submit" variant="accent" className="w-full" disabled={busy}>
-        {busy ? "Please wait…" : "Save new password"}
+        {busy ? t("Please wait…") : t("Save new password")}
       </Button>
     </form>
   );

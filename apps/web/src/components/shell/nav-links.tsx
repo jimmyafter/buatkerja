@@ -19,6 +19,7 @@ import {
 import { useState, type ComponentType } from "react";
 import { cn } from "@/lib/utils";
 import { isActive, type NavItem } from "@/lib/nav";
+import { useT } from "@/lib/i18n/context";
 import { CountBadge, useBadge } from "./nav-badges";
 
 const icons: Record<
@@ -65,6 +66,7 @@ function SideItem({
   pathname: string;
   roots: string[];
 }) {
+  const { t } = useT();
   const count = useBadge(it.href);
   const Icon = icons[it.icon] ?? LayoutDashboard;
   const active = isActive(pathname, it.href, roots);
@@ -80,7 +82,7 @@ function SideItem({
       )}
     >
       <Icon className="size-5" aria-hidden />
-      <span className="flex-1">{it.label}</span>
+      <span className="flex-1">{t(it.label)}</span>
       <CountBadge count={count} />
     </Link>
   );
@@ -95,6 +97,7 @@ export function BottomNav({
   roots: string[];
 }) {
   const pathname = usePathname();
+  const { t } = useT();
   const [more, setMore] = useState(false);
   const pinned = items.filter((i) => i.bottom);
   const main = items.length <= 5 ? items : pinned.length ? pinned.slice(0, 4) : items.slice(0, 4);
@@ -137,7 +140,7 @@ export function BottomNav({
             )}
           >
             <Menu className="size-5" aria-hidden />
-            More
+            {t("More")}
           </button>
         ) : null}
       </nav>
@@ -154,6 +157,7 @@ function BottomItem({
   pathname: string;
   roots: string[];
 }) {
+  const { t } = useT();
   const count = useBadge(it.href);
   const Icon = icons[it.icon] ?? LayoutDashboard;
   const active = isActive(pathname, it.href, roots);
@@ -173,7 +177,7 @@ function BottomItem({
           className="absolute -top-2 left-3 h-4 min-w-4 px-1 text-[10px]"
         />
       </span>
-      {it.label}
+      {t(it.label)}
     </Link>
   );
 }

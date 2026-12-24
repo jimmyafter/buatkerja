@@ -4,6 +4,8 @@ import { AccountSetupForm } from "@/components/account/account-forms";
 import { DeleteAccount } from "@/components/account/delete-account";
 import { EditPhone } from "@/components/account/edit-phone";
 import { Card } from "@/components/ui/card";
+import { getT } from "@/lib/i18n/server";
+import { LanguageRow } from "@/lib/i18n/language-picker";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -16,6 +18,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 export default async function AccountPage() {
+  const { t } = await getT();
   const supabase = await createServerSupabase();
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
@@ -33,7 +36,7 @@ export default async function AccountPage() {
   if (!user || !account) {
     return (
       <>
-        <PageHeader title="Set up your account" subtitle="Tell us who we are working for. You can add properties next." />
+        <PageHeader title={t("Set up your account")} subtitle={t("Tell us who we are working for. You can add properties next.")} />
         <AccountSetupForm />
         {user ? <DeleteAccount /> : null}
       </>
@@ -41,32 +44,33 @@ export default async function AccountPage() {
   }
   return (
     <>
-      <PageHeader title="Account" subtitle="Your details and settings." />
+      <PageHeader title={t("Account")} subtitle={t("Your details and settings.")} />
       <div className="max-w-xl space-y-4">
         <Card>
-          <h2 className="mb-1 font-bold">You</h2>
+          <h2 className="mb-1 font-bold">{t("You")}</h2>
           <dl>
-            <Row label="Name">{profile?.full_name || account.display_name}</Row>
-            <Row label="Email">{profile?.email ?? user.email}</Row>
-            <Row label="Mobile number"><EditPhone userId={user.id} phone={profile?.phone ?? ""} /></Row>
+            <Row label={t("Name")}>{profile?.full_name || account.display_name}</Row>
+            <Row label={t("Email")}>{profile?.email ?? user.email}</Row>
+            <Row label={t("Mobile number")}><EditPhone userId={user.id} phone={profile?.phone ?? ""} /></Row>
           </dl>
         </Card>
         <Card>
-          <h2 className="mb-1 font-bold">{account.account_type === "business" ? "Business" : "Homeowner"}</h2>
+          <h2 className="mb-1 font-bold">{account.account_type === "business" ? t("Business") : t("Homeowner")}</h2>
           <dl>
-            <Row label="Account name">{account.display_name}</Row>
-            {account.company_name ? <Row label="Company">{account.company_name}</Row> : null}
-            {account.ssm_registration_no ? <Row label="SSM no.">{account.ssm_registration_no}</Row> : null}
-            <Row label="Billing email">{account.billing_email || "Not added"}</Row>
-            <Row label="Billing address">{account.billing_address || "Not added"}</Row>
+            <Row label={t("Account name")}>{account.display_name}</Row>
+            {account.company_name ? <Row label={t("Company")}>{account.company_name}</Row> : null}
+            {account.ssm_registration_no ? <Row label={t("SSM no.")}>{account.ssm_registration_no}</Row> : null}
+            <Row label={t("Billing email")}>{account.billing_email || t("Not added")}</Row>
+            <Row label={t("Billing address")}>{account.billing_address || t("Not added")}</Row>
           </dl>
-          <p className="mt-3 text-sm text-muted-foreground">To change these, call or WhatsApp us from the help bar.</p>
+          <p className="mt-3 text-sm text-muted-foreground">{t("To change these, call or WhatsApp us from the help bar.")}</p>
         </Card>
+        <LanguageRow />
         <Card>
-          <h2 className="mb-2 font-bold">More</h2>
+          <h2 className="mb-2 font-bold">{t("More")}</h2>
           <div className="flex flex-wrap gap-3">
-            <Link href="/portal/properties" className="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">My properties</Link>
-            <Link href="/portal/notifications" className="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Notifications</Link>
+            <Link href="/portal/properties" className="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">{t("My properties")}</Link>
+            <Link href="/portal/notifications" className="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">{t("Notifications")}</Link>
           </div>
         </Card>
       </div>

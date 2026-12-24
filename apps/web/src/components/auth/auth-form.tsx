@@ -8,6 +8,7 @@ import { Field, Input } from "@/components/ui/input";
 import { getAuthClient, type AuthResult } from "@/lib/auth/auth-client";
 import { parseForm, type FieldErrors } from "@/lib/auth/form-state";
 import { safeNext } from "@/lib/auth/routing";
+import { useT } from "@/lib/i18n/context";
 import { forgotSchema, loginSchema, registerSchema } from "@buatkerja/validation";
 
 type Mode = "login" | "register" | "forgot";
@@ -42,6 +43,7 @@ const config: Record<Mode, { fields: FieldDef[]; submit: string; schema: ZodType
 
 export function AuthForm({ mode, inviteToken, customerInviteToken, after, defaults }: { mode: Mode; inviteToken?: string; customerInviteToken?: string; after?: string; defaults?: Record<string, string> }) {
   const cfg = config[mode];
+  const { t } = useT();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,14 +78,14 @@ export function AuthForm({ mode, inviteToken, customerInviteToken, after, defaul
       return;
     }
     setBusy(false);
-    setNotice(res.ok ? { tone: "ok", text: res.message ?? cfg.success ?? "Done." } : { tone: "error", text: res.message });
+    setNotice(res.ok ? { tone: "ok", text: t(res.message ?? cfg.success ?? "Done.") } : { tone: "error", text: t(res.message) });
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       {mode !== "forgot" && !inviteToken ? <GoogleButton next={after} /> : null}
       {cfg.fields.map((f) => (
-        <Field key={f.name} id={f.name} label={f.label} error={errors[f.name]} {...(f.hint ? { hint: f.hint } : {})}>
+        <Field key={f.name} id={f.name} label={t(f.label)} error={errors[f.name] ? t(errors[f.name]!) : undefined} {...(f.hint ? { hint: t(f.hint) } : {})}>
           <Input
             id={f.name}
             name={f.name}
@@ -100,14 +102,14 @@ export function AuthForm({ mode, inviteToken, customerInviteToken, after, defaul
           {notice.text}
         </p>
       ) : null}
-      <Button type="submit" variant="accent" className="w-full" disabled={busy}>{busy ? "Please wait…" : cfg.submit}</Button>
+      <Button type="submit" variant="accent" className="w-full" disabled={busy}>{busy ? t("Please wait…") : t(cfg.submit)}</Button>
       <p className="text-center text-sm text-muted-foreground">
         {mode === "login" ? (
           <>
-            <Link className="font-semibold underline" href="/forgot-password">Forgot password?</Link> · <Link className="font-semibold underline" href="/register">Create an account</Link>
+            <Link className="font-semibold underline" href="/forgot-password">{t("Forgot password?")}</Link> · <Link className="font-semibold underline" href="/register">{t("Create an account")}</Link>
           </>
         ) : (
-          <>Already have an account? <Link className="font-semibold underline" href="/login">Sign in</Link></>
+          <>{t("Already have an account?")} <Link className="font-semibold underline" href="/login">{t("Sign in")}</Link></>
         )}
       </p>
     </form>

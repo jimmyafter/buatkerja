@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, ListChecks, HeartHandshake, type LucideIcon } from "lucide-react";
+import { ShieldCheck, ListChecks, HeartHandshake, Languages, type LucideIcon } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { ensureAccount } from "@/lib/account/ensure-account";
+import { useT } from "@/lib/i18n/context";
+import { setLanguage } from "@/lib/i18n/actions";
+import type { Lang } from "@/lib/i18n/core";
 
 const SLIDES: { Icon: LucideIcon; title: string; text: string }[] = [
   {
@@ -26,11 +29,21 @@ const SLIDES: { Icon: LucideIcon; title: string; text: string }[] = [
 /** Three welcome screens, shown once to a new customer. */
 export function Welcome({ userId }: { userId: string }) {
   const router = useRouter();
+  const { t, lang } = useT();
+  // Screen 0 is the language choice; screens 1 to 3 are the welcome slides.
   const [i, setI] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const last = i === SLIDES.length - 1;
-  const { Icon, title, text } = SLIDES[i]!;
+  const last = i === SLIDES.length;
+  const slide = i > 0 ? SLIDES[i - 1]! : null;
+
+  async function pick(l: Lang) {
+    setBusy(true);
+    await setLanguage(l);
+    router.refresh();
+    setBusy(false);
+    setI(1);
+  }
 
   async function finish() {
     setBusy(true);
@@ -38,7 +51,7 @@ export function Welcome({ userId }: { userId: string }) {
     const acc = await ensureAccount();
     if (!acc.ok) {
       setBusy(false);
-      setError("Something went wrong. Please try again.");
+      setError(t("Something went wrong. Please try again."));
       return;
     }
     await createBrowserSupabase()
@@ -49,12 +62,35 @@ export function Welcome({ userId }: { userId: string }) {
     router.refresh();
   }
 
+  if (!slide) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col bg-accent text-accent-foreground">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-8 text-center">
+          <div className="flex size-40 items-center justify-center rounded-full bg-white">
+            <Languages className="size-20" strokeWidth={1.5} aria-hidden />
+          </div>
+          <h1 className="mt-10 text-3xl font-extrabold tracking-tight">Choose your language</h1>
+          <p className="mt-1 text-xl font-bold">Pilih bahasa anda</p>
+          <div className="mt-8 w-full space-y-3">
+            {([["en", "English"], ["ms", "Bahasa Malaysia"]] as const).map(([id, label]) => (
+              <button key={id} type="button" disabled={busy} onClick={() => void pick(id)}
+                className={`min-h-14 w-full rounded-2xl bg-black text-lg font-bold text-white disabled:opacity-60 ${lang === id ? "ring-4 ring-white" : ""}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-5 text-sm">You can change this anytime in Account. Anda boleh tukar bila-bila masa di Akaun.</p>
+        </div>
+      </div>
+    );
+  }
+  const { Icon, title, text } = slide;
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-accent text-accent-foreground">
       <div className="mx-auto flex w-full max-w-md justify-end p-4">
         {!last ? (
           <button type="button" className="min-h-11 px-3 text-sm font-bold" disabled={busy} onClick={() => void finish()}>
-            Skip
+            {t("Skip")}
           </button>
         ) : (
           <span className="min-h-11" />
@@ -64,13 +100,13 @@ export function Welcome({ userId }: { userId: string }) {
         <div className="mt-6 flex size-40 items-center justify-center rounded-full bg-white">
           <Icon className="size-20" strokeWidth={1.5} aria-hidden />
         </div>
-        <h1 className="mt-10 text-3xl font-extrabold tracking-tight">{title}</h1>
-        <p className="mt-4 text-lg leading-relaxed">{text}</p>
+        <h1 className="mt-10 text-3xl font-extrabold tracking-tight">{t(title)}</h1>
+        <p className="mt-4 text-lg leading-relaxed">{t(text)}</p>
       </div>
       <div className="mx-auto w-full max-w-md px-6 pb-8">
         <div className="mb-5 flex justify-center gap-2" aria-hidden>
-          {SLIDES.map((s, k) => (
-            <span key={s.title} className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-black" : "w-2 bg-black/30"}`} />
+          {SLIDES.map((sl, k) => (
+            <span key={sl.title} className={`h-2 rounded-full transition-all ${k === i - 1 ? "w-6 bg-black" : "w-2 bg-black/30"}`} />
           ))}
         </div>
         {error ? <p role="alert" className="mb-3 text-center text-sm font-bold">{error}</p> : null}
@@ -80,7 +116,7 @@ export function Welcome({ userId }: { userId: string }) {
           onClick={() => (last ? void finish() : setI(i + 1))}
           className="min-h-14 w-full rounded-2xl bg-black text-lg font-bold text-white disabled:opacity-60"
         >
-          {busy ? "Please wait…" : last ? "Start requesting" : "Next"}
+          {busy ? t("Please wait…") : last ? t("Start requesting") : t("Next")}
         </button>
       </div>
     </div>

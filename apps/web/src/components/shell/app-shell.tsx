@@ -4,6 +4,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { BadgesProvider, type Badges } from "./nav-badges";
 import { BottomNav, SideNav } from "./nav-links";
 import { SignOutButton } from "./user-strip";
+import { getT } from "@/lib/i18n/server";
 import { NotificationBell } from "@/components/notifications/bell";
 
 /** Layout shared by /portal, /admin and /work: sidebar on desktop, bottom bar on mobile. */
@@ -15,6 +16,7 @@ export async function AppShell({
   children: React.ReactNode;
 }) {
   const cfg = AREAS[area];
+  const { t } = await getT();
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getUser();
   const { data: profile } = data.user
@@ -51,14 +53,14 @@ export async function AppShell({
             </Link>
             <SideNav items={cfg.items} roots={roots} />
             <div className="mt-auto rounded-2xl bg-secondary p-4 text-sm text-muted-foreground">
-              <p className="font-semibold text-foreground">Need a hand?</p>
-              <p className="mt-1">Contact the company from Support.</p>
+              <p className="font-semibold text-foreground">{t("Need a hand?")}</p>
+              <p className="mt-1">{t("Contact the company from Support.")}</p>
             </div>
           </aside>
           <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
             <div className="flex items-center justify-between gap-3 border-b px-5 py-2 text-sm">
               <span className="min-w-0 truncate text-muted-foreground">
-                Signed in as{" "}
+                {t("Signed in as")}{" "}
                 <span className="font-semibold text-foreground">
                   {profile?.full_name || profile?.email || data.user?.email}
                 </span>

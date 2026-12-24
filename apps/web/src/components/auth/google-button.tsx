@@ -2,9 +2,11 @@
 "use client";
 import { useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { useT } from "@/lib/i18n/context";
 import { safeNext } from "@/lib/auth/routing";
 
 export function GoogleButton({ next }: { next?: string | undefined }) {
+  const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function go() {
@@ -20,7 +22,7 @@ export function GoogleButton({ next }: { next?: string | undefined }) {
     });
     if (e) {
       setBusy(false);
-      setError("Google sign-in is not available right now. Please use email.");
+      setError(t("Google sign-in is not available right now. Please use email."));
     }
   }
   return (
@@ -37,11 +39,11 @@ export function GoogleButton({ next }: { next?: string | undefined }) {
           <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
           <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
         </svg>
-        {busy ? "Please wait…" : "Continue with Google"}
+        {busy ? t("Please wait…") : t("Continue with Google")}
       </button>
       {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" /> or use email <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-border" /> {t("or use email")} <span className="h-px flex-1 bg-border" />
       </div>
     </div>
   );
