@@ -11,6 +11,7 @@ import {
   getQuotationsRepository,
   getRequestsRepository,
 } from "@/lib/repositories-server";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,12 @@ export default async function Page({
     getRequestsRepository().getRequest(requestId),
   ]);
   const req = reqRes.ok ? reqRes.data : null;
+  const promoRow = await (await createServerSupabase())
+    .from("service_requests")
+    .select("promo_code")
+    .eq("id", requestId)
+    .maybeSingle();
+  const promoCode = (promoRow.data as { promo_code: string | null } | null)?.promo_code ?? null;
   if (!res.ok)
     return (
       <>
@@ -70,7 +77,7 @@ export default async function Page({
           total={versions.find((v) => v.status !== "draft")?.total ?? null}
         />
       ) : null}
-      {draft ? <QuotationBuilder draft={draft} /> : null}
+      {draft ? <QuotationBuilder draft={draft} promoCode={promoCode} /> : null}
       <StaffPanel requestId={requestId} detail={detail} />
       {versions
         .filter((v) => v.status !== "draft")

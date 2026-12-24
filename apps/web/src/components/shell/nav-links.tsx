@@ -13,6 +13,7 @@ import {
   Phone,
   Receipt,
   Settings,
+  Tag,
   Users,
   Wrench,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const icons: Record<
   chart: BarChart3,
   clipboard: ClipboardList,
   settings: Settings,
+  tag: Tag,
 };
 
 export function SideNav({

@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   computeItem,
   computeTotals,
@@ -13,6 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
 import { getQuotationsRepository } from "@/lib/repositories";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { listCampaigns, offerLabel, type Campaign } from "@/lib/campaigns";
+
+type DiscKind = "none" | "percent" | "fixed" | "coupon";
 
 interface Row {
   description: string;
@@ -30,7 +34,14 @@ const blankRow = (): Row => ({
 });
 const num = (s: string) => (s.trim() === "" ? Number.NaN : Number(s));
 
-export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
+export function QuotationBuilder({
+  draft,
+  promoCode,
+}: {
+  draft: QuotationVersion;
+  /** A code the customer typed on the request form. */
+  promoCode?: string | null;
+}) {
   const router = useRouter();
   const [validUntil, setValidUntil] = useState(draft.validUntil);
   const [scope, setScope] = useState(draft.scopeSummary);
@@ -41,9 +52,30 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
   const [depValue, setDepValue] = useState(
     draft.depositType === "none" ? "" : String(draft.depositValue),
   );
+  const startItems = draft.items.filter((i) => !i.isDiscount);
+  const [discKind, setDiscKind] = useState<DiscKind>(
+    draft.discount ? draft.discount.kind : promoCode ? "coupon" : "none",
+  );
+  const [discValue, setDiscValue] = useState(
+    draft.discount && draft.discount.kind !== "coupon" ? String(draft.discount.value) : "",
+  );
+  const [discReason, setDiscReason] = useState(
+    draft.discount && draft.discount.kind !== "coupon" ? draft.discount.reason : "",
+  );
+  const [discCode, setDiscCode] = useState(draft.discount?.code ?? promoCode ?? "");
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  useEffect(() => {
+    let live = true;
+    void listCampaigns(createBrowserSupabase()).then((r) => {
+      if (live && r.ok) setCampaigns(r.data.filter((c) => c.status === "active"));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const [rows, setRows] = useState<Row[]>(
-    draft.items.length
-      ? draft.items.map((i) => ({
+    startItems.length
+      ? startItems.map((i) => ({
           description: i.description,
           unit: i.unit,
           quantity: String(i.quantity),
@@ -63,7 +95,27 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
   const valid = parsedRows.filter((r) =>
     [r.quantity, r.unit_price, r.tax_rate].every(Number.isFinite),
   );
-  const totals = computeTotals(valid);
+  const base = computeTotals(valid);
+  const couponCampaign = campaigns.find((c) =>
+    c.coupons.some((x) => !x.personal && x.status === "active" && x.code === discCode.trim().toUpperCase()),
+  );
+  const dv = num(discValue);
+  let discAmount = 0;
+  if (discKind === "percent" && Number.isFinite(dv) && dv > 0)
+    discAmount = Math.min(base.subtotal, Math.round(base.subtotal * Math.min(dv, 100)) / 100);
+  if (discKind === "fixed" && Number.isFinite(dv) && dv > 0) discAmount = Math.min(base.subtotal, dv);
+  if (discKind === "coupon" && couponCampaign) {
+    const raw =
+      couponCampaign.discountType === "percent"
+        ? Math.round(base.subtotal * couponCampaign.discountValue) / 100
+        : couponCampaign.discountValue;
+    discAmount = Math.min(base.subtotal, couponCampaign.maxDiscount ? Math.min(raw, couponCampaign.maxDiscount) : raw);
+  }
+  discAmount = Math.round(discAmount * 100) / 100;
+  const keep = base.subtotal > 0 ? (base.subtotal - discAmount) / base.subtotal : 1;
+  const afterSub = Math.round((base.subtotal - discAmount) * 100) / 100;
+  const afterTax = Math.round(base.taxAmount * keep * 100) / 100;
+  const totals = { subtotal: afterSub, taxAmount: afterTax, total: Math.round((afterSub + afterTax) * 100) / 100 };
 
   function set(i: number, k: keyof Row, v: string) {
     setRows((rs) => rs.map((r, n) => (n === i ? { ...r, [k]: v } : r)));
@@ -76,6 +128,12 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
       terms,
       deposit_type: depType,
       deposit_value: depType === "none" ? 0 : num(depValue),
+      discount:
+        discKind === "none"
+          ? null
+          : discKind === "coupon"
+            ? { kind: "coupon", code: discCode }
+            : { kind: discKind, value: dv, reason: discReason },
       items: rows.map((r) => ({
         description: r.description,
         unit: r.unit,
@@ -84,6 +142,20 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
         tax_rate: num(r.tax_rate),
       })),
     });
+    if (parsed.success && discKind === "coupon" && discCode.trim().length < 3) {
+      setMsg("Type or choose a coupon code, or choose No discount.");
+      return null;
+    }
+    if (parsed.success && (discKind === "percent" || discKind === "fixed")) {
+      if (!Number.isFinite(dv) || dv <= 0) {
+        setMsg("Enter the discount.");
+        return null;
+      }
+      if (discReason.trim().length < 3) {
+        setMsg("Give a short reason for the discount.");
+        return null;
+      }
+    }
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const line =
@@ -193,7 +265,6 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
                 <Field
                   id={`p${i}`}
                   label="Price (RM)"
-                  hint="Negative for a discount"
                 >
                   <Input
                     id={`p${i}`}
@@ -236,6 +307,78 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
           Add line
         </Button>
       </div>
+
+      <fieldset className="space-y-3 rounded-xl border-2 border-foreground p-4">
+        <legend className="px-1 font-semibold">Discount</legend>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Discount type">
+          {(
+            [
+              ["none", "No discount"],
+              ["percent", "Percentage"],
+              ["fixed", "Fixed amount"],
+              ["coupon", "Coupon"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={discKind === k}
+              onClick={() => setDiscKind(k)}
+              className={`min-h-11 rounded-xl px-4 font-semibold ${discKind === k ? "bg-foreground text-background" : "border-2 border-input bg-card"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {discKind === "percent" || discKind === "fixed" ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field id="dval" label={discKind === "percent" ? "Percentage off (%)" : "Amount off (RM)"}>
+              <Input id="dval" inputMode="decimal" value={discValue} onChange={(e) => setDiscValue(e.target.value)} />
+            </Field>
+            <Field id="dreason" label="Reason" hint="Kept in the record, the customer does not see it.">
+              <Input id="dreason" value={discReason} maxLength={200} onChange={(e) => setDiscReason(e.target.value)} />
+            </Field>
+          </div>
+        ) : null}
+        {discKind === "coupon" ? (
+          <div className="space-y-2">
+            <Field id="dcode" label="Coupon code">
+              <Input id="dcode" value={discCode} maxLength={24} autoCapitalize="characters" onChange={(e) => setDiscCode(e.target.value.toUpperCase())} />
+            </Field>
+            {promoCode ? <p className="text-sm text-muted-foreground">The customer entered <b>{promoCode}</b> on the request.</p> : null}
+            {campaigns.filter((c) => c.coupons.some((x) => !x.personal && x.status === "active")).length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {campaigns.flatMap((c) =>
+                  c.coupons
+                    .filter((x) => !x.personal && x.status === "active")
+                    .map((x) => (
+                      <button
+                        key={x.id}
+                        type="button"
+                        onClick={() => setDiscCode(x.code)}
+                        className={`min-h-11 rounded-xl px-3 text-sm font-semibold ${discCode === x.code ? "bg-foreground text-background" : "border-2 border-input bg-card"}`}
+                      >
+                        {x.code} · {offerLabel(c.discountType, c.discountValue)}
+                      </button>
+                    )),
+                )}
+              </div>
+            ) : null}
+            {couponCampaign ? (
+              <p className="text-sm text-muted-foreground">
+                {couponCampaign.name}: {offerLabel(couponCampaign.discountType, couponCampaign.discountValue)}
+                {couponCampaign.maxDiscount ? `, up to ${formatRM(couponCampaign.maxDiscount)}` : ""}. The system checks the limits when you save.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {discAmount > 0 ? (
+          <p className="rounded-lg bg-secondary p-3" aria-live="polite">
+            Customer saves <b>{formatRM(discAmount)}</b>. Tax is worked out after the discount.
+          </p>
+        ) : null}
+      </fieldset>
 
       <Field id="terms" label="Terms (optional)">
         <textarea
@@ -319,6 +462,18 @@ export function QuotationBuilder({ draft }: { draft: QuotationVersion }) {
       </fieldset>
 
       <dl className="ml-auto max-w-xs space-y-1" aria-live="polite">
+        {discAmount > 0 ? (
+          <div className="flex justify-between">
+            <dt>Before discount</dt>
+            <dd>{formatRM(base.subtotal)}</dd>
+          </div>
+        ) : null}
+        {discAmount > 0 ? (
+          <div className="flex justify-between">
+            <dt>Discount</dt>
+            <dd>-{formatRM(discAmount)}</dd>
+          </div>
+        ) : null}
         <div className="flex justify-between">
           <dt>Subtotal</dt>
           <dd>{formatRM(totals.subtotal)}</dd>

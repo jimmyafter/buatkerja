@@ -19,6 +19,7 @@ export async function VersionView({
 }) {
   const { t } = await getT();
   const s = QUOTE_STATUS[v.status];
+  const saved = -v.items.filter((i) => i.isDiscount).reduce((n, i) => n + i.lineTotal, 0);
   return (
     <Card className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -50,10 +51,10 @@ export async function VersionView({
           <tbody>
             {v.items.map((i, n) => (
               <tr key={n} className="border-b last:border-0">
-                <td className="py-2 pr-2">{i.description}</td>
-                <td className="px-2">
-                  {i.quantity} {i.unit}
+                <td className="py-2 pr-2">
+                  {i.isDiscount ? t("Discount") + i.description.replace(/^Discount/, "") : i.description}
                 </td>
+                <td className="px-2">{i.isDiscount ? "" : `${i.quantity} ${i.unit}`}</td>
                 <td className="px-2 text-right">{formatRM(i.unit_price)}</td>
                 <td className="px-2 text-right">{i.tax_rate}%</td>
                 <td className="pl-2 text-right">{formatRM(i.lineTotal)}</td>
@@ -62,6 +63,11 @@ export async function VersionView({
           </tbody>
         </table>
       </div>
+      {saved > 0 ? (
+        <p className="mt-4 inline-block rounded-md bg-highlight px-3 py-2 font-semibold">
+          {t("You save {amount}", { amount: formatRM(saved) })}
+        </p>
+      ) : null}
       <dl className="mt-4 ml-auto max-w-xs space-y-1">
         <div className="flex justify-between">
           <dt>{t("Subtotal")}</dt>

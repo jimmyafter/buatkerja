@@ -174,6 +174,7 @@ export function createRequestsRepository(
         preferred_to: input.preferred_to ?? null,
         contact_name: input.contact_name ?? null,
         contact_phone: input.contact_phone ?? null,
+        promo_code: input.promo_code ? input.promo_code.toUpperCase() : null,
       };
       if (draftId) {
         const { error } = await db

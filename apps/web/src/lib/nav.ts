@@ -58,6 +58,12 @@ export const AREAS: Record<
         description: "Invoices and payments",
       },
       {
+        href: "/portal/offers",
+        label: "Offers",
+        icon: "tag",
+        description: "Discounts and rewards for you",
+      },
+      {
         href: "/portal/properties",
         label: "Properties",
         icon: "map",
@@ -128,6 +134,12 @@ export const AREAS: Record<
         label: "Invoices",
         icon: "receipt",
         description: "Invoices and payments",
+      },
+      {
+        href: "/admin/campaigns",
+        label: "Campaigns",
+        icon: "tag",
+        description: "Discounts, coupon codes and rewards",
       },
       {
         href: "/admin/reports",

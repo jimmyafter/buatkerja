@@ -19,6 +19,8 @@ const TITLES: Record<string, string> = {
   "Invoice due soon": "Invois hampir tamat tempoh",
   "Invoice overdue": "Invois lewat bayar",
   "We need more information": "Kami perlukan maklumat lanjut",
+  "A reward for you": "Ganjaran untuk anda",
+  "A thank-you reward": "Ganjaran terima kasih",
   "Test email from BuatKerja": "E-mel ujian daripada BuatKerja",
 };
 
@@ -33,6 +35,7 @@ const BODIES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^We received RM (.+) for invoice (.*)\. Thank you\.$/, (m) => `Kami telah menerima RM ${m[1]} untuk invois ${m[2]}. Terima kasih.`],
   [/^Invoice (.+) \(RM (.+)\) is due on (.+)\.$/, (m) => `Invois ${m[1]} (RM ${m[2]}) perlu dibayar pada ${dates(m[3]!)}.`],
   [/^Invoice (.+) \(RM (.+)\) was due on (.+)\. Please pay when you can\.$/, (m) => `Invois ${m[1]} (RM ${m[2]}) sepatutnya dibayar pada ${dates(m[3]!)}. Sila bayar secepat mungkin.`],
+  [/^(.+) - use code (\S+) on your next quotation\. Valid until (.+)\.$/, (m) => `${m[1]} - guna kod ${m[2]} pada sebut harga anda yang seterusnya. Sah sehingga ${dates(m[3]!)}.`],
   [/^If you can read this, email notifications are working\.$/, () => "Jika anda boleh membaca ini, pemberitahuan e-mel berfungsi."],
   [/^\d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}$/, (m) => dates(m[0])],
 ];

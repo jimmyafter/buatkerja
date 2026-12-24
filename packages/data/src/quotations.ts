@@ -8,6 +8,17 @@ import type { Result } from "./rpc";
 export interface QuotationItem extends QuotationItemInput {
   lineTotal: number;
   taxAmount: number;
+  /** A line the system added for a discount (the builder shows it separately). */
+  isDiscount?: boolean;
+}
+/** The discount on a version, as the office sees it (customers only see the discount line). */
+export interface QuotationDiscount {
+  kind: "percent" | "fixed" | "coupon";
+  value: number;
+  code: string | null;
+  label: string;
+  reason: string;
+  amount: number;
 }
 export interface QuotationTotals {
   subtotal: number;
@@ -25,6 +36,7 @@ export interface QuotationVersion {
   depositType: "none" | "percent" | "fixed";
   depositValue: number;
   items: QuotationItem[];
+  discount?: QuotationDiscount | null;
   subtotal: number;
   taxAmount: number;
   total: number;

@@ -34,6 +34,8 @@ import { Input } from "@/components/ui/input";
 import { getAccountRepository, getRequestsRepository, todayMY } from "@/lib/repositories";
 import { ensureAccount } from "@/lib/account/ensure-account";
 import { saveOrSubmitRequest } from "@/lib/requests/submit-flow";
+import { checkPromoCode, offerLabel, type PromoCheck } from "@/lib/campaigns";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { useT } from "@/lib/i18n/context";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -86,6 +88,9 @@ export function RequestWizard({ categories, properties, firstName = "" }: { cate
   const [who, setWho] = useState<"me" | "other">("me");
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  const [promo, setPromo] = useState("");
+  const [promoInfo, setPromoInfo] = useState<PromoCheck | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
   const [note, setNote] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -199,6 +204,13 @@ export function RequestWizard({ categories, properties, firstName = "" }: { cate
     go(5);
   }
 
+  async function applyPromo() {
+    if (promo.trim().length < 3) return;
+    setPromoBusy(true);
+    setPromoInfo(await checkPromoCode(createBrowserSupabase(), promo));
+    setPromoBusy(false);
+  }
+
   async function save(mode: "draft" | "submit") {
     if (!category) return;
     setBusy(true);
@@ -216,6 +228,7 @@ export function RequestWizard({ categories, properties, firstName = "" }: { cate
       preferred_to: d.to ?? "",
       contact_name: who === "other" ? contactName : "",
       contact_phone: who === "other" ? contactPhone : "",
+      promo_code: promoInfo?.ok ? promo.trim().toUpperCase() : "",
     };
     const files = allFiles.map(({ f, label }) => {
       const named = new File([f], `${label} - ${f.name}`, { type: f.type });
@@ -472,6 +485,20 @@ export function RequestWizard({ categories, properties, firstName = "" }: { cate
             {previews.length ? <AttachmentGallery items={previews} small /> : <p>{t("None added")}</p>}
             <div className="flex items-start justify-between gap-3 border-t pt-3"><p className="font-bold">{t("Where and when")}</p><button type="button" className="underline" onClick={() => go(4)}>{t("Edit")}</button></div>
             <p>{addressText()}<br />{when === "this_week" ? t("This week") : when === "next_week" ? t("Next week") : from ? t("On {date}", { date: from }) : t("A date to be chosen")}, {urgency === "urgent" ? t("urgent") : t("normal")}</p>
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="promo" className="block font-semibold">{t("Have a promo code?")} <span className="font-normal text-muted-foreground">({t("optional")})</span></label>
+            <div className="flex gap-2">
+              <Input id="promo" value={promo} maxLength={24} autoCapitalize="characters" autoComplete="off"
+                onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoInfo(null); }} />
+              <button type="button" disabled={promoBusy || promo.trim().length < 3} onClick={() => void applyPromo()}
+                className="min-h-11 shrink-0 rounded-md border-2 border-primary bg-card px-4 font-semibold disabled:opacity-50">{t("Apply")}</button>
+            </div>
+            {promoInfo?.ok ? (
+              <p className="text-sm font-semibold text-success" aria-live="polite">{t("Code accepted: {offer}. We will apply it to your quotation.", { offer: offerLabel(promoInfo.discountType ?? "fixed", promoInfo.discountValue ?? 0, t) })}</p>
+            ) : promoInfo ? (
+              <p className="text-sm font-medium text-destructive" role="alert">{t("This code is not valid.")}</p>
+            ) : null}
           </div>
           <p className="text-sm text-muted-foreground">{t("We will send you a quotation. You only pay after you approve it. Site inspections are free.")}</p>
         </div>

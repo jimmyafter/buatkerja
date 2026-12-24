@@ -135,6 +135,7 @@ export const serviceRequestDraftSchema = z
     contact_phone: phone
       .optional()
       .or(z.literal("").transform(() => undefined)),
+    promo_code: optionalText(24),
   })
   .superRefine((v, ctx) => {
     if (
@@ -201,6 +202,15 @@ export const quotationDraftSchema = z.object({
     .max(99999999)
     .default(0),
   items: z.array(quotationItemSchema).min(1, "Add at least one line").max(60),
+  /** Optional discount: a percentage or fixed amount (with a reason), or a coupon code. The database works out the amount. */
+  discount: z
+    .object({
+      kind: z.enum(["percent", "fixed", "coupon"]),
+      value: z.number().min(0).max(99999999).optional(),
+      code: z.string().trim().max(24).optional(),
+      reason: z.string().trim().max(200).optional(),
+    })
+    .nullish(),
 });
 
 export const quotationDraftRefined = quotationDraftSchema.superRefine(

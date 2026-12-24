@@ -60,6 +60,7 @@ export interface RpcSignatures {
       p_items: unknown[];
       p_deposit_type?: string;
       p_deposit_value?: number;
+      p_discount?: unknown;
     };
     returns: null;
   };

@@ -18,6 +18,16 @@ interface ItemRow {
   tax_rate: number;
   line_total: number;
   tax_amount: number;
+  is_discount?: boolean;
+}
+
+interface DiscountRow {
+  kind: "percent" | "fixed" | "coupon";
+  value: number | string;
+  code: string | null;
+  label: string;
+  reason: string;
+  amount: number | string;
 }
 
 interface VersionRow {
@@ -37,6 +47,7 @@ interface VersionRow {
   response_note: string | null;
   response_channel: "portal" | "admin_recorded" | null;
   items: ItemRow[];
+  discount?: DiscountRow | DiscountRow[] | null;
 }
 
 interface QuotationRow {
@@ -52,8 +63,8 @@ interface QuotationRow {
 }
 
 const ITEM_COLUMNS =
-  "position, description, unit, quantity, unit_price, tax_rate, line_total, tax_amount";
-const VERSION_COLUMNS = `id, version_no, status, valid_until, scope_summary, terms, deposit_type, deposit_value, subtotal, tax_amount, total, sent_at, responded_at, response_note, response_channel, items:quotation_items(${ITEM_COLUMNS})`;
+  "position, description, unit, quantity, unit_price, tax_rate, line_total, tax_amount, is_discount";
+const VERSION_COLUMNS = `discount:quotation_discounts(kind, value, code, label, reason, amount), id, version_no, status, valid_until, scope_summary, terms, deposit_type, deposit_value, subtotal, tax_amount, total, sent_at, responded_at, response_note, response_channel, items:quotation_items(${ITEM_COLUMNS})`;
 const DETAIL_SELECT = `id, quote_no, request_id, versions:quotation_versions(${VERSION_COLUMNS})`;
 const LIST_SELECT = `${DETAIL_SELECT}, request:service_requests(request_no, title, account:customer_accounts(display_name))`;
 
@@ -66,6 +77,20 @@ function toItem(i: ItemRow): QuotationItem {
     tax_rate: Number(i.tax_rate),
     lineTotal: Number(i.line_total),
     taxAmount: Number(i.tax_amount),
+    isDiscount: i.is_discount === true,
+  };
+}
+
+function toDiscount(d: VersionRow["discount"]) {
+  const row = Array.isArray(d) ? d[0] : d;
+  if (!row) return null;
+  return {
+    kind: row.kind,
+    value: Number(row.value),
+    code: row.code,
+    label: row.label,
+    reason: row.reason,
+    amount: Number(row.amount),
   };
 }
 
@@ -80,6 +105,7 @@ function toVersion(v: VersionRow): QuotationVersion {
     depositType: v.deposit_type,
     depositValue: Number(v.deposit_value),
     items: [...v.items].sort((a, b) => a.position - b.position).map(toItem),
+    discount: toDiscount(v.discount),
     subtotal: Number(v.subtotal),
     taxAmount: Number(v.tax_amount),
     total: Number(v.total),
@@ -185,6 +211,7 @@ export function createQuotationsRepository(
         p_terms: input.terms ?? "",
         p_deposit_type: input.deposit_type ?? "none",
         p_deposit_value: input.deposit_value ?? 0,
+        p_discount: input.discount ?? null,
         p_items: input.items.map((i) => ({
           description: i.description,
           unit: i.unit,
