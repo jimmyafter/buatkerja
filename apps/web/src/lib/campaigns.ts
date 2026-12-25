@@ -211,6 +211,9 @@ export async function saveCampaign(db: SupabaseClient, c: CampaignInput): Promis
 export async function setCampaignStatus(db: SupabaseClient, id: string, status: "active" | "paused" | "ended") {
   return wrap<null>(await db.rpc("set_campaign_status", { p_id: id, p_status: status }));
 }
+export async function sendCampaign(db: SupabaseClient, id: string, audience: "all" | "paid", dryRun: boolean) {
+  return wrap<number>(await db.rpc("send_campaign_to_customers", { p_campaign_id: id, p_audience: audience, p_dry_run: dryRun }));
+}
 export async function addCoupon(db: SupabaseClient, campaignId: string, code: string, maxUses: number | null) {
   return wrap<string>(await db.rpc("add_coupon", { p_campaign_id: campaignId, p_code: code || null, p_max_uses: maxUses }));
 }

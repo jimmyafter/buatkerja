@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CampaignForm } from "@/components/campaigns/campaign-form";
-import { CampaignStatusButtons, CouponsPanel } from "@/components/campaigns/campaign-controls";
+import { CampaignStatusButtons, CouponsPanel, SendToCustomers } from "@/components/campaigns/campaign-controls";
 import { formatRM } from "@buatkerja/data";
 import { getCampaign, offerLabel } from "@/lib/campaigns";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -51,6 +51,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ) : (
           <CouponsPanel campaign={c} />
         )}
+        <SendToCustomers campaign={c} />
         {c.status !== "ended" ? <CampaignForm campaign={c} /> : null}
       </div>
     </>

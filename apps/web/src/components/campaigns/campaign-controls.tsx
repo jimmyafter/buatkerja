@@ -7,7 +7,7 @@ import { Field, Input } from "@/components/ui/input";
 import { CopyButton } from "@/components/ui/copy-button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { addCoupon, setCampaignStatus, setCouponStatus, type Campaign } from "@/lib/campaigns";
+import { addCoupon, sendCampaign, setCampaignStatus, setCouponStatus, type Campaign } from "@/lib/campaigns";
 
 export function CampaignStatusButtons({ campaign }: { campaign: Campaign }) {
   const router = useRouter();
@@ -109,6 +109,71 @@ export function CouponsPanel({ campaign }: { campaign: Campaign }) {
           {` (${personal.filter((c) => c.status === "active").length} still on).`}
         </p>
       ) : null}
+    </Card>
+  );
+}
+
+export function SendToCustomers({ campaign }: { campaign: Campaign }) {
+  const router = useRouter();
+  const [audience, setAudience] = useState<"all" | "paid">("all");
+  const [count, setCount] = useState<number | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (campaign.status !== "active") return null;
+
+  async function preview(a: "all" | "paid") {
+    setAudience(a);
+    setCount(null);
+    setDone(null);
+    setBusy(true);
+    const res = await sendCampaign(createBrowserSupabase(), campaign.id, a, true);
+    setBusy(false);
+    if (!res.ok) return setMsg(res.message);
+    setMsg(null);
+    setCount(res.data);
+  }
+  async function send() {
+    if (count === null || count === 0) return;
+    if (!window.confirm(`Send this to ${count} customer${count === 1 ? "" : "s"}? Each gets a personal code and a notification, and an email if they have emails on. This cannot be undone.`)) return;
+    setBusy(true);
+    const res = await sendCampaign(createBrowserSupabase(), campaign.id, audience, false);
+    setBusy(false);
+    if (!res.ok) return setMsg(res.message);
+    setMsg(null);
+    setCount(null);
+    setDone(`Sent to ${res.data} customer${res.data === 1 ? "" : "s"}.`);
+    router.refresh();
+  }
+  const choice = (on: boolean) =>
+    `min-h-11 rounded-xl px-4 font-semibold ${on ? "bg-foreground text-background" : "border-2 border-input bg-card"}`;
+  return (
+    <Card className="space-y-3">
+      <h2 className="font-semibold">Send to customers</h2>
+      <p className="text-sm text-muted-foreground">
+        Each customer gets their own one-time code, valid for {campaign.rewardValidDays} days{campaign.endsOn ? " (or until the campaign ends)" : ""}. Customers who already have a code from this campaign are skipped, so sending twice never doubles up.
+      </p>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Who gets it">
+        <button type="button" role="radio" aria-checked={audience === "all"} className={choice(audience === "all")} onClick={() => void preview("all")}>
+          All customers
+        </button>
+        <button type="button" role="radio" aria-checked={audience === "paid"} className={choice(audience === "paid")} onClick={() => void preview("paid")}>
+          Only customers who have paid
+        </button>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {audience === "all" ? "Everyone with an account, even if they never had a paid job." : "Only customers with at least one fully paid invoice."}
+      </p>
+      {count !== null ? (
+        <p className="rounded-lg bg-secondary p-3 font-medium" aria-live="polite">
+          {count === 0 ? "Nobody to send to: everyone in this group already has a code." : `${count} customer${count === 1 ? "" : "s"} will get a code.`}
+        </p>
+      ) : null}
+      {done ? <p className="font-semibold" aria-live="polite">{done}</p> : null}
+      {msg ? <p role="alert" className="font-medium text-destructive">{msg}</p> : null}
+      <Button variant="accent" disabled={busy || count === null || count === 0} onClick={() => void send()}>
+        {count === null ? "Choose who, to see how many" : `Send to ${count} customer${count === 1 ? "" : "s"}`}
+      </Button>
     </Card>
   );
 }

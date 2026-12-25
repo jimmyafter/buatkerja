@@ -135,5 +135,18 @@ begin
   perform test.eq(jsonb_array_length(public.list_my_offers()) >= 2, true, 'personal reward appears in my offers');
   perform test.as_user(cB);
   perform test.eq(jsonb_array_length(public.list_my_offers()), 1, 'other customer does not see it');
+  -- send a campaign to many customers
+  perform test.as_user(sup);
+  camp2 := public.save_campaign(null, 'Thanks all', '', 'fixed', 10, null, 0, null, null, null, null, 1, false, null, 30, 0);
+  n := public.send_campaign_to_customers(camp2, 'all', true);
+  perform test.eq(n >= 2, true, 'all customers counted');
+  perform test.eq((select count(*) from coupons where campaign_id = camp2), 0::bigint, 'a preview sends nothing');
+  perform test.eq(public.send_campaign_to_customers(camp2, 'paid', true) <= n, true, 'paid is a subset of all');
+  perform test.eq(public.send_campaign_to_customers(camp2, 'all', false), n::int, 'sent to everyone counted');
+  perform test.eq((select count(*) from coupons where campaign_id = camp2 and account_id is not null), n, 'each got a personal code');
+  perform test.eq(public.send_campaign_to_customers(camp2, 'all', false), 0, 'sending again skips those who already have one');
+  perform test.fails(format($q$select public.send_campaign_to_customers(%L, 'everyone', true)$q$, camp2), 'unknown audience');
+  perform test.as_user(cA);
+  perform test.fails(format($q$select public.send_campaign_to_customers(%L, 'all', true)$q$, camp2), 'customers cannot send campaigns');
   raise notice 'ALL DISCOUNT TESTS PASSED';
 end $$;

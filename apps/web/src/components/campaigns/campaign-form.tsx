@@ -131,16 +131,16 @@ export function CampaignForm({ campaign }: { campaign?: Campaign }) {
           <input type="checkbox" className="size-5" checked={reward} onChange={(e) => setReward(e.target.checked)} />
           <span>Automatic reward: give each customer a personal code after a paid job</span>
         </label>
-        {reward ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field id="cdays" label="Code is valid for (days)">
-              <Input id="cdays" inputMode="numeric" value={validDays} onChange={(e) => setValidDays(e.target.value)} />
-            </Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="cdays" label="Personal codes are valid for (days)" hint="For rewards and for codes sent to customers.">
+            <Input id="cdays" inputMode="numeric" value={validDays} onChange={(e) => setValidDays(e.target.value)} />
+          </Field>
+          {reward ? (
             <Field id="ctrig" label="Paid invoice of at least (RM)" hint="0 rewards every paid job.">
               <Input id="ctrig" inputMode="decimal" value={triggerMin} onChange={(e) => setTriggerMin(e.target.value)} />
             </Field>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </fieldset>
 
       {msg ? (
