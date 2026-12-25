@@ -1,48 +1,90 @@
 /**
- * A quiet geometric pattern in the brand's yellow tones that sits behind the top of the customer Home and fades out.
+ * A quiet geometric pattern in the brand's yellow and amber tones that sits behind the top of the customer Home and fades out.
  * Decoration only: hidden from screen readers and never catches taps. Phones only; the laptop layout stays plain.
  */
-const S = 80;
-const quarter = (x: number, y: number, corner: "tl" | "tr" | "bl" | "br") => {
-  const c = { tl: [x, y], tr: [x + S, y], bl: [x, y + S], br: [x + S, y + S] }[corner] as [number, number];
-  const p = {
-    tl: [[x + S, y], [x, y + S], 1],
-    tr: [[x, y], [x + S, y + S], 0],
-    bl: [[x, y], [x + S, y + S], 1],
-    br: [[x + S, y], [x, y + S], 0],
-  }[corner] as [[number, number], [number, number], number];
-  return `M${c[0]},${c[1]} L${p[0][0]},${p[0][1]} A${S},${S} 0 0 ${p[2]} ${p[1][0]},${p[1][1]} Z`;
-};
-const tri = (x: number, y: number, corner: "tl" | "tr" | "bl" | "br") => {
-  const pts = {
-    tl: [[x, y], [x + S, y], [x, y + S]],
-    tr: [[x, y], [x + S, y], [x + S, y + S]],
-    bl: [[x, y], [x, y + S], [x + S, y + S]],
-    br: [[x + S, y], [x + S, y + S], [x, y + S]],
-  }[corner] as [number, number][];
-  return pts.map(([a, b]) => `${a},${b}`).join(" ");
-};
-
 export function HomeBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[290px] lg:hidden">
-      <div className="h-full opacity-35 [mask-image:linear-gradient(black_45%,transparent_100%)]">
-        <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMin slice" className="block h-full w-full">
-          <rect width="320" height="240" className="fill-highlight" />
-          <circle cx="40" cy="40" r="40" className="fill-highlight" />
-          <rect x="80" y="0" width="40" height="80" className="fill-accent/35" />
-          <rect x="120" y="0" width="40" height="80" className="fill-accent/85" />
-          <path d={quarter(160, 0, "br")} className="fill-accent" />
-          <path d={quarter(240, 0, "bl")} className="fill-accent/60" />
-          <path d={quarter(0, 80, "tr")} className="fill-accent/60" />
-          <polygon points={tri(80, 80, "tr")} className="fill-highlight" />
-          <rect x="160" y="80" width="80" height="40" className="fill-accent" />
-          <rect x="160" y="120" width="80" height="40" className="fill-accent/85" />
-          <path d={quarter(240, 80, "tl")} className="fill-accent/35" />
-          <polygon points={tri(0, 160, "bl")} className="fill-accent" />
-          <rect x="80" y="160" width="80" height="80" className="fill-accent/85" />
-          <path d={quarter(80, 160, "br")} className="fill-accent/35" />
-          <path d={quarter(160, 160, "tl")} className="fill-accent/60" />
+      <div className="h-full opacity-25 [mask-image:linear-gradient(black_45%,transparent_100%)]">
+        <svg viewBox="0 0 320 320" preserveAspectRatio="xMidYMin slice" className="block h-full w-full">
+          <rect width="320" height="320" className="fill-highlight" />
+          <rect x="0" y="0" width="64" height="32.0" className="fill-warning/25"/>
+          <path d="M0,32.0 H64 V33.6 Q64,64.0 33.6,64.0 H30.4 Q0,64.0 0,33.6 Z" className="fill-warning/40"/>
+          <path d="M64,0 L96.0,0 A32.0,32.0 0 0 1 64,32.0 Z" className="fill-accent/70"/>
+          <path d="M128.0,0 L96.0,0 A32.0,32.0 0 0 0 128.0,32.0 Z" className="fill-warning/40"/>
+          <path d="M64,64.0 L64,32.0 A32.0,32.0 0 0 1 96.0,64.0 Z" className="fill-warning/25"/>
+          <path d="M128.0,64.0 L128.0,32.0 A32.0,32.0 0 0 0 96.0,64.0 Z" className="fill-accent"/>
+          <path d="M128,0 H144.0 A16.0,16.0 0 0 1 160.0,16.0 V32.0 H128 Z" className="fill-accent"/>
+          <path d="M192.0,0 H176.0 A16.0,16.0 0 0 0 160.0,16.0 V32.0 H192.0 Z" className="fill-warning/40"/>
+          <path d="M128,64.0 H144.0 A16.0,16.0 0 0 0 160.0,48.0 V32.0 H128 Z" className="fill-accent/70"/>
+          <path d="M192.0,64.0 H176.0 A16.0,16.0 0 0 1 160.0,48.0 V32.0 H192.0 Z" className="fill-accent/35"/>
+          <polygon points="192,0 256,0 192,64" className="fill-accent/70"/>
+          <polygon points="192,0 256,0 256,64" className="fill-warning/40"/>
+          <polygon points="224.0,32.0 256,64 192,64" className="fill-accent"/>
+          <circle cx="272" cy="16" r="16" className="fill-accent/70"/>
+          <rect x="288" y="0" width="32" height="32" className="fill-warning/40"/>
+          <rect x="256" y="32" width="32" height="32" className="fill-accent"/>
+          <circle cx="304" cy="48" r="16" className="fill-accent/70"/>
+          <rect x="0" y="64" width="32.0" height="32.0" className="fill-accent"/>
+          <rect x="32.0" y="64" width="32.0" height="32.0" className="fill-warning/40"/>
+          <rect x="0" y="96.0" width="32.0" height="32.0" className="fill-warning/40"/>
+          <rect x="32.0" y="96.0" width="32.0" height="32.0" className="fill-warning/25"/>
+          <path d="M64,64 H128 A32.0,32.0 0 0 1 64,64 Z" className="fill-warning/40"/>
+          <path d="M64,128 H128 A32.0,32.0 0 0 0 64,128 Z" className="fill-accent"/>
+          <polygon points="128,64 128,128 192,128" className="fill-warning/40"/>
+          <polygon points="128,64 192,64 192,128" className="fill-warning/12"/>
+          <path d="M192,64 L224.0,64 A32.0,32.0 0 0 1 192,96.0 Z" className="fill-accent"/>
+          <path d="M256.0,64 L224.0,64 A32.0,32.0 0 0 0 256.0,96.0 Z" className="fill-accent/35"/>
+          <path d="M192,128.0 L192,96.0 A32.0,32.0 0 0 1 224.0,128.0 Z" className="fill-accent/70"/>
+          <path d="M256.0,128.0 L256.0,96.0 A32.0,32.0 0 0 0 224.0,128.0 Z" className="fill-warning/25"/>
+          <polygon points="256,64 320,64 256,128" className="fill-warning/40"/>
+          <polygon points="256,64 320,64 320,128" className="fill-warning/25"/>
+          <polygon points="288.0,64.0 320.0,96.0 288.0,128.0 256.0,96.0" className="fill-accent"/>
+          <rect x="0" y="128" width="64" height="64" className="fill-warning/40"/>
+          <polygon points="32.0,130.0 62.0,160.0 32.0,190.0 2.0,160.0" className="fill-accent/35"/>
+          <rect x="16" y="144" width="32" height="32" className="fill-accent"/>
+          <polygon points="64,128 128,128 64,192" className="fill-warning/40"/>
+          <polygon points="128,128 128,192 64,192" className="fill-warning/25"/>
+          <rect x="128" y="128" width="64" height="64" className="fill-accent"/>
+          <polygon points="160.0,130.0 190.0,160.0 160.0,190.0 130.0,160.0" className="fill-warning/40"/>
+          <polygon points="192,128 192,192 128,192" className="fill-warning/25"/>
+          <path d="M192,128 H256 A32,32 0 0 1 192,128 Z" className="fill-warning/40"/>
+          <path d="M192,192 H256 A32,32 0 0 0 192,192 Z" className="fill-accent"/>
+          <rect x="256" y="128" width="32.0" height="32.0" className="fill-accent/35"/>
+          <rect x="288.0" y="128" width="32.0" height="32.0" className="fill-accent/70"/>
+          <rect x="256" y="160.0" width="32.0" height="32.0" className="fill-warning/40"/>
+          <rect x="288.0" y="160.0" width="32.0" height="32.0" className="fill-warning/25"/>
+          <path d="M0,192 H16.0 A16.0,16.0 0 0 1 32.0,208.0 V224.0 H0 Z" className="fill-accent"/>
+          <path d="M64.0,192 H48.0 A16.0,16.0 0 0 0 32.0,208.0 V224.0 H64.0 Z" className="fill-warning/40"/>
+          <path d="M0,256.0 H16.0 A16.0,16.0 0 0 0 32.0,240.0 V224.0 H0 Z" className="fill-accent/70"/>
+          <path d="M64.0,256.0 H48.0 A16.0,16.0 0 0 1 32.0,240.0 V224.0 H64.0 Z" className="fill-accent/35"/>
+          <polygon points="64,192 128,192 64,256" className="fill-warning/40"/>
+          <polygon points="128,192 128,256 64,256" className="fill-warning/25"/>
+          <polygon points="96.0,232.0 128,256 64,256" className="fill-accent/70"/>
+          <path d="M128,192 H192 V193.6 Q192,224.0 161.6,224.0 H158.4 Q128,224.0 128,193.6 Z" className="fill-warning/40"/>
+          <path d="M128,256.0 H192 V254.4 Q192,224.0 161.6,224.0 H158.4 Q128,224.0 128,254.4 Z" className="fill-warning/12"/>
+          <polygon points="192,192 192,256 256,256" className="fill-accent/35"/>
+          <polygon points="192,192 256,192 256,256" className="fill-warning/25"/>
+          <path d="M256,192 L288.0,192 A32.0,32.0 0 0 1 256,224.0 Z" className="fill-accent/70"/>
+          <path d="M320.0,192 L288.0,192 A32.0,32.0 0 0 0 320.0,224.0 Z" className="fill-accent"/>
+          <path d="M256,256.0 L256,224.0 A32.0,32.0 0 0 1 288.0,256.0 Z" className="fill-warning/25"/>
+          <path d="M320.0,256.0 L320.0,224.0 A32.0,32.0 0 0 0 288.0,256.0 Z" className="fill-accent"/>
+          <circle cx="16" cy="272" r="16" className="fill-warning/25"/>
+          <rect x="32" y="256" width="32" height="32" className="fill-accent/70"/>
+          <rect x="0" y="288" width="32" height="32" className="fill-accent"/>
+          <circle cx="48" cy="304" r="16" className="fill-warning/12"/>
+          <rect x="64" y="256" width="32.0" height="32.0" className="fill-warning/40"/>
+          <rect x="96.0" y="256" width="32.0" height="32.0" className="fill-accent/35"/>
+          <rect x="64" y="288.0" width="32.0" height="32.0" className="fill-accent/70"/>
+          <rect x="96.0" y="288.0" width="32.0" height="32.0" className="fill-warning/25"/>
+          <path d="M128,256 H192 A32,32 0 0 1 128,256 Z" className="fill-warning/40"/>
+          <path d="M128,320 H192 A32,32 0 0 0 128,320 Z" className="fill-accent"/>
+          <path d="M192,256 H208.0 A16.0,16.0 0 0 1 224.0,272.0 V288.0 H192 Z" className="fill-warning/40"/>
+          <path d="M256.0,256 H240.0 A16.0,16.0 0 0 0 224.0,272.0 V288.0 H256.0 Z" className="fill-accent"/>
+          <path d="M192,320.0 H208.0 A16.0,16.0 0 0 0 224.0,304.0 V288.0 H192 Z" className="fill-accent/70"/>
+          <path d="M256.0,320.0 H240.0 A16.0,16.0 0 0 1 224.0,304.0 V288.0 H256.0 Z" className="fill-warning/25"/>
+          <rect x="256" y="256" width="64" height="32.0" className="fill-accent"/>
+          <path d="M256,288.0 H320 V289.6 Q320,320.0 289.6,320.0 H286.4 Q256,320.0 256,289.6 Z" className="fill-warning/25"/>
         </svg>
       </div>
       {/* the phone's own status bar is brand yellow: let it melt into the pattern */}
