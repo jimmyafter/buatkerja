@@ -23,10 +23,10 @@ export async function RewardsSlider({ offers }: { offers: Offer[] }) {
           <li key={`${o.personal ? "p" : "c"}${o.id}`} className="w-[78%] shrink-0 snap-start sm:w-72">
             <div className={cn("relative h-full rounded-2xl border-2 border-primary px-3 py-2.5", o.personal ? "bg-accent text-accent-foreground" : "bg-card text-card-foreground")}>
               <Link href="/portal/offers" aria-label={o.name} className="absolute inset-0 rounded-2xl" />
-              <p className="text-[0.65rem] font-extrabold uppercase leading-none">{o.personal ? t("Your reward") : t("For everyone")}</p>
+              <p className="line-clamp-1 text-[0.65rem] font-extrabold uppercase leading-none">{o.name}</p>
               <p className="text-xl font-extrabold leading-tight">{offerLabel(o.discountType, o.discountValue, t)}</p>
               <p className="line-clamp-1 text-xs">
-                {o.name}
+                {o.personal ? t("Your reward") : t("For everyone")}
                 {o.minSpend > 0 ? ` · ${t("From {amount}", { amount: formatRM(o.minSpend) })}` : ""}
                 {o.endsOn ? ` · ${t("until {date}", { date: o.endsOn })}` : ""}
               </p>
