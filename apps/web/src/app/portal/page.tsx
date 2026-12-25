@@ -5,7 +5,7 @@ import { Card, StatCard } from "@/components/ui/card";
 import { PhonePrompt } from "@/components/account/phone-prompt";
 import { getT } from "@/lib/i18n/server";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { PageHeader } from "@/components/shell/app-shell";
+import { HomeBackdrop } from "@/components/offers/home-backdrop";
 import { RewardsSlider } from "@/components/offers/rewards-slider";
 import { listMyOffers } from "@/lib/campaigns";
 import { RequestList } from "@/components/requests/request-list";
@@ -44,11 +44,15 @@ export default async function PortalHome() {
     : undefined;
 
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title={firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")} subtitle={t("Home service and repairs made easy!")} />
-        <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>{t("New request")}</Link>
-      </div>
+    <div className="relative isolate">
+      <HomeBackdrop />
+      <header className="relative mb-5">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0 text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">{firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")}</h1>
+          <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm sm:min-h-11 sm:px-5 sm:text-base")}>{t("New request")}</Link>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground sm:text-base">{t("Home service and repairs made easy!")}</p>
+      </header>
       {needsPhone ? <PhonePrompt /> : null}
       <RewardsSlider offers={offers} />
       {requests.ok && requests.data.length === 0 ? (
@@ -108,6 +112,6 @@ export default async function PortalHome() {
           {!firstQuote && !firstUnpaid && !s?.nextBooking ? <Card><p className="text-muted-foreground">{t("Nothing scheduled. Quotations to approve and booked visits show up here.")}</p></Card> : null}
         </section>
       </div>
-    </>
+    </div>
   );
 }
