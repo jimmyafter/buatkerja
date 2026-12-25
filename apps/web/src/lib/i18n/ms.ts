@@ -588,7 +588,7 @@ export const ms: Record<string, string> = {
   "{from} to {to}": "{from} hingga {to}",
   "{n} new": "{n} baharu",
   "Offers": "Tawaran",
-  "Home service and repairs made easy!": "Servis rumah dan pembaikan dengan mudah!",
+  "Home service & repairs made easy!": "Servis rumah & pembaikan dengan mudah!",
   "My rewards and coupons": "Ganjaran dan kupon saya",
   "See all": "Lihat semua",
   "For everyone": "Untuk semua orang",

@@ -5,7 +5,6 @@ import { Card, StatCard } from "@/components/ui/card";
 import { PhonePrompt } from "@/components/account/phone-prompt";
 import { getT } from "@/lib/i18n/server";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { HomeBackdrop } from "@/components/offers/home-backdrop";
 import { RewardsSlider } from "@/components/offers/rewards-slider";
 import { listMyOffers } from "@/lib/campaigns";
 import { RequestList } from "@/components/requests/request-list";
@@ -44,14 +43,15 @@ export default async function PortalHome() {
     : undefined;
 
   return (
-    <div className="relative isolate">
-      <HomeBackdrop />
-      <header className="relative mb-5">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">{firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")}</h1>
+    <div>
+      <header className="mb-4">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="line-clamp-3 break-words text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-3xl">{firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")}</h1>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm lg:text-base">{t("Home service & repairs made easy!")}</p>
+          </div>
           <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm sm:min-h-11 sm:px-5 sm:text-base")}>{t("New request")}</Link>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground sm:text-base">{t("Home service and repairs made easy!")}</p>
       </header>
       {needsPhone ? <PhonePrompt /> : null}
       <RewardsSlider offers={offers} />

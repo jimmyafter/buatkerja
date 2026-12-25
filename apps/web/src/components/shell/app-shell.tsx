@@ -4,6 +4,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { BadgesProvider, type Badges } from "./nav-badges";
 import { BottomNav, SideNav } from "./nav-links";
 import { SignOutButton } from "./user-strip";
+import { TopFrame } from "./top-frame";
 import { getT } from "@/lib/i18n/server";
 import { NotificationBell } from "@/components/notifications/bell";
 
@@ -57,8 +58,8 @@ export async function AppShell({
               <p className="mt-1">{t("Contact the company from Support.")}</p>
             </div>
           </aside>
-          <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
-            <div className="flex items-center justify-between gap-3 border-b px-5 py-2 text-sm">
+          <div className="relative isolate flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
+            <TopFrame>
               <span className="min-w-0 truncate text-muted-foreground">
                 {t("Signed in as")}{" "}
                 <span className="font-semibold text-foreground">
@@ -69,7 +70,7 @@ export async function AppShell({
                 <NotificationBell area={area} unread={unread ?? 0} />
                 <SignOutButton />
               </div>
-            </div>
+            </TopFrame>
             <main className="flex-1 p-5 lg:px-10 lg:py-8">{children}</main>
           </div>
         </div>

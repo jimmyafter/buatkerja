@@ -25,27 +25,28 @@ const tri = (x: number, y: number, corner: "tl" | "tr" | "bl" | "br") => {
 
 export function HomeBackdrop() {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute -z-10 inset-x-[-1.25rem] top-[-1.25rem] h-[200px] opacity-35 [mask-image:linear-gradient(black_42%,transparent_100%)] lg:hidden"
-    >
-      <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMin slice" className="block h-full w-full">
-        <rect width="320" height="240" className="fill-highlight" />
-        <circle cx="40" cy="40" r="40" className="fill-highlight" />
-        <rect x="80" y="0" width="40" height="80" className="fill-accent/35" />
-        <rect x="120" y="0" width="40" height="80" className="fill-accent/85" />
-        <path d={quarter(160, 0, "br")} className="fill-accent" />
-        <path d={quarter(240, 0, "bl")} className="fill-accent/60" />
-        <path d={quarter(0, 80, "tr")} className="fill-accent/60" />
-        <polygon points={tri(80, 80, "tr")} className="fill-highlight" />
-        <rect x="160" y="80" width="80" height="40" className="fill-accent" />
-        <rect x="160" y="120" width="80" height="40" className="fill-accent/85" />
-        <path d={quarter(240, 80, "tl")} className="fill-accent/35" />
-        <polygon points={tri(0, 160, "bl")} className="fill-accent" />
-        <rect x="80" y="160" width="80" height="80" className="fill-accent/85" />
-        <path d={quarter(80, 160, "br")} className="fill-accent/35" />
-        <path d={quarter(160, 160, "tl")} className="fill-accent/60" />
-      </svg>
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[290px] lg:hidden">
+      <div className="h-full opacity-35 [mask-image:linear-gradient(black_45%,transparent_100%)]">
+        <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMin slice" className="block h-full w-full">
+          <rect width="320" height="240" className="fill-highlight" />
+          <circle cx="40" cy="40" r="40" className="fill-highlight" />
+          <rect x="80" y="0" width="40" height="80" className="fill-accent/35" />
+          <rect x="120" y="0" width="40" height="80" className="fill-accent/85" />
+          <path d={quarter(160, 0, "br")} className="fill-accent" />
+          <path d={quarter(240, 0, "bl")} className="fill-accent/60" />
+          <path d={quarter(0, 80, "tr")} className="fill-accent/60" />
+          <polygon points={tri(80, 80, "tr")} className="fill-highlight" />
+          <rect x="160" y="80" width="80" height="40" className="fill-accent" />
+          <rect x="160" y="120" width="80" height="40" className="fill-accent/85" />
+          <path d={quarter(240, 80, "tl")} className="fill-accent/35" />
+          <polygon points={tri(0, 160, "bl")} className="fill-accent" />
+          <rect x="80" y="160" width="80" height="80" className="fill-accent/85" />
+          <path d={quarter(80, 160, "br")} className="fill-accent/35" />
+          <path d={quarter(160, 160, "tl")} className="fill-accent/60" />
+        </svg>
+      </div>
+      {/* the phone's own status bar is brand yellow: let it melt into the pattern */}
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-accent to-transparent" />
     </div>
   );
 }
