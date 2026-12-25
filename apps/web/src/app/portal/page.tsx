@@ -6,6 +6,8 @@ import { PhonePrompt } from "@/components/account/phone-prompt";
 import { getT } from "@/lib/i18n/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/shell/app-shell";
+import { RewardsSlider } from "@/components/offers/rewards-slider";
+import { listMyOffers } from "@/lib/campaigns";
 import { RequestList } from "@/components/requests/request-list";
 import { summarisePortal } from "@/lib/portal-summary";
 import { getBillingRepository, getJobsRepository, getQuotationsRepository, getRequestsRepository } from "@/lib/repositories-server";
@@ -22,7 +24,8 @@ export default async function PortalHome() {
     : { data: null };
   const firstName = ((me as { full_name?: string } | null)?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
   const needsPhone = !!u.user && !((me as { phone: string | null } | null)?.phone ?? "").trim();
-  const [requests, quotes, bookings, invoices] = await Promise.all([
+  const [offers, requests, quotes, bookings, invoices] = await Promise.all([
+    listMyOffers(db),
     getRequestsRepository().listMyRequests(),
     getQuotationsRepository().listMine(),
     getJobsRepository().listMyBookings(),
@@ -43,10 +46,11 @@ export default async function PortalHome() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title={firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")} subtitle={t("Track your repairs, quotations and visits in one place.")} />
+        <PageHeader title={firstName ? t("Welcome {name} \u{1F44B}", { name: firstName }) : t("Welcome \u{1F44B}")} subtitle={t("Home service and repairs made easy!")} />
         <Link href="/portal/requests/new" className={cn(buttonVariants({ variant: "default" }), "rounded-full")}>{t("New request")}</Link>
       </div>
       {needsPhone ? <PhonePrompt /> : null}
+      <RewardsSlider offers={offers} />
       {requests.ok && requests.data.length === 0 ? (
         <section aria-label={t("Get started")} className="mb-6 rounded-3xl border-2 border-primary bg-accent p-6">
           <h2 className="text-2xl font-extrabold tracking-tight">{t("What needs fixing?")}</h2>
@@ -59,11 +63,11 @@ export default async function PortalHome() {
           </ol>
         </section>
       ) : null}
-      <section aria-label={t("Summary")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard tone="yellow" href="/portal/quotations" label={t("Quotations waiting for you")} value={s ? String(s.quotationsToReview.length) : dash} hint={hint(t("Review and approve to book a visit"))} />
-        <StatCard tone="tint" href="/portal/bookings" label={t("Next visit")} value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : t("None yet")) : dash} hint={hint(s?.nextBooking?.title ?? t("Booked after you approve a quotation"))} />
+      <section aria-label={t("Summary")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard tone="yellow" href="/portal/quotations" label={t("Quotations waiting for you")} value={s ? String(s.quotationsToReview.length) : dash} hint={hint(t("Review and approve"))} />
+        <StatCard tone="tint" href="/portal/bookings" label={t("Next visit")} value={s ? (s.nextBooking ? formatMyDateTime(s.nextBooking.start) : t("None yet")) : dash} hint={hint(s?.nextBooking?.title ?? t("Booked after you approve"))} />
         <StatCard href="/portal/invoices" label={t("Unpaid invoices")} value={unpaid === null ? dash : formatRM(Math.round(unpaid * 100) / 100)} hint={unpaid === null ? t("Shown once connected") : t("Amount still to pay")} />
-        <StatCard href="/portal/requests" label={t("Open requests")} value={s ? String(s.openRequests) : dash} hint={hint(t("Requests we are still working on"))} />
+        <StatCard href="/portal/requests" label={t("Open requests")} value={s ? String(s.openRequests) : dash} hint={hint(t("Being worked on"))} />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">

@@ -40,20 +40,20 @@ export function StatCard({
   href?: string;
 }) {
   const box = cn(
-    "flex min-h-36 flex-col justify-between rounded-2xl border p-5",
+    "flex min-h-28 flex-col justify-between gap-2 rounded-2xl border p-3.5 sm:min-h-36 sm:p-5",
     tones[tone],
     href &&
       "transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2",
   );
   const body = (
     <>
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-xs font-medium sm:text-sm">{label}</p>
       <div>
-        <p className="text-4xl font-semibold tracking-tight">{value}</p>
+        <p className="break-words text-xl font-semibold tracking-tight sm:text-4xl">{value}</p>
         {hint ? (
           <p
             className={cn(
-              "mt-1 text-sm",
+              "mt-1 text-xs sm:text-sm",
               tone === "ink"
                 ? "text-primary-foreground"
                 : "text-muted-foreground",
