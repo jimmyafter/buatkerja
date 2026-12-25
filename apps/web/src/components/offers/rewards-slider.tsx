@@ -26,7 +26,7 @@ export async function RewardsSlider({ offers }: { offers: Offer[] }) {
               <p className="line-clamp-1 text-[0.65rem] font-extrabold uppercase leading-none">{o.name}</p>
               <p className="text-xl font-extrabold leading-tight">{offerLabel(o.discountType, o.discountValue, t)}</p>
               <p className="line-clamp-1 text-xs">
-                {o.personal ? t("Your reward") : t("For everyone")}
+                {o.personal ? t("Your reward") : t("For you")}
                 {o.minSpend > 0 ? ` · ${t("From {amount}", { amount: formatRM(o.minSpend) })}` : ""}
                 {o.endsOn ? ` · ${t("until {date}", { date: o.endsOn })}` : ""}
               </p>

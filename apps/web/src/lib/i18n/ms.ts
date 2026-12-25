@@ -591,7 +591,7 @@ export const ms: Record<string, string> = {
   "Home service & repairs made easy!": "Servis rumah & pembaikan dengan mudah!",
   "My rewards and coupons": "Ganjaran dan kupon saya",
   "See all": "Lihat semua",
-  "For everyone": "Untuk semua orang",
+  "For you": "Untuk anda",
   "From {amount}": "Mulai {amount}",
   "until {date}": "sehingga {date}",
   "Booked after you approve": "Ditempah selepas anda luluskan",
